@@ -11,6 +11,7 @@ import {
   DollarSign,
 } from 'lucide-react';
 import type { LuxuryTemplateMeta, ProfileLink } from '../../types';
+import { assetUrl } from '../../lib/assets';
 
 interface LuxuryLinkPillProps {
   link: ProfileLink;
@@ -102,9 +103,10 @@ export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillP
 
   // Standard Luxury Pill Bar with Exact Preview Thumbnail / Favicon, Category Badge & Description
   const isInternal = link.url.startsWith('/');
+  const resolvedHref = isInternal ? assetUrl(link.url) : link.url;
   return (
     <a
-      href={link.url}
+      href={resolvedHref}
       target={isInternal ? undefined : '_blank'}
       rel={isInternal ? undefined : 'noopener noreferrer'}
       onClick={handleOpen}
@@ -127,7 +129,7 @@ export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillP
       >
         {link.preview_image ? (
           <img
-            src={link.preview_image}
+            src={assetUrl(link.preview_image)}
             alt={link.title}
             className="w-full h-full object-cover"
             onError={(e) => {

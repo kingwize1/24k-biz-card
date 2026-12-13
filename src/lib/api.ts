@@ -1,4 +1,6 @@
 import { toPng } from 'html-to-image';
+import { isStaticHosting } from './assets';
+import { buildStaticVcfBlobUrl, handleStaticApi } from './staticEngine';
 
 const TOKEN_KEY = '24k_auth_token';
 
@@ -20,6 +22,10 @@ export function setStoredToken(token: string | null) {
 }
 
 export async function apiFetch<T = any>(url: string, options: RequestInit = {}): Promise<T> {
+  if (isStaticHosting()) {
+    return (await handleStaticApi(url, options)) as T;
+  }
+
   const token = getStoredToken();
   const headers: Record<string, string> = {
     ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
@@ -57,6 +63,13 @@ export function trackifyEmit(payload: {
   target_url?: string;
   metadata?: Record<string, unknown>;
 }) {
+  if (isStaticHosting()) {
+    handleStaticApi('/api/trackify/event', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+    return;
+  }
   fetch('/api/trackify/event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -76,16 +89,27 @@ export async function downloadVCardContactAndImage(
 ) {
   if (mode === 'both' || mode === 'vcf') {
     const a = document.createElement('a');
-    a.href = `/api/public/${encodeURIComponent(slug)}/vcard.vcf`;
-    a.download = `${slug}-24k-contact.vcf`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    if (isStaticHosting()) {
+      const blobUrl = buildStaticVcfBlobUrl(slug);
+      if (blobUrl) {
+        a.href = blobUrl;
+        a.download = `${slug}-24k-contact.vcf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      }
+    } else {
+      a.href = `/api/public/${encodeURIComponent(slug)}/vcard.vcf`;
+      a.download = `${slug}-24k-contact.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
   }
 
   if ((mode === 'both' || mode === 'png') && cardElement) {
     try {
-      // Wait slightly if downloading both so browsers don't coalesce download triggers
       if (mode === 'both') {
         await new Promise((r) => setTimeout(r, 380));
       }

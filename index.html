@@ -17,6 +17,19 @@
     />
   </head>
   <body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+    <script>
+      // Restore clean subpage route after GitHub Pages 404.html SPA redirect
+      (function (l) {
+        if (l.search && l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) { return s.replace(/~and~/g, '&'); })
+            .join('?');
+          window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

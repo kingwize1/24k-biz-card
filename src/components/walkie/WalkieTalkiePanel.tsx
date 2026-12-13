@@ -9,6 +9,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Send, Play, Square, Radio, Volume2, Users } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import { isStaticHosting } from '../../lib/assets';
 import type { WalkieMessage } from '../../types';
 
 interface WalkieTalkiePanelProps {
@@ -85,6 +86,24 @@ export function WalkieTalkiePanel({
         setOnlineCount(res.presence?.onlineCount || 1);
       })
       .catch(() => {});
+
+    if (isStaticHosting()) {
+      let bc: BroadcastChannel | null = null;
+      try {
+        bc = new BroadcastChannel(`24k-walkie-${channelSlug}`);
+        bc.onmessage = (ev) => {
+          if (ev.data?.type === 'transmission' && ev.data.payload) {
+            const msg: WalkieMessage = ev.data.payload;
+            setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+            if (msg.sender_name !== senderName) playChirpTone(700, 0.08, 'square');
+          }
+        };
+      } catch {}
+      return () => {
+        closed = true;
+        bc?.close();
+      };
+    }
 
     const es = new EventSource(
       `/api/walkie/${encodeURIComponent(channelSlug)}/stream?name=${encodeURIComponent(senderName || 'VIP')}`
@@ -228,11 +247,13 @@ export function WalkieTalkiePanel({
     playChirpTone(880, 0.08, 'square');
     setTimeout(() => playChirpTone(1200, 0.05, 'sine'), 40);
 
-    fetch(`/api/walkie/${encodeURIComponent(channelSlug)}/speaking`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ speaking: true, sender_name: senderName || 'VIP Visitor' }),
-    }).catch(() => {});
+    if (!isStaticHosting()) {
+      fetch(`/api/walkie/${encodeURIComponent(channelSlug)}/speaking`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ speaking: true, sender_name: senderName || 'VIP Visitor' }),
+      }).catch(() => {});
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -254,14 +275,20 @@ export function WalkieTalkiePanel({
         const reader = new FileReader();
         reader.onloadend = () => {
           const audioDataUrl = typeof reader.result === 'string' ? reader.result : '';
-          apiFetch(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
+          apiFetch<{ message?: WalkieMessage }>(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
             method: 'POST',
             body: JSON.stringify({
               sender_name: senderName || 'VIP Visitor',
               audio_data: audioDataUrl,
               duration_ms: durationMs,
             }),
-          }).catch(() => {});
+          })
+            .then((res) => {
+              if (isStaticHosting() && res?.message) {
+                setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
+              }
+            })
+            .catch(() => {});
         };
         reader.readAsDataURL(blob);
 
@@ -282,11 +309,13 @@ export function WalkieTalkiePanel({
     isTxRef.current = false;
     setIsTransmitting(false);
 
-    fetch(`/api/walkie/${encodeURIComponent(channelSlug)}/speaking`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ speaking: false, sender_name: senderName || 'VIP Visitor' }),
-    }).catch(() => {});
+    if (!isStaticHosting()) {
+      fetch(`/api/walkie/${encodeURIComponent(channelSlug)}/speaking`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ speaking: false, sender_name: senderName || 'VIP Visitor' }),
+      }).catch(() => {});
+    }
 
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
@@ -294,14 +323,20 @@ export function WalkieTalkiePanel({
       const durationMs = Math.max(600, Date.now() - txStartRef.current);
       playChirpTone(900, 0.08, 'triangle');
       setTimeout(() => playChirpTone(1400, 0.12, 'sine'), 140);
-      apiFetch(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
+      apiFetch<{ message?: WalkieMessage }>(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
         method: 'POST',
         body: JSON.stringify({
           sender_name: senderName || 'VIP Visitor',
           text_note: '🔊 Voice Radio Check (Over)',
           duration_ms: durationMs,
         }),
-      }).catch(() => {});
+      })
+        .then((res) => {
+          if (isStaticHosting() && res?.message) {
+            setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
+          }
+        })
+        .catch(() => {});
     }
 
     cancelAnimationFrame(animRef.current);
@@ -315,13 +350,16 @@ export function WalkieTalkiePanel({
     setTextInput('');
     playChirpTone(1200, 0.06, 'sine');
     try {
-      await apiFetch(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
+      const res = await apiFetch<{ message?: WalkieMessage }>(`/api/walkie/${encodeURIComponent(channelSlug)}/transmit`, {
         method: 'POST',
         body: JSON.stringify({
           sender_name: senderName || 'VIP Visitor',
           text_note: text,
         }),
       });
+      if (isStaticHosting() && res?.message) {
+        setMessages((prev) => (prev.some((m) => m.id === res.message!.id) ? prev : [...prev, res.message!]));
+      }
     } catch {
       // ignore
     }

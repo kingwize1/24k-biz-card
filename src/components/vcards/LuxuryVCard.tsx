@@ -2,6 +2,7 @@ import React, { forwardRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Phone, Globe, Linkedin, Mail, MapPin, Crown, Sparkles, Radio } from 'lucide-react';
 import type { VCardData } from '../../types';
+import { assetUrl } from '../../lib/assets';
 
 interface LuxuryVCardProps {
   vcard: VCardData;
@@ -115,7 +116,7 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
             {/* Right-side editable portrait with exact smooth feathered obsidian blend */}
             <div className="absolute top-0 right-0 bottom-0 w-[39%] overflow-hidden">
               <img
-                src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
                 alt={vcard.display_name}
                 crossOrigin="anonymous"
                 className="w-full h-full object-cover object-top"
@@ -218,7 +219,7 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
             {/* Left Arched Editorial Portrait Frame */}
             <div className="absolute left-[4.8%] top-[8%] bottom-[8%] w-[30%] rounded-t-[999px] rounded-b-[12px] overflow-hidden border border-[#c7a048]/60 shadow-lg">
               <img
-                src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
                 alt={vcard.display_name}
                 crossOrigin="anonymous"
                 className="w-full h-full object-cover object-top"
@@ -304,7 +305,7 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
               style={{ clipPath: 'polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
             >
               <img
-                src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
                 alt={vcard.display_name}
                 crossOrigin="anonymous"
                 className="w-full h-full object-cover object-top"
@@ -393,7 +394,7 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
             {/* Right Editorial Portrait Strip */}
             <div className="absolute top-[5%] right-[4%] bottom-[5%] w-[34%] rounded-[14px] overflow-hidden border border-rose-300/25 shadow-2xl">
               <img
-                src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
                 alt={vcard.display_name}
                 crossOrigin="anonymous"
                 className="w-full h-full object-cover object-top"

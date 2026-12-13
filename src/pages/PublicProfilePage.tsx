@@ -20,6 +20,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { apiFetch, downloadVCardContactAndImage, trackifyEmit } from '../lib/api';
+import { isStaticHosting } from '../lib/assets';
 import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
 import { LuxuryLinkPill } from '../components/links/LuxuryLinkPill';
 import { SmartFunnelModal } from '../components/funnel/SmartFunnelModal';
@@ -122,9 +123,8 @@ export function PublicProfilePage({ currentUser }: { currentUser: AuthUser | nul
   };
 
   const handleLinkClick = (link: ProfileLink) => {
-    fetch(`/api/public/${encodeURIComponent(user.slug)}/link/${encodeURIComponent(link.id)}/click`, {
+    apiFetch(`/api/public/${encodeURIComponent(user.slug)}/link/${encodeURIComponent(link.id)}/click`, {
       method: 'POST',
-      keepalive: true,
     }).catch(() => {});
   };
 
@@ -141,13 +141,15 @@ export function PublicProfilePage({ currentUser }: { currentUser: AuthUser | nul
       style={{ background: tpl.pageBg, color: tpl.textPrimary }}
     >
       {/* Native Trackify 1x1 Tracking Pixel */}
-      <img
-        src={`/pixel/${encodeURIComponent(user.slug)}`}
-        alt=""
-        width={1}
-        height={1}
-        className="sr-only"
-      />
+      {!isStaticHosting() && (
+        <img
+          src={`/pixel/${encodeURIComponent(user.slug)}`}
+          alt=""
+          width={1}
+          height={1}
+          className="sr-only"
+        />
+      )}
 
       {/* Dynamic Ambient Animated Glassmorphic Orbs (matched to chosen template!) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">

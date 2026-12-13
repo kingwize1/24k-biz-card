@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, ArrowLeft, CheckCircle2, Sparkles, ShieldCheck, ChevronRight } from 'lucide-react';
 import { pipe } from '../../lib/openfunnel/piping.js';
+import { apiFetch } from '../../lib/api';
 import type { LuxuryTemplateMeta, SmartFunnelConfig } from '../../types';
 
 interface SmartFunnelModalProps {
@@ -36,9 +37,8 @@ export function SmartFunnelModal({
       setFormValues({ name: '', email: '', phone: '' });
       setError('');
       if (!isPreview) {
-        fetch(`/api/public/${encodeURIComponent(slug)}/funnel/event`, {
+        apiFetch(`/api/public/${encodeURIComponent(slug)}/funnel/event`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type: 'open', stepId: steps[0]?.id || 'start' }),
         }).catch(() => {});
       }
@@ -64,9 +64,8 @@ export function SmartFunnelModal({
 
   const emitStepEvent = (nextStepId: string) => {
     if (isPreview) return;
-    fetch(`/api/public/${encodeURIComponent(slug)}/funnel/event`, {
+    apiFetch(`/api/public/${encodeURIComponent(slug)}/funnel/event`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'step', stepId: nextStepId }),
     }).catch(() => {});
   };
@@ -104,9 +103,8 @@ export function SmartFunnelModal({
     try {
       if (!isPreview) {
         const params = new URLSearchParams(window.location.search);
-        const res = await fetch(`/api/public/${encodeURIComponent(slug)}/funnel/lead`, {
+        await apiFetch(`/api/public/${encodeURIComponent(slug)}/funnel/lead`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             funnelSlug: funnel.funnel_json?.slug || `${slug}-vip-funnel`,
             fields: formValues,
@@ -118,7 +116,6 @@ export function SmartFunnelModal({
             },
           }),
         });
-        if (!res.ok) throw new Error('Unable to submit right now.');
       }
       const successIdx = steps.findIndex((s) => s.type === 'success');
       setStepIdx(successIdx >= 0 ? successIdx : Math.min(stepIdx + 1, steps.length - 1));

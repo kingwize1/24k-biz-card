@@ -33,8 +33,10 @@ export function App() {
       });
   }, []);
 
+  const routerBase = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '') || '/';
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBase}>
       <ScrollToTop />
       <Routes>
         <Route

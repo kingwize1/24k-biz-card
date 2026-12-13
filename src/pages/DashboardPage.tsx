@@ -27,6 +27,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { apiFetch, downloadVCardContactAndImage, setStoredToken } from '../lib/api';
+import { assetUrl } from '../lib/assets';
 import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
 import { LuxuryLinkPill } from '../components/links/LuxuryLinkPill';
 import { SmartFunnelModal } from '../components/funnel/SmartFunnelModal';
@@ -293,8 +294,9 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
   }
 
   const activeTemplate = getTemplateMeta(vcard.template_id);
-  const publicProfileUrl = `${window.location.origin}/u/${user.slug}`;
-  const fullAffiliateUrl = `${window.location.origin}/?ref=${user.referral_code}`;
+  const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const publicProfileUrl = `${window.location.origin}${basePrefix}/u/${user.slug}`;
+  const fullAffiliateUrl = `${window.location.origin}${basePrefix}/?ref=${user.referral_code}`;
 
   const filteredLeads = leads.filter((l) => {
     if (!leadSearch.trim()) return true;
@@ -542,7 +544,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                   {/* Right-Side Image Editor */}
                   <div className="flex items-center gap-4 pb-4 border-b border-white/10">
                     <img
-                      src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+                      src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
                       alt="VCard Portrait"
                       className="w-16 h-20 rounded-xl object-cover object-top border border-[#d4af37]/40 shrink-0"
                     />

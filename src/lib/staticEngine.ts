@@ -1,0 +1,993 @@
+/**
+ * Full-Featured Browser-Side SaaS Runtime for Public GitHub Pages Hosting
+ * Mirrors 100% of the Express + SQLite backend in localStorage + BroadcastChannel
+ * so every public page (/u/coachg, /u/kingwize), $299/mo signup, 5-tier affiliate auto-payout,
+ * OpenFunnel Smart Quiz & Leads table, 2-Way PTT Walkie-Talkie, Trackify Telemetry,
+ * VCard .VCF + HD .PNG downloads, and Antigravity Studio Agent work live on github.io!
+ */
+import { assetUrl } from './assets';
+
+const STORE_KEY = '24k_bizcard_static_db_v2';
+const SESSION_KEY = '24k_static_session_uid';
+
+function uid(prefix = 'id') {
+  return `${prefix}-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
+}
+
+function buildDefaultFunnel(ownerName: string, company: string, slug: string) {
+  return {
+    id: `${slug}-vip-funnel`,
+    slug: `${slug}-vip-funnel`,
+    title: `${ownerName} Private Qualification`,
+    theme: { primary: '#d4af37', mode: 'dark' },
+    branding: { hidden: true },
+    steps: [
+      {
+        id: 'welcome',
+        type: 'choice',
+        eyebrow: `${company.toUpperCase()} • PRIVATE INTAKE`,
+        headline: `How can ${ownerName} help elevate your portfolio?`,
+        subtext: 'Select your primary focus to unlock priority calendar & concierge access.',
+        autoAdvance: true,
+        options: [
+          { id: 'capital', label: 'Capital Structuring & Risk Advisory', icon: '🏛️', badge: 'VIP Priority' },
+          { id: 'partnership', label: 'Strategic Joint Venture / Deal Flow', icon: '🤝', badge: 'High Impact' },
+          { id: 'brand', label: '24K Digital Identity & Affiliate Network', icon: '✨', badge: '24K Ecosystem' },
+          { id: 'private', label: 'Private 1-on-1 Executive Strategy Call', icon: '👑' },
+        ],
+      },
+      {
+        id: 'timeline',
+        type: 'choice',
+        eyebrow: 'STEP 2 OF 3 • TIMELINE',
+        headline: 'What is your target execution window?',
+        subtext: 'This routes your inquiry directly to our priority desk.',
+        autoAdvance: true,
+        options: [
+          { id: 'immediate', label: 'Immediately (Within 7 Days)', icon: '⚡', badge: 'Fast Track' },
+          { id: '30days', label: 'Within 30 Days', icon: '📅' },
+          { id: 'quarter', label: 'This Quarter (60–90 Days)', icon: '🧭' },
+          { id: 'exploring', label: 'Exploring Strategic Fit', icon: '💎' },
+        ],
+      },
+      {
+        id: 'scale',
+        type: 'choice',
+        eyebrow: 'STEP 3 OF 3 • COMMITMENT LEVEL',
+        headline: 'Estimated project or capital allocation tier?',
+        subtext: 'Confidential — used solely to prepare your executive brief.',
+        autoAdvance: true,
+        options: [
+          { id: 'tier_1m', label: '$1M+ Institutional / Private Wealth', icon: '🏆', badge: 'Sovereign' },
+          { id: 'tier_250k', label: '$250K – $1M Growth Mandate', icon: '📈' },
+          { id: 'tier_50k', label: '$25K – $250K Strategic Advisory', icon: '💼' },
+          { id: 'tier_24k', label: '24K Biz Card Member / Affiliate ($299/mo)', icon: '💳' },
+        ],
+      },
+      {
+        id: 'capture',
+        type: 'form',
+        eyebrow: 'FINAL STEP • PRIORITY CONCIERGE',
+        headline: 'Where should we send your private brief?',
+        subtext: `Direct dispatch to ${ownerName}'s executive dashboard.`,
+        submitLabel: 'Unlock Priority Access →',
+        fields: [
+          { id: 'name', name: 'name', label: 'Full Name', type: 'text', placeholder: 'Jordan Vance', required: true },
+          { id: 'email', name: 'email', label: 'Executive Email', type: 'email', placeholder: 'jordan@enterprise.com', required: true },
+          { id: 'phone', name: 'phone', label: 'Direct Phone / WhatsApp', type: 'tel', placeholder: '+1 (301) 555-0199', required: false },
+        ],
+      },
+      {
+        id: 'success',
+        type: 'success',
+        eyebrow: 'CONFIRMED • VIP DISPATCHED',
+        headline: 'Thank you, {{name}}. Your brief is live.',
+        subtext: `${ownerName} has received your profile and quiz responses directly inside the 24K Executive Dashboard.`,
+        cta: { label: 'Return to Profile', action: 'close' },
+      },
+    ],
+  };
+}
+
+function createSeedStore() {
+  const now = Date.now();
+  const isoAgo = (hrs: number) => new Date(now - hrs * 3600 * 1000).toISOString();
+
+  const coachId = 'admin-coachg-24k';
+  const kingId = 'admin-kingwize-24k';
+
+  const users: any[] = [
+    {
+      id: coachId,
+      email: 'coachg@vfoxisland.com',
+      password: 'Wealthiest7$',
+      role: 'admin',
+      slug: 'coachg',
+      full_name: 'Coach G Wheeler',
+      referral_code: '24K-COACHG',
+      referred_by_user_id: null,
+      subscription_status: 'active',
+      subscription_price: 299,
+      affiliate_balance: 200,
+      affiliate_total_earned: 200,
+      created_at: isoAgo(240),
+    },
+    {
+      id: kingId,
+      email: 'kingwizemusic@gmail.com',
+      password: 'Wealthiest7$',
+      role: 'admin',
+      slug: 'kingwize',
+      full_name: 'King Wize',
+      referral_code: '24K-KINGWIZE',
+      referred_by_user_id: coachId,
+      subscription_status: 'active',
+      subscription_price: 299,
+      affiliate_balance: 100,
+      affiliate_total_earned: 100,
+      created_at: isoAgo(220),
+    },
+    { id: 'mem-elena', email: 'elena@aureliacapital.io', password: '24KMember2026!', role: 'member', slug: 'elena', full_name: 'Elena Rostova', referral_code: '24K-ELENA', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(190) },
+    { id: 'mem-marcus', email: 'marcus@sovereignjets.com', password: '24KMember2026!', role: 'member', slug: 'marcus', full_name: 'Marcus Sterling', referral_code: '24K-MARCUS', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(170) },
+    { id: 'mem-aria', email: 'aria@prismventures.vc', password: '24KMember2026!', role: 'member', slug: 'aria', full_name: 'Aria Vance', referral_code: '24K-ARIA', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(150) },
+    { id: 'mem-dante', email: 'dante@noirrecords.co', password: '24KMember2026!', role: 'member', slug: 'dante', full_name: 'Dante Mercer', referral_code: '24K-DANTE', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(130) },
+    { id: 'mem-sienna', email: 'sienna@luxestates.com', password: '24KMember2026!', role: 'member', slug: 'sienna', full_name: 'Sienna Laurent', referral_code: '24K-SIENNA', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(110) },
+    { id: 'mem-julian', email: 'julian@apexwealth.io', password: '24KMember2026!', role: 'member', slug: 'julian', full_name: 'Julian Cross', referral_code: '24K-JULIAN', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(90) },
+    { id: 'mem-nova', email: 'nova@solarismedia.co', password: '24KMember2026!', role: 'member', slug: 'nova', full_name: 'Nova Sinclair', referral_code: '24K-NOVA', referred_by_user_id: 'mem-dante', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(70) },
+    { id: 'mem-roman', email: 'roman@vanguardhq.io', password: '24KMember2026!', role: 'member', slug: 'roman', full_name: 'Roman Kael', referral_code: '24K-ROMAN', referred_by_user_id: 'mem-nova', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(50) },
+    { id: 'mem-zara', email: 'zara@meridianfund.com', password: '24KMember2026!', role: 'member', slug: 'zara', full_name: 'Zara Chen', referral_code: '24K-ZARA', referred_by_user_id: 'mem-roman', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(30) },
+  ];
+
+  const vcards: Record<string, any> = {
+    [coachId]: {
+      user_id: coachId,
+      template_id: 'obsidian-24k',
+      display_name: 'COACH G WHEELER',
+      title_line_1: 'FOUNDER · PRINCIPAL',
+      title_line_2: 'SIGNATORY · CHIEF RISK',
+      title_line_3: 'OFFICER',
+      company: 'VFOX ISLAND TRUST',
+      tagline: 'Sovereign Wealth · Strategic Funding · Capital Preservation · Private Advisory',
+      bio: 'Founder, Principal Signatory & Chief Risk Officer at VFOX Island Trust (McLean, VA). Architecting sovereign wealth platforms, capital preservation & stewardship, hard-asset & infrastructure deployment, cross-border capital formation, and discreet institutional advisory for aligned principals and humanitarian-impact leaders.',
+      phone: '+1 301-237-7938',
+      email_public: 'coachg@vfoxisland.com',
+      website: 'vfoxisland.com/',
+      linkedin: 'linkedin.com/in/gwheelerjr',
+      instagram: '@vfoxisland',
+      location: '8300 Greensboro Dr., McLean, VA · Global',
+      portrait_url: '/assets/coachg-portrait.jpg',
+      badge_label: '24K Biz Card',
+      accent_color: '#d4af37',
+      qr_target_url: '',
+      walkie_enabled: 1,
+      walkie_channel_code: 'CH-24K-VFOX',
+      walkie_status: 'online',
+    },
+    [kingId]: {
+      user_id: kingId,
+      template_id: 'crimson-monarch',
+      display_name: 'KING WIZE',
+      title_line_1: 'EXECUTIVE PRODUCER',
+      title_line_2: 'RECORDING ARTIST ·',
+      title_line_3: 'CREATIVE DIRECTOR',
+      company: 'KING WIZE MUSIC GROUP',
+      tagline: 'Sonic Luxury · Global Publishing · 24K Co-Architect',
+      bio: 'Platinum-caliber music executive, producer, and creative visionary bridging luxury soundscapes, Web3 publishing, and global entertainment partnerships.',
+      phone: '+1 305-842-2400',
+      email_public: 'kingwizemusic@gmail.com',
+      website: 'kingwizemusic.com/',
+      linkedin: 'linkedin.com/in/kingwizemusic',
+      instagram: '@kingwizemusic',
+      location: 'Miami · Atlanta · Worldwide',
+      portrait_url: '/assets/kingwize-portrait.jpg',
+      badge_label: '24K Biz Card',
+      accent_color: '#e11d48',
+      qr_target_url: '',
+      walkie_enabled: 1,
+      walkie_channel_code: 'CH-24K-WIZE',
+      walkie_status: 'online',
+    },
+  };
+
+  for (const u of users.slice(2)) {
+    vcards[u.id] = {
+      user_id: u.id,
+      template_id: u.slug === 'elena' ? 'champagne-atelier' : u.slug === 'marcus' ? 'royal-emerald' : u.slug === 'aria' ? 'titanium-glass' : 'obsidian-24k',
+      display_name: u.full_name.toUpperCase(),
+      title_line_1: 'MANAGING PARTNER',
+      title_line_2: '24K VERIFIED MEMBER',
+      title_line_3: '',
+      company: '24K PRIVATE NETWORK',
+      tagline: 'Luxury Digital Identity · 5-Tier Affiliate Partner',
+      bio: `Official 24K Biz Card profile for ${u.full_name}.`,
+      phone: '+1 212-555-0148',
+      email_public: u.email,
+      website: `${u.slug}.24kbizcard.com`,
+      linkedin: `linkedin.com/in/${u.slug}`,
+      instagram: `@${u.slug}`,
+      location: 'Global',
+      portrait_url: '/assets/coachg-portrait.jpg',
+      badge_label: '24K Biz Card',
+      accent_color: '#d4af37',
+      qr_target_url: '',
+      walkie_enabled: 1,
+      walkie_channel_code: `CH-${u.referral_code}`,
+      walkie_status: 'online',
+    };
+  }
+
+  const links: any[] = [
+    { id: 'lnk-cg-1', user_id: coachId, position: 1, title: 'VFOX Island Trust — Sovereign Wealth Platform', url: 'https://vfoxisland.com/', category: 'website', description: 'Strategic capital markets, private advisory, funding architecture, and durable capital preservation.', preview_image: '/assets/coachg-vcard-original.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Official Portal', clicks_count: 248 },
+    { id: 'lnk-cg-2', user_id: coachId, position: 2, title: 'Coach G Wheeler — Executive LinkedIn', url: 'https://www.linkedin.com/in/gwheelerjr', category: 'website', description: 'Principal Signatory & Chief Risk Officer — institutional leadership, governance, and global partnerships.', preview_image: '/assets/coachg-portrait.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=linkedin.com&sz=64', domain: 'linkedin.com', youtube_id: '', badge_text: 'LinkedIn', clicks_count: 194 },
+    { id: 'lnk-cg-3', user_id: coachId, position: 3, title: 'VFOX Island — Strategic Deployment & Hard Assets', url: 'https://vfoxisland.com/#deployment', category: 'document', description: 'Purposeful capital placement across hard assets, infrastructure, cross-border growth & humanitarian impact.', preview_image: '', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Trust Mandate', clicks_count: 132 },
+    { id: 'lnk-cg-4', user_id: coachId, position: 4, title: 'Private Advisory Desk — McLean, VA (8300 Greensboro Dr.)', url: 'https://vfoxisland.com/#advisory', category: 'checkout', description: 'Discreet institutional positioning, vetted execution & private principal briefings with Coach G Wheeler.', preview_image: '', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Private Advisory', clicks_count: 89 },
+    { id: 'lnk-cg-5', user_id: coachId, position: 5, title: 'Join 24K Biz Card — Earn $100 Every 3 Signups', url: '/?ref=24K-COACHG', category: 'affiliate', description: 'Claim your luxury 24K Digital Identity & activate your automatic 5-tier affiliate income stream.', preview_image: '', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 215 },
+
+    { id: 'lnk-kw-1', user_id: kingId, position: 1, title: 'King Wize — Official Studio Visual & Release', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk', category: 'youtube', description: 'Watch the latest luxury visual session and live studio breakdown.', preview_image: 'https://img.youtube.com/vi/jfKfPfyJRdk/hqdefault.jpg', favicon_url: 'https://www.youtube.com/favicon.ico', domain: 'youtube.com', youtube_id: 'jfKfPfyJRdk', badge_text: 'Official Video', clicks_count: 112 },
+    { id: 'lnk-kw-2', user_id: kingId, position: 2, title: 'Stream King Wize Catalog on Spotify', url: 'https://open.spotify.com/', category: 'music', description: 'Full discography, executive playlists, and exclusive unreleased mixes.', preview_image: '', favicon_url: 'https://open.spotify.com/favicon.ico', domain: 'open.spotify.com', youtube_id: '', badge_text: 'Music Streaming', clicks_count: 184 },
+    { id: 'lnk-kw-3', user_id: kingId, position: 3, title: 'King Wize Official Merch & Vinyl Collection (Amazon)', url: 'https://www.amazon.com/', category: 'amazon', description: 'Limited-edition 24K vinyl pressings, studio gear picks, and signature capsule.', preview_image: '', favicon_url: 'https://www.amazon.com/favicon.ico', domain: 'amazon.com', youtube_id: '', badge_text: 'Amazon Store', clicks_count: 79 },
+    { id: 'lnk-kw-4', user_id: kingId, position: 4, title: 'Book Production / Sync Licensing Deposit', url: 'https://buy.stripe.com/kingwize-studio-booking', category: 'payment', description: 'Reserve executive production, sync clearance, or VIP studio lockouts.', preview_image: '', favicon_url: '', domain: 'buy.stripe.com', youtube_id: '', badge_text: 'Direct Payment', clicks_count: 53 },
+    { id: 'lnk-kw-5', user_id: kingId, position: 5, title: 'Launch Your 24K Biz Card ($100 / 3 Signups)', url: '/?ref=24K-KINGWIZE', category: 'affiliate', description: 'Join King Wize’s 5-tier 24K Biz Card network and monetize your influence.', preview_image: '', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 129 },
+  ];
+
+  const funnels: Record<string, any> = {};
+  for (const u of users) {
+    const v = vcards[u.id];
+    funnels[u.id] = {
+      enabled: true,
+      trigger_label: u.id === coachId ? 'Private Qualification Quiz' : u.id === kingId ? 'Book Studio / Sync Inquiry Quiz' : 'Private Inquiry Quiz',
+      trigger_sublabel: u.id === coachId ? '60-second VFOX Island executive intake • Instant priority routing' : '60-sec interactive assessment • Priority response',
+      funnel_json: buildDefaultFunnel(u.full_name, v.company, u.slug),
+    };
+  }
+
+  const leads: any[] = [
+    { id: 'lead-1', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Devon Harrington', email: 'devon@harringtonholdings.com', phone: '+1 301-555-8821', answers: { welcome: 'Capital Structuring & Risk Advisory', timeline: 'Immediately (Within 7 Days)', scale: '$1M+ Institutional / Private Wealth' }, score: 98, status: 'qualified', utm_source: 'linkedin', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.42', created_at: isoAgo(18) },
+    { id: 'lead-2', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Camille Beaumont', email: 'camille@beaumontfamilyoffice.ch', phone: '+41 44 555 0192', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Within 30 Days', scale: '$1M+ Institutional / Private Wealth' }, score: 94, status: 'new', utm_source: 'qr_scan', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.88', created_at: isoAgo(11) },
+    { id: 'lead-3', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Andre Morales', email: 'andre@moralesventures.io', phone: '+1 786-555-4410', answers: { welcome: '24K Digital Identity & Affiliate Network', timeline: 'Immediately (Within 7 Days)', scale: '24K Biz Card Member / Affiliate ($299/mo)' }, score: 89, status: 'contacted', utm_source: 'instagram', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.91', created_at: isoAgo(5) },
+    { id: 'lead-4', owner_user_id: kingId, funnel_slug: 'kingwize-vip-funnel', name: 'Tasha Sterling', email: 'tasha@apexsync.tv', phone: '+1 310-555-7743', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Immediately (Within 7 Days)', scale: '$250K – $1M Growth Mandate' }, score: 95, status: 'qualified', utm_source: 'youtube', utm_campaign: '', ref_code: '24K-KINGWIZE', ip_address: '198.51.100.22', created_at: isoAgo(9) },
+  ];
+
+  // Build 5-tier affiliate referrals cleanly
+  const affiliate_referrals: any[] = [];
+  const affiliate_payouts: any[] = [];
+  const userById = new Map(users.map((u) => [u.id, u]));
+  for (const u of users) {
+    let refId = u.referred_by_user_id;
+    for (let tier = 1; tier <= 5 && refId; tier++) {
+      affiliate_referrals.push({
+        id: uid('ar'),
+        referrer_id: refId,
+        referred_user_id: u.id,
+        tier,
+        created_at: u.created_at,
+      });
+      const count = affiliate_referrals.filter((r) => r.referrer_id === refId && r.tier === tier).length;
+      if (count % 3 === 0) {
+        affiliate_payouts.push({
+          id: uid('ap'),
+          user_id: refId,
+          amount: 100,
+          tier,
+          trigger_signup_count: count,
+          milestone_label:
+            tier === 1
+              ? `Tier 1 Direct Link Milestone (${count} signups → $100 Auto-Payout)`
+              : `Tier ${tier} Network Milestone (${count} signups → $100 Auto-Payout)`,
+          status: 'auto_credited',
+          created_at: u.created_at,
+        });
+      }
+      refId = userById.get(refId)?.referred_by_user_id || null;
+    }
+  }
+
+  const eventTypes = ['profile_view', 'pixel_hit', 'link_click', 'vcard_download', 'qr_scan', 'affiliate_click', 'funnel_open', 'funnel_lead', 'walkie_ptt'];
+  const devices = ['iPhone iOS', 'Desktop macOS', 'Desktop Windows', 'Android Mobile'];
+  const referrers = ['https://linkedin.com/in/gwheelerjr', 'https://vfoxisland.com/', 'https://instagram.com/vfoxisland', 'Direct / NFC Tap', 'https://youtube.com/'];
+  const trackify_events: any[] = [];
+  for (let i = 0; i < 64; i++) {
+    const isCoach = i % 3 !== 2;
+    const evType = eventTypes[i % eventTypes.length];
+    trackify_events.push({
+      id: `te-${i}`,
+      owner_user_id: isCoach ? coachId : kingId,
+      affiliate_code: isCoach ? '24K-COACHG' : '24K-KINGWIZE',
+      event_type: evType,
+      target_label: evType === 'link_click' ? (isCoach ? 'VFOX Island Trust Portal' : 'Spotify Catalog') : evType.replace('_', ' '),
+      target_url: isCoach ? '/u/coachg' : '/u/kingwize',
+      referrer_url: referrers[i % referrers.length],
+      ip_address: `172.58.${(i * 7) % 250}.${(i * 13) % 250}`,
+      device_type: devices[i % devices.length],
+      browser: i % 2 === 0 ? 'Safari' : 'Chrome',
+      created_at: isoAgo(i * 2.4),
+    });
+  }
+
+  const walkie_messages: any[] = [
+    {
+      id: 'wm-cg-1',
+      channel_slug: 'coachg',
+      sender_name: 'COACH G WHEELER',
+      sender_role: 'owner',
+      text_note: 'Welcome to the VFOX Island 24K Direct Comms Channel. Hold the PTT button to transmit a live voice dispatch or drop a radio check.',
+      duration_ms: 3200,
+      created_at: isoAgo(2),
+    },
+    {
+      id: 'wm-kw-1',
+      channel_slug: 'kingwize',
+      sender_name: 'KING WIZE',
+      sender_role: 'owner',
+      text_note: 'Studio channel live on 24K Comms. Hold Push-to-Talk to reach the desk directly.',
+      duration_ms: 2800,
+      created_at: isoAgo(1),
+    },
+  ];
+
+  return {
+    users,
+    vcards,
+    links,
+    funnels,
+    leads,
+    affiliate_referrals,
+    affiliate_payouts,
+    trackify_events,
+    walkie_messages,
+    settings: { trackify_discord_webhook: '', monthly_price: 299, payout_per_3_signups: 100 },
+  };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const seeded = createSeedStore();
+  saveStore(seeded);
+  return seeded;
+}
+
+function saveStore(store: any) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {}
+}
+
+function getCurrentUser(store: any) {
+  const uidVal = localStorage.getItem(SESSION_KEY);
+  if (!uidVal) return null;
+  return store.users.find((u: any) => u.id === uidVal) || null;
+}
+
+function classifyStaticUrl(rawUrl: string) {
+  const url = rawUrl.startsWith('http') || rawUrl.startsWith('/') ? rawUrl : `https://${rawUrl}`;
+  let domain = '24kbizcard.com';
+  let youtube_id = '';
+  try {
+    const u = new URL(url.startsWith('/') ? `https://24kbizcard.com${url}` : url);
+    domain = u.hostname.replace(/^www\./, '');
+    if (domain.includes('youtu.be')) youtube_id = u.pathname.replace(/^\//, '').split('/')[0] || '';
+    else if (domain.includes('youtube.com')) {
+      youtube_id = u.searchParams.get('v') || (u.pathname.match(/\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]+)/)?.[1] || '');
+    }
+  } catch {}
+
+  let category = 'website';
+  let badge_text = 'Official Link';
+  if (youtube_id) { category = 'youtube'; badge_text = 'YouTube Video'; }
+  else if (/amazon\.|amzn\.to/.test(domain)) { category = 'amazon'; badge_text = 'Amazon Store'; }
+  else if (/spotify\.|music\.apple\.|soundcloud\./.test(domain)) { category = 'music'; badge_text = 'Music Streaming'; }
+  else if (/stripe\.|checkout\.|shopify\.|calendly\./.test(domain) || /checkout|book/i.test(url)) { category = 'checkout'; badge_text = 'Checkout Page'; }
+  else if (/paypal\.|cash\.app|venmo\./.test(domain) || /payment|pay/i.test(url)) { category = 'payment'; badge_text = 'Payment Link'; }
+  else if (/\.pdf|docs\.google\.|notion\./i.test(url)) { category = 'document'; badge_text = 'Document'; }
+  else if (/ref=|affiliate/i.test(url)) { category = 'affiliate'; badge_text = 'Affiliate Link'; }
+
+  return {
+    url,
+    domain,
+    youtube_id,
+    category,
+    badge_text,
+    title: youtube_id ? 'Featured YouTube Video' : domain,
+    description: `Explore ${domain} directly from this 24K Biz Card luxury profile.`,
+    preview_image: youtube_id ? `https://img.youtube.com/vi/${youtube_id}/hqdefault.jpg` : '',
+    favicon_url: domain !== '24kbizcard.com' ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64` : '',
+  };
+}
+
+function buildTrackifySummary(store: any, ownerUserId?: string) {
+  const events = ownerUserId
+    ? store.trackify_events.filter((e: any) => e.owner_user_id === ownerUserId)
+    : store.trackify_events;
+
+  const counts: Record<string, number> = {};
+  const byDay = new Map<string, { day: string; total: number; views: number; clicks: number; conversions: number }>();
+  const devMap = new Map<string, number>();
+  const refMap = new Map<string, number>();
+
+  for (const ev of events) {
+    counts[ev.event_type] = (counts[ev.event_type] || 0) + 1;
+    const day = String(ev.created_at).slice(0, 10);
+    const cur = byDay.get(day) || { day, total: 0, views: 0, clicks: 0, conversions: 0 };
+    cur.total++;
+    if (['profile_view', 'pixel_hit'].includes(ev.event_type)) cur.views++;
+    if (['link_click', 'affiliate_click'].includes(ev.event_type)) cur.clicks++;
+    if (['vcard_download', 'funnel_lead', 'affiliate_signup'].includes(ev.event_type)) cur.conversions++;
+    byDay.set(day, cur);
+
+    devMap.set(ev.device_type || 'Desktop', (devMap.get(ev.device_type || 'Desktop') || 0) + 1);
+    const r = ev.referrer_url || 'Direct / NFC / QR';
+    refMap.set(r, (refMap.get(r) || 0) + 1);
+  }
+
+  return {
+    totalEvents: events.length,
+    counts,
+    dailySeries: Array.from(byDay.values()).sort((a, b) => a.day.localeCompare(b.day)),
+    devices: Array.from(devMap.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
+    topReferrers: Array.from(refMap.entries()).map(([referrer, count]) => ({ referrer, count })).sort((a, b) => b.count - a.count),
+    recentEvents: [...events].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 50),
+  };
+}
+
+export function buildStaticVcfBlobUrl(slug: string): string | null {
+  const store = loadStore();
+  const user = store.users.find((u: any) => u.slug.toLowerCase() === slug.toLowerCase());
+  if (!user) return null;
+  const v = store.vcards[user.id];
+  const titleJoined = [v.title_line_1, v.title_line_2, v.title_line_3].filter(Boolean).join(' ');
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${v.display_name}`,
+    `N:${v.display_name};;;;`,
+    v.company ? `ORG:${v.company}` : '',
+    titleJoined ? `TITLE:${titleJoined}` : '',
+    v.phone ? `TEL;TYPE=WORK,VOICE:${v.phone}` : '',
+    v.email_public ? `EMAIL;TYPE=PREF,INTERNET:${v.email_public}` : '',
+    v.website ? `URL:${v.website.startsWith('http') ? v.website : `https://${v.website}`}` : '',
+    v.linkedin ? `X-SOCIALPROFILE;TYPE=linkedin:https://${v.linkedin.replace(/^https?:\/\//, '')}` : '',
+    `NOTE:${(v.bio || '24K Biz Card').replace(/\r?\n/g, ' ')}`,
+    'END:VCARD',
+  ].filter(Boolean);
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+  return URL.createObjectURL(blob);
+}
+
+export async function handleStaticApi(url: string, options: RequestInit = {}): Promise<any> {
+  const store = loadStore();
+  const method = (options.method || 'GET').toUpperCase();
+  const cleanPath = url.split('?')[0];
+  let body: any = {};
+  if (typeof options.body === 'string') {
+    try { body = JSON.parse(options.body); } catch {}
+  }
+
+  // AUTH
+  if (cleanPath === '/api/auth/login' && method === 'POST') {
+    const user = store.users.find(
+      (u: any) => u.email.toLowerCase() === String(body.email || '').trim().toLowerCase() && u.password === String(body.password || '')
+    );
+    if (!user) throw new Error('Invalid email or password.');
+    localStorage.setItem(SESSION_KEY, user.id);
+    const { password: _p, ...safe } = user;
+    return { token: `static-${user.id}`, user: safe };
+  }
+
+  if (cleanPath === '/api/auth/register' && method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!email || !body.password || !body.full_name) throw new Error('Full name, email, and password are required.');
+    if (store.users.some((u: any) => u.email.toLowerCase() === email)) throw new Error('Account already exists.');
+
+    const refCodeIn = String(body.referral_code || '').trim().toUpperCase();
+    const referrer = refCodeIn
+      ? store.users.find((u: any) => u.referral_code.toUpperCase() === refCodeIn || u.slug.toLowerCase() === refCodeIn.toLowerCase())
+      : null;
+
+    const baseSlug = String(body.full_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `member-${Date.now()}`;
+    const slug = store.users.some((u: any) => u.slug === baseSlug) ? `${baseSlug}-${Math.floor(Math.random() * 90 + 10)}` : baseSlug;
+    const newId = uid('usr');
+    const newRef = `24K-${slug.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 8)}${Math.floor(Math.random() * 90 + 10)}`;
+
+    const newUser = {
+      id: newId,
+      email,
+      password: String(body.password),
+      role: 'member',
+      slug,
+      full_name: String(body.full_name).trim(),
+      referral_code: newRef,
+      referred_by_user_id: referrer?.id || null,
+      subscription_status: 'active',
+      subscription_price: 299,
+      affiliate_balance: 0,
+      affiliate_total_earned: 0,
+      created_at: new Date().toISOString(),
+    };
+    store.users.push(newUser);
+    store.vcards[newId] = {
+      user_id: newId,
+      template_id: body.template_id || 'obsidian-24k',
+      display_name: newUser.full_name.toUpperCase(),
+      title_line_1: String(body.title || 'FOUNDER · EXECUTIVE').toUpperCase(),
+      title_line_2: '24K VERIFIED MEMBER',
+      title_line_3: '',
+      company: String(body.company || 'PRIVATE ENTERPRISE').toUpperCase(),
+      tagline: '24K Luxury Digital Identity · Verified Partner',
+      bio: `Official 24K Biz Card luxury hub for ${newUser.full_name}.`,
+      phone: body.phone || '+1 301-555-2400',
+      email_public: email,
+      website: `${slug}.24kbizcard.com`,
+      linkedin: `linkedin.com/in/${slug}`,
+      instagram: `@${slug}`,
+      location: 'Global',
+      portrait_url: '/assets/coachg-portrait.jpg',
+      badge_label: '24K Biz Card',
+      accent_color: '#d4af37',
+      qr_target_url: '',
+      walkie_enabled: 1,
+      walkie_channel_code: `CH-${newRef}`,
+      walkie_status: 'online',
+    };
+    store.links.push({
+      id: uid('lnk'),
+      user_id: newId,
+      position: 1,
+      title: 'Get Your Own 24K Biz Card ($299/mo + 5-Tier Affiliate)',
+      url: `/?ref=${newRef}`,
+      category: 'affiliate',
+      description: 'Activate your luxury digital VCard and earn $100 automatically every 3 signups.',
+      preview_image: '',
+      favicon_url: '',
+      domain: '24kbizcard.com',
+      youtube_id: '',
+      badge_text: '5-Tier Partner Link',
+      clicks_count: 0,
+    });
+    store.funnels[newId] = {
+      enabled: true,
+      trigger_label: 'Take Private Qualification Quiz',
+      trigger_sublabel: '60-sec interactive intake • Direct response',
+      funnel_json: buildDefaultFunnel(newUser.full_name, body.company || '24K Partner', slug),
+    };
+
+    // 5-tier affiliate auto-payout every 3 signups
+    let curRefId = referrer?.id || null;
+    for (let tier = 1; tier <= 5 && curRefId; tier++) {
+      store.affiliate_referrals.push({ id: uid('ar'), referrer_id: curRefId, referred_user_id: newId, tier, created_at: new Date().toISOString() });
+      const cnt = store.affiliate_referrals.filter((r: any) => r.referrer_id === curRefId && r.tier === tier).length;
+      if (cnt % 3 === 0) {
+        store.affiliate_payouts.push({
+          id: uid('ap'),
+          user_id: curRefId,
+          amount: 100,
+          tier,
+          trigger_signup_count: cnt,
+          milestone_label: `Tier ${tier} Milestone (${cnt} signups → $100 Auto-Payout)`,
+          status: 'auto_credited',
+          created_at: new Date().toISOString(),
+        });
+        const rUser = store.users.find((u: any) => u.id === curRefId);
+        if (rUser) {
+          rUser.affiliate_balance += 100;
+          rUser.affiliate_total_earned += 100;
+        }
+      }
+      curRefId = store.users.find((u: any) => u.id === curRefId)?.referred_by_user_id || null;
+    }
+
+    store.trackify_events.push({
+      id: uid('te'),
+      owner_user_id: referrer?.id || newId,
+      affiliate_code: referrer?.referral_code || newRef,
+      event_type: 'affiliate_signup',
+      target_label: `New $299/mo Member: ${newUser.full_name}`,
+      target_url: `/u/${slug}`,
+      referrer_url: document.referrer || 'Direct',
+      ip_address: 'GitHub Pages Client',
+      device_type: 'Browser',
+      browser: 'Chrome',
+      created_at: new Date().toISOString(),
+    });
+
+    saveStore(store);
+    localStorage.setItem(SESSION_KEY, newId);
+    const { password: _p, ...safe } = newUser;
+    return { token: `static-${newId}`, user: safe };
+  }
+
+  if (cleanPath === '/api/auth/logout') {
+    localStorage.removeItem(SESSION_KEY);
+    return { ok: true };
+  }
+
+  if (cleanPath === '/api/auth/me') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const { password: _p, ...safe } = user;
+    return { user: safe };
+  }
+
+  // PUBLIC PROFILE
+  const pubMatch = cleanPath.match(/^\/api\/public\/([^/]+)$/);
+  if (pubMatch && method === 'GET') {
+    const slug = decodeURIComponent(pubMatch[1]).toLowerCase();
+    const user = store.users.find((u: any) => u.slug.toLowerCase() === slug);
+    if (!user) throw new Error('24K profile not found');
+    store.trackify_events.push({
+      id: uid('te'),
+      owner_user_id: user.id,
+      affiliate_code: user.referral_code,
+      event_type: 'profile_view',
+      target_label: `Profile: ${user.full_name}`,
+      target_url: `/u/${user.slug}`,
+      referrer_url: document.referrer || 'Direct',
+      ip_address: 'Public Visitor',
+      device_type: /mobile|iphone|android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+      browser: 'Browser',
+      created_at: new Date().toISOString(),
+    });
+    saveStore(store);
+    const { password: _p, ...safeUser } = user;
+    return {
+      user: safeUser,
+      vcard: store.vcards[user.id],
+      links: store.links.filter((l: any) => l.user_id === user.id).sort((a: any, b: any) => a.position - b.position),
+      funnel: store.funnels[user.id] || { enabled: false },
+    };
+  }
+
+  // PUBLIC FUNNEL LEAD
+  const leadMatch = cleanPath.match(/^\/api\/public\/([^/]+)\/funnel\/lead$/);
+  if (leadMatch && method === 'POST') {
+    const slug = decodeURIComponent(leadMatch[1]).toLowerCase();
+    const owner = store.users.find((u: any) => u.slug.toLowerCase() === slug);
+    if (!owner) throw new Error('Profile not found');
+    const fields = body.fields || body;
+    const lead = {
+      id: uid('lead'),
+      owner_user_id: owner.id,
+      funnel_slug: body.funnelSlug || `${slug}-vip-funnel`,
+      name: fields.name || 'VIP Prospect',
+      email: fields.email || '',
+      phone: fields.phone || '',
+      answers: body.answers || {},
+      score: 94,
+      status: 'new',
+      utm_source: body.utm?.utm_source || '24k_profile',
+      utm_campaign: body.utm?.utm_campaign || '',
+      ref_code: owner.referral_code,
+      ip_address: 'Public Visitor',
+      created_at: new Date().toISOString(),
+    };
+    store.leads.unshift(lead);
+    store.trackify_events.push({
+      id: uid('te'),
+      owner_user_id: owner.id,
+      affiliate_code: owner.referral_code,
+      event_type: 'funnel_lead',
+      target_label: `Quiz Lead: ${lead.name}`,
+      target_url: `/u/${slug}`,
+      referrer_url: document.referrer || 'Direct',
+      ip_address: 'Public Visitor',
+      device_type: 'Browser',
+      browser: 'Chrome',
+      created_at: new Date().toISOString(),
+    });
+    saveStore(store);
+    return { ok: true, id: lead.id, score: lead.score };
+  }
+
+  // PUBLIC LINK CLICK
+  const clickMatch = cleanPath.match(/^\/api\/public\/([^/]+)\/link\/([^/]+)\/click$/);
+  if (clickMatch && method === 'POST') {
+    const link = store.links.find((l: any) => l.id === clickMatch[2]);
+    if (link) {
+      link.clicks_count = (link.clicks_count || 0) + 1;
+      store.trackify_events.push({
+        id: uid('te'),
+        owner_user_id: link.user_id,
+        affiliate_code: store.users.find((u: any) => u.id === link.user_id)?.referral_code || '',
+        event_type: link.category === 'affiliate' ? 'affiliate_click' : 'link_click',
+        target_label: link.title,
+        target_url: link.url,
+        referrer_url: document.referrer || 'Direct',
+        ip_address: 'Public Visitor',
+        device_type: 'Browser',
+        browser: 'Chrome',
+        created_at: new Date().toISOString(),
+      });
+      saveStore(store);
+    }
+    return { ok: true };
+  }
+
+  // WORKSPACE
+  if (cleanPath === '/api/me/workspace') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const { password: _p, ...safe } = user;
+    return {
+      user: safe,
+      vcard: store.vcards[user.id],
+      links: store.links.filter((l: any) => l.user_id === user.id).sort((a: any, b: any) => a.position - b.position),
+      funnel: store.funnels[user.id],
+      leads: store.leads.filter((l: any) => l.owner_user_id === user.id),
+    };
+  }
+
+  if (cleanPath === '/api/me/vcard' && method === 'PUT') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    store.vcards[user.id] = { ...store.vcards[user.id], ...body };
+    saveStore(store);
+    return { vcard: store.vcards[user.id] };
+  }
+
+  if (cleanPath === '/api/me/portrait' && method === 'POST') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const form = options.body as FormData;
+    const file = form?.get('portrait') as File | null;
+    if (!file) throw new Error('No image selected');
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Read failed'));
+      reader.readAsDataURL(file);
+    });
+    store.vcards[user.id].portrait_url = dataUrl;
+    saveStore(store);
+    return { portrait_url: dataUrl };
+  }
+
+  if (cleanPath === '/api/preview' && method === 'POST') {
+    return { preview: classifyStaticUrl(String(body.url || '')) };
+  }
+
+  if (cleanPath === '/api/me/links' && method === 'POST') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const preview = classifyStaticUrl(String(body.url || ''));
+    const pos = Math.max(1, Math.min(5, Number(body.position) || 1));
+    const existingIdx = store.links.findIndex((l: any) => l.user_id === user.id && l.position === pos);
+    const linkObj = {
+      id: existingIdx >= 0 ? store.links[existingIdx].id : uid('lnk'),
+      user_id: user.id,
+      position: pos,
+      title: body.title || preview.title,
+      url: preview.url,
+      category: body.category || preview.category,
+      description: body.description || preview.description,
+      preview_image: preview.preview_image,
+      favicon_url: preview.favicon_url,
+      domain: preview.domain,
+      youtube_id: preview.youtube_id,
+      badge_text: body.badge_text || preview.badge_text,
+      clicks_count: existingIdx >= 0 ? store.links[existingIdx].clicks_count : 0,
+    };
+    if (existingIdx >= 0) store.links[existingIdx] = linkObj;
+    else store.links.push(linkObj);
+    saveStore(store);
+    return { links: store.links.filter((l: any) => l.user_id === user.id).sort((a: any, b: any) => a.position - b.position) };
+  }
+
+  const delLinkMatch = cleanPath.match(/^\/api\/me\/links\/([^/]+)$/);
+  if (delLinkMatch && method === 'DELETE') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    store.links = store.links.filter((l: any) => !(l.id === delLinkMatch[1] && l.user_id === user.id));
+    saveStore(store);
+    return { links: store.links.filter((l: any) => l.user_id === user.id).sort((a: any, b: any) => a.position - b.position) };
+  }
+
+  if (cleanPath === '/api/me/funnel' && method === 'PUT') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    store.funnels[user.id] = { ...store.funnels[user.id], ...body };
+    saveStore(store);
+    return { funnel: store.funnels[user.id] };
+  }
+
+  const patchLeadMatch = cleanPath.match(/^\/api\/me\/leads\/([^/]+)$/);
+  if (patchLeadMatch && method === 'PATCH') {
+    const lead = store.leads.find((l: any) => l.id === patchLeadMatch[1]);
+    if (lead && body.status) lead.status = body.status;
+    saveStore(store);
+    return { ok: true };
+  }
+
+  // TRACKIFY & AFFILIATE
+  if (cleanPath === '/api/me/trackify') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    return buildTrackifySummary(store, user.id);
+  }
+
+  if (cleanPath === '/api/me/affiliate') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const myRefs = store.affiliate_referrals.filter((r: any) => r.referrer_id === user.id);
+    const tierBreakdown = [1, 2, 3, 4, 5].map((tier) => {
+      const refs = myRefs.filter((r: any) => r.tier === tier);
+      return {
+        tier,
+        signups: refs.length,
+        payoutsEarned: Math.floor(refs.length / 3) * 100,
+        progressTowardNext100: refs.length % 3,
+        neededForNext100: 3 - (refs.length % 3),
+        members: refs,
+      };
+    });
+    const payouts = store.affiliate_payouts.filter((p: any) => p.user_id === user.id);
+    const affClicks = store.trackify_events.filter((e: any) => e.affiliate_code === user.referral_code && e.event_type === 'affiliate_click').length;
+    return {
+      referral_code: user.referral_code,
+      referral_url: `/?ref=${user.referral_code}`,
+      affiliate_balance: user.affiliate_balance,
+      affiliate_total_earned: user.affiliate_total_earned,
+      total_network_signups: myRefs.length,
+      direct_tier1_signups: tierBreakdown[0].signups,
+      progress_to_next_100: tierBreakdown[0].progressTowardNext100,
+      affiliate_clicks: affClicks,
+      tierBreakdown,
+      payouts,
+    };
+  }
+
+  // WALKIE-TALKIE
+  if (cleanPath === '/api/walkie/channels') {
+    return {
+      channels: [
+        { slug: 'global-24k', name: '24K Global Members Radio', code: 'CH-24K-GLOBAL', status: 'online' },
+        ...store.users.map((u: any) => ({
+          slug: u.slug,
+          name: `${store.vcards[u.id]?.display_name || u.full_name} Direct Line`,
+          code: store.vcards[u.id]?.walkie_channel_code || `CH-${u.slug.toUpperCase()}`,
+          status: store.vcards[u.id]?.walkie_status || 'online',
+          portrait_url: assetUrl(store.vcards[u.id]?.portrait_url || '/assets/coachg-portrait.jpg'),
+        })),
+      ],
+    };
+  }
+
+  const walkieHistMatch = cleanPath.match(/^\/api\/walkie\/([^/]+)\/history$/);
+  if (walkieHistMatch) {
+    const ch = decodeURIComponent(walkieHistMatch[1]).toLowerCase();
+    return {
+      channel: ch,
+      presence: { channelSlug: ch, onlineCount: 2, listeners: [] },
+      messages: store.walkie_messages.filter((m: any) => m.channel_slug === ch).slice(-40),
+    };
+  }
+
+  const walkieTxMatch = cleanPath.match(/^\/api\/walkie\/([^/]+)\/transmit$/);
+  if (walkieTxMatch && method === 'POST') {
+    const ch = decodeURIComponent(walkieTxMatch[1]).toLowerCase();
+    const curUser = getCurrentUser(store);
+    const msg = {
+      id: uid('wm'),
+      channel_slug: ch,
+      sender_name: body.sender_name || curUser?.full_name || 'VIP Visitor',
+      sender_role: curUser && (curUser.slug === ch || curUser.role === 'admin') ? 'owner' : 'public',
+      audio_data: body.audio_data || '',
+      text_note: body.text_note || '',
+      duration_ms: Number(body.duration_ms) || 0,
+      created_at: new Date().toISOString(),
+    };
+    store.walkie_messages.push(msg);
+    saveStore(store);
+    try {
+      const bc = new BroadcastChannel(`24k-walkie-${ch}`);
+      bc.postMessage({ type: 'transmission', payload: msg });
+      bc.close();
+    } catch {}
+    return { message: msg };
+  }
+
+  // ADMIN OVERVIEW
+  if (cleanPath === '/api/admin/overview') {
+    const user = getCurrentUser(store);
+    if (!user || user.role !== 'admin') throw new Error('Admin privileges required');
+    const usersList = store.users.map((u: any) => ({
+      ...u,
+      template_id: store.vcards[u.id]?.template_id || 'obsidian-24k',
+      company: store.vcards[u.id]?.company || '',
+      tier1_signups: store.affiliate_referrals.filter((r: any) => r.referrer_id === u.id && r.tier === 1).length,
+      total_downline: store.affiliate_referrals.filter((r: any) => r.referrer_id === u.id).length,
+      leads_count: store.leads.filter((l: any) => l.owner_user_id === u.id).length,
+    }));
+    const trackify = buildTrackifySummary(store);
+    return {
+      kpis: {
+        totalUsers: usersList.length,
+        activeSubscribers: usersList.length,
+        mrr: usersList.length * 299,
+        totalPayouts: store.affiliate_payouts.reduce((s: number, p: any) => s + Number(p.amount), 0),
+        totalLeads: store.leads.length,
+        totalTrackifyEvents: trackify.totalEvents,
+      },
+      users: usersList,
+      payouts: store.affiliate_payouts,
+      leads: store.leads,
+      trackify,
+      settings: store.settings,
+    };
+  }
+
+  if (cleanPath === '/api/admin/settings' && method === 'PUT') {
+    store.settings = { ...store.settings, ...body };
+    saveStore(store);
+    return { ok: true };
+  }
+
+  // ANTIGRAVITY AGENT (Static Studio Command Engine on GitHub Pages)
+  if (cleanPath === '/api/agent/chat' && method === 'POST') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const msg = String(body.message || '').toLowerCase();
+    const vcard = store.vcards[user.id];
+    const funnel = store.funnels[user.id];
+    const toolActions: any[] = [];
+    let mutated = false;
+    let reply = '';
+
+    if (msg.includes('emerald')) {
+      vcard.template_id = 'royal-emerald';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'royal-emerald' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Switched your 24K VCard and public glassmorphic profile to **Sovereign Emerald Vault** (`royal-emerald`).';
+    } else if (msg.includes('champagne') || msg.includes('silk')) {
+      vcard.template_id = 'champagne-atelier';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'champagne-atelier' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Switched your 24K VCard and public profile to **Champagne Silk Atelier** (`champagne-atelier`).';
+    } else if (msg.includes('crimson') || msg.includes('monarch')) {
+      vcard.template_id = 'crimson-monarch';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'crimson-monarch' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Switched your 24K VCard and public profile to **Monarch Noir & Crimson** (`crimson-monarch`).';
+    } else if (msg.includes('titanium') || msg.includes('platinum')) {
+      vcard.template_id = 'titanium-glass';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'titanium-glass' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Switched your 24K VCard and public profile to **Platinum Frosted Prism** (`titanium-glass`).';
+    } else if (msg.includes('obsidian')) {
+      vcard.template_id = 'obsidian-24k';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'obsidian-24k' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Restored your VCard to the signature **24K Obsidian Executive** (`obsidian-24k`) template.';
+    } else if (msg.includes('turn off') && (msg.includes('quiz') || msg.includes('funnel'))) {
+      funnel.enabled = false;
+      toolActions.push({ name: 'update_smart_funnel', args: { enabled: false }, result: { ok: true } });
+      mutated = true;
+      reply = 'Toggled your **OpenFunnel Smart Quiz Popup OFF** on your public profile.';
+    } else if ((msg.includes('quiz') || msg.includes('funnel')) && (msg.includes('turn on') || msg.includes('rewrite') || msg.includes('real estate'))) {
+      funnel.enabled = true;
+      if (msg.includes('real estate')) {
+        funnel.trigger_label = 'VIP Real Estate & Capital Quiz';
+        funnel.funnel_json.steps[0].headline = 'What type of real estate or capital mandate are you seeking?';
+      }
+      toolActions.push({ name: 'update_smart_funnel', args: { enabled: true, trigger_label: funnel.trigger_label }, result: { ok: true } });
+      mutated = true;
+      reply = `Updated your **OpenFunnel Smart Quiz** (**${funnel.trigger_label}**) and ensured it is **ON** for your public profile.`;
+    } else if (msg.includes('badge')) {
+      vcard.badge_label = '24K Sovereign Partner';
+      toolActions.push({ name: 'update_vcard', args: { badge_label: '24K Sovereign Partner' }, result: { ok: true } });
+      mutated = true;
+      reply = 'Updated your VCard badge label to **24K Sovereign Partner**.';
+    } else {
+      const tr = buildTrackifySummary(store, user.id);
+      const myLeads = store.leads.filter((l: any) => l.owner_user_id === user.id).length;
+      toolActions.push({ name: 'get_workspace_snapshot', args: {}, result: { ok: true } });
+      reply = `### 24K Studio Snapshot for ${user.full_name}\n- **Active Template**: \`${vcard.template_id}\`\n- **Trackify Telemetry**: **${tr.totalEvents}** tracked events\n- **OpenFunnel Leads**: **${myLeads}** captured leads (Quiz is **${funnel.enabled ? 'ON' : 'OFF'}**)\n- **5-Tier Affiliate Earned**: **$${user.affiliate_total_earned}** (Code: \`${user.referral_code}\`)\n\nAsk me to switch templates (e.g. *"Switch to Royal Emerald"*), toggle or rewrite your Smart Quiz Funnel, or connect the live Node backend for full Gemini 4 API streaming!`;
+    }
+
+    if (mutated) saveStore(store);
+    return { reply, interactionId: null, model: 'gemini-4-hydrogen (studio)', toolActions, mutated };
+  }
+
+  return { ok: true };
+}

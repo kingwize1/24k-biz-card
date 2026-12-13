@@ -17,6 +17,8 @@ import {
 import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
 import { AuthCheckoutModal } from '../components/auth/AuthCheckoutModal';
 import { LUXURY_TEMPLATES, type AuthUser, type TemplateId, type VCardData } from '../types';
+import { assetUrl, isStaticHosting } from '../lib/assets';
+import { apiFetch } from '../lib/api';
 
 interface LandingPageProps {
   currentUser: AuthUser | null;
@@ -83,9 +85,8 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
     const code = searchParams.get('ref');
     if (code) {
       setRefCode(code.toUpperCase());
-      fetch(`/api/ref/${encodeURIComponent(code)}/track`, { method: 'POST' })
-        .then((r) => r.json())
-        .then((d) => {
+      apiFetch(`/api/ref/${encodeURIComponent(code)}/track`, { method: 'POST' })
+        .then((d: any) => {
           if (d?.referrer?.full_name) setReferrerName(d.referrer.full_name);
         })
         .catch(() => {});
@@ -118,13 +119,15 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   return (
     <div className="min-h-screen bg-[#eceae6] text-[#11100e] selection:bg-[#d4af37]/30 selection:text-[#11100e]">
       {/* Invisible native Trackify pixel */}
-      <img
-        src={`/pixel?page=landing${refCode ? `&ref=${encodeURIComponent(refCode)}` : ''}`}
-        alt=""
-        width={1}
-        height={1}
-        className="sr-only"
-      />
+      {!isStaticHosting() && (
+        <img
+          src={`/pixel?page=landing${refCode ? `&ref=${encodeURIComponent(refCode)}` : ''}`}
+          alt=""
+          width={1}
+          height={1}
+          className="sr-only"
+        />
+      )}
 
       {/* ================================================================= */}
       {/* FLOATING SERVO-STYLE TOP NAVIGATION BAR                           */}
@@ -287,7 +290,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
                 {/* Sculptural Matte Obsidian Hand rising cleanly beneath the card */}
                 <div className="relative -mt-10 sm:-mt-14 z-10 w-[240px] sm:w-[310px] pointer-events-none select-none">
                   <img
-                    src="/assets/hero-hand.jpg"
+                    src={assetUrl('/assets/hero-hand.jpg')}
                     alt="Sculptural Obsidian Hand holding 24K Biz Card"
                     className="w-full h-auto object-contain mix-blend-multiply"
                     style={{
