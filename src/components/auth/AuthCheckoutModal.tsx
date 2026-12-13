@@ -1,0 +1,353 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { X, Crown, ShieldCheck, Sparkles, Check, Lock, ArrowRight } from 'lucide-react';
+import { apiFetch, setStoredToken } from '../../lib/api';
+import { LUXURY_TEMPLATES, type AuthUser, type TemplateId } from '../../types';
+
+interface AuthCheckoutModalProps {
+  open: boolean;
+  initialMode?: 'login' | 'signup';
+  initialRefCode?: string;
+  initialTemplate?: TemplateId;
+  onClose: () => void;
+  onAuthenticated: (user: AuthUser) => void;
+}
+
+export function AuthCheckoutModal({
+  open,
+  initialMode = 'signup',
+  initialRefCode = '',
+  initialTemplate = 'obsidian-24k',
+  onClose,
+  onAuthenticated,
+}: AuthCheckoutModalProps) {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [company, setCompany] = useState('');
+  const [title, setTitle] = useState('');
+  const [phone, setPhone] = useState('');
+  const [refCode, setRefCode] = useState(initialRefCode);
+  const [templateId, setTemplateId] = useState<TemplateId>(initialTemplate);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode);
+      setError('');
+      if (initialRefCode) setRefCode(initialRefCode);
+      if (initialTemplate) setTemplateId(initialTemplate);
+    }
+  }, [open, initialMode, initialRefCode, initialTemplate]);
+
+  if (!open) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      if (mode === 'login') {
+        const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+        setStoredToken(res.token);
+        onAuthenticated(res.user);
+        onClose();
+        navigate('/dashboard');
+      } else {
+        const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            email,
+            password,
+            full_name: fullName,
+            company,
+            title,
+            phone,
+            template_id: templateId,
+            referral_code: refCode,
+          }),
+        });
+        setStoredToken(res.token);
+        onAuthenticated(res.user);
+        onClose();
+        navigate('/dashboard');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Authentication failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-lg rounded-[28px] bg-[#11100e] border border-[#d4af37]/35 text-stone-100 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        {/* Top Mode Tabs */}
+        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-gold-gradient flex items-center justify-center text-[#0a0908]">
+              <Crown className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-mono-lux uppercase tracking-[0.2em] text-[#d4af37]">
+                24K BIZ CARD
+              </div>
+              <div className="text-sm font-semibold text-white">
+                {mode === 'login' ? 'Executive Member Sign In' : 'Activate $299/mo Flagship Membership'}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-white/10 text-stone-400 hover:text-white transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Toggle Switch */}
+        <div className="px-6 pt-4">
+          <div className="grid grid-cols-2 p-1 rounded-full bg-white/[0.05] border border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError('');
+              }}
+              className={`py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                mode === 'signup' ? 'bg-gold-gradient text-[#0a0908]' : 'text-stone-400 hover:text-white'
+              }`}
+            >
+              Join 24K ($299/mo)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+              }}
+              className={`py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                mode === 'login' ? 'bg-gold-gradient text-[#0a0908]' : 'text-stone-400 hover:text-white'
+              }`}
+            >
+              Member / Admin Login
+            </button>
+          </div>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-3.5 overflow-y-auto">
+          {mode === 'signup' && (
+            <>
+              <div className="rounded-2xl p-3.5 bg-[#d4af37]/[0.08] border border-[#d4af37]/30 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-semibold text-[#f3dc93]">24K All-Inclusive Luxury Plan</div>
+                  <div className="text-[11px] text-stone-300 mt-0.5">
+                    5 Templates • OpenFunnel Quiz • 2-Way Walkie-Talkie • Antigravity AI • 5-Tier Affiliate ($100 / 3 signups)
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-xl font-bold text-white">$299</div>
+                  <div className="text-[10px] text-stone-400">/month</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] uppercase tracking-wider text-stone-400">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Jordan Vance"
+                    className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-wider text-stone-400">Company / Trust</label>
+                  <input
+                    type="text"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder="Vance Capital Group"
+                    className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] uppercase tracking-wider text-stone-400">Executive Title</label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Managing Partner"
+                    className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-wider text-stone-400">Phone</label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+1 301-555-0199"
+                    className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+                  />
+                </div>
+              </div>
+
+              {/* Template Picker */}
+              <div>
+                <label className="text-[11px] uppercase tracking-wider text-stone-400">Choose Starting VCard Finish</label>
+                <div className="grid grid-cols-5 gap-2 mt-1.5">
+                  {LUXURY_TEMPLATES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTemplateId(t.id)}
+                      title={t.name}
+                      className={`p-2 rounded-xl border text-center transition cursor-pointer ${
+                        templateId === t.id
+                          ? 'border-[#d4af37] bg-[#d4af37]/15'
+                          : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                      }`}
+                    >
+                      <span
+                        className="block w-5 h-5 rounded-full mx-auto border border-white/30"
+                        style={{ background: t.swatch }}
+                      />
+                      <span className="block text-[9px] text-stone-300 mt-1 truncate">
+                        {t.name.split(' ')[0]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          <div>
+            <label className="text-[11px] uppercase tracking-wider text-stone-400">Email Address *</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="executive@domain.com"
+              className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] uppercase tracking-wider text-stone-400">Password *</label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+            />
+          </div>
+
+          {mode === 'signup' && (
+            <div>
+              <label className="text-[11px] uppercase tracking-wider text-stone-400 flex items-center justify-between">
+                <span>Affiliate Referral Code (Optional)</span>
+                {refCode && (
+                  <span className="text-emerald-400 flex items-center gap-1 normal-case">
+                    <Check className="w-3 h-3" /> Trackify Attribution Active
+                  </span>
+                )}
+              </label>
+              <input
+                type="text"
+                value={refCode}
+                onChange={(e) => setRefCode(e.target.value.toUpperCase())}
+                placeholder="e.g. 24K-COACHG"
+                className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2 text-sm font-mono-lux text-amber-200 outline-none focus:border-[#d4af37]"
+              />
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 rounded-full bg-gold-gradient text-[#0a0908] font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:brightness-110 transition disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? (
+              <span>Authenticating...</span>
+            ) : mode === 'login' ? (
+              <>
+                <Lock className="w-4 h-4" />
+                <span>Enter 24K Studio Dashboard</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                <span>Activate Membership ($299/mo)</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+
+          {mode === 'login' && (
+            <div className="pt-2 border-t border-white/10 text-[11px] text-stone-400 space-y-1.5">
+              <div className="text-[10px] font-mono-lux uppercase tracking-wider text-[#d4af37]">
+                Quick Access • Seeded Admin Accounts
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('coachg@vfoxisland.com');
+                    setPassword('Wealthiest7$');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer"
+                >
+                  Coach G Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('kingwizemusic@gmail.com');
+                    setPassword('Wealthiest7$');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-stone-200 cursor-pointer"
+                >
+                  King Wize Admin
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-center gap-1.5 text-[10px] text-stone-500 pt-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#d4af37]" />
+            <span>Instant VCard provisioning • Automatic 5-Tier Affiliate Link generated</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

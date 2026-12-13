@@ -1,0 +1,925 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  Check,
+  Radio,
+  Sparkles,
+  Activity,
+  Layers,
+  GitBranch,
+  Bot,
+  Download,
+  ExternalLink,
+  Crown,
+} from 'lucide-react';
+import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
+import { AuthCheckoutModal } from '../components/auth/AuthCheckoutModal';
+import { LUXURY_TEMPLATES, type AuthUser, type TemplateId, type VCardData } from '../types';
+
+interface LandingPageProps {
+  currentUser: AuthUser | null;
+  onAuthenticated: (user: AuthUser) => void;
+}
+
+const FEATURE_TICKER_ITEMS = [
+  { tag: 'VCARD STUDIO', text: '5 LUXURY TEMPLATES', delta: '+EXACT 24K' },
+  { tag: 'AFFILIATE ENGINE', text: '5-TIER NETWORK • $100 EVERY 3 SIGNUPS', delta: 'AUTO-PAYOUT' },
+  { tag: 'GLASSMORPHIC HUB', text: '5 RICH LINK PILLS + YOUTUBE IFRAME EMBEDS', delta: 'LIVE PREVIEW' },
+  { tag: 'OPENFUNNEL QUIZ', text: 'NATIVE SMART QUIZ POPUP + LEAD TABLE', delta: 'TOGGLE ON/OFF' },
+  { tag: '2-WAY PTT COMMS', text: 'DIRECT VOICE & TEXT WALKIE-TALKIE', delta: 'REAL-TIME' },
+  { tag: 'TRACKIFY PIXEL', text: '1×1 TELEMETRY • USER & ADMIN DASHBOARDS', delta: 'LIVE TRACKING' },
+  { tag: 'ANTIGRAVITY AI', text: 'GEMINI STUDIO AGENT • LIVE CARD & FUNNEL EDITS', delta: 'GEMINI 4' },
+  { tag: 'ONE-TAP SAVE', text: 'DOWNLOAD VCF CONTACT + HD VCARD PNG', delta: 'INSTANT' },
+];
+
+const SHOWCASE_VCARD: VCardData = {
+  template_id: 'obsidian-24k',
+  display_name: 'COACH G WHEELER',
+  title_line_1: 'FOUNDER · PRINCIPAL',
+  title_line_2: 'SIGNATORY · CHIEF RISK',
+  title_line_3: 'OFFICER',
+  company: 'VFOX ISLAND TRUST',
+  tagline: 'Sovereign Capital · Risk Architecture',
+  bio: '',
+  phone: '+1 301-237-7938',
+  email_public: 'coachg@vfoxisland.com',
+  website: 'vfoxisland.com/',
+  linkedin: 'linkedin.com/in/gwheelerjr',
+  instagram: '@vfoxisland',
+  location: 'Washington, D.C. · Global',
+  portrait_url: '/assets/coachg-portrait.jpg',
+  badge_label: '24K Biz Card',
+  accent_color: '#d4af37',
+  qr_target_url: '',
+  walkie_enabled: 1,
+  walkie_channel_code: 'CH-24K-VFOX',
+  walkie_status: 'online',
+};
+
+export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) {
+  const [searchParams] = useSearchParams();
+  const [activeNav, setActiveNav] = useState<'features' | 'affiliate' | 'pricing'>('features');
+  const [heroTemplate, setHeroTemplate] = useState<TemplateId>('obsidian-24k');
+  const [heroFlipped, setHeroFlipped] = useState(false);
+
+  // Interactive Bento Toggle (like Servo lockscreen switch!)
+  const [demoQuizOn, setDemoQuizOn] = useState(true);
+  const [demoWalkieOn, setDemoWalkieOn] = useState(true);
+
+  // Interactive 5-Tier Affiliate Calculator (Servo converter style!)
+  const [directSignups, setDirectSignups] = useState(9);
+  const [tier2to5Signups, setTier2to5Signups] = useState(18);
+
+  // Auth / $299 Checkout Modal
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
+  const [refCode, setRefCode] = useState('');
+  const [referrerName, setReferrerName] = useState('');
+
+  // Track referral code via Trackify on arrival
+  useEffect(() => {
+    const code = searchParams.get('ref');
+    if (code) {
+      setRefCode(code.toUpperCase());
+      fetch(`/api/ref/${encodeURIComponent(code)}/track`, { method: 'POST' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.referrer?.full_name) setReferrerName(d.referrer.full_name);
+        })
+        .catch(() => {});
+    }
+  }, [searchParams]);
+
+  const affiliateMath = useMemo(() => {
+    const tier1Cycles = Math.floor(directSignups / 3);
+    const tier1Payout = tier1Cycles * 100;
+    const downlineCycles = Math.floor(tier2to5Signups / 3);
+    const downlinePayout = downlineCycles * 100;
+    const totalEarned = tier1Payout + downlinePayout;
+    const netAfterMembership = totalEarned - 299;
+    return { tier1Cycles, tier1Payout, downlineCycles, downlinePayout, totalEarned, netAfterMembership };
+  }, [directSignups, tier2to5Signups]);
+
+  const heroCardData: VCardData = useMemo(
+    () => ({ ...SHOWCASE_VCARD, template_id: heroTemplate }),
+    [heroTemplate]
+  );
+
+  const activeTemplateObj = LUXURY_TEMPLATES.find((t) => t.id === heroTemplate) || LUXURY_TEMPLATES[0];
+
+  const openSignup = (tpl?: TemplateId) => {
+    if (tpl) setHeroTemplate(tpl);
+    setAuthMode('signup');
+    setAuthOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#eceae6] text-[#11100e] selection:bg-[#d4af37]/30 selection:text-[#11100e]">
+      {/* Invisible native Trackify pixel */}
+      <img
+        src={`/pixel?page=landing${refCode ? `&ref=${encodeURIComponent(refCode)}` : ''}`}
+        alt=""
+        width={1}
+        height={1}
+        className="sr-only"
+      />
+
+      {/* ================================================================= */}
+      {/* FLOATING SERVO-STYLE TOP NAVIGATION BAR                           */}
+      {/* ================================================================= */}
+      <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-8 pt-4 pointer-events-none">
+        <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-4">
+          {/* Brand Logo */}
+          <a
+            href="#top"
+            className="pointer-events-auto inline-flex items-center gap-2.5 group"
+          >
+            <span className="w-8 h-8 rounded-full bg-[#11100e] text-[#e5c158] flex items-center justify-center font-display-lux font-extrabold text-[11px] tracking-tighter shadow-md border border-[#d4af37]/40">
+              24K
+            </span>
+            <span className="font-display-lux font-bold text-sm sm:text-base tracking-tight text-[#11100e]">
+              24K Biz Card
+            </span>
+          </a>
+
+          {/* Center Floating Pill Menu: Features | Affiliate | Pricing */}
+          <nav className="pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white/75 backdrop-blur-xl border border-black/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+            {[
+              { id: 'features' as const, label: 'Features', href: '#features' },
+              { id: 'affiliate' as const, label: 'Affiliate', href: '#affiliate' },
+              { id: 'pricing' as const, label: 'Pricing', href: '#pricing' },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={() => setActiveNav(item.id)}
+                className={`px-5 py-2 rounded-full text-xs font-semibold tracking-wide transition-all ${
+                  activeNav === item.id
+                    ? 'bg-[#11100e] text-white shadow-sm'
+                    : 'text-stone-600 hover:text-[#11100e] hover:bg-black/[0.04]'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right Action Pills */}
+          <div className="pointer-events-auto flex items-center gap-2">
+            {currentUser ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#11100e] text-white text-xs font-semibold tracking-wide hover:bg-stone-800 transition shadow-lg"
+              >
+                <Crown className="w-3.5 h-3.5 text-[#e5c158]" />
+                <span>Open Studio</span>
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('login');
+                    setAuthOpen(true);
+                  }}
+                  className="px-4 py-2.5 rounded-full bg-white/75 hover:bg-white border border-black/10 text-xs font-semibold text-[#11100e] transition cursor-pointer"
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openSignup()}
+                  className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-[#11100e] text-white text-xs font-semibold tracking-wide hover:bg-stone-800 transition shadow-lg cursor-pointer"
+                >
+                  <ArrowRight className="w-3.5 h-3.5 text-[#e5c158]" />
+                  <span>Get 24K Card</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Referral Attribution Banner if arriving from an affiliate link */}
+      {refCode && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-[#11100e]/90 text-amber-200 border border-[#d4af37]/40 text-[11px] font-mono-lux tracking-wide shadow-xl backdrop-blur-md">
+          ✦ VIP Invite Active: {referrerName ? `${referrerName} (${refCode})` : refCode} • Trackify Attributed
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* 01 / HERO SECTION (SERVO EDITORIAL ARCHITECTURAL LAYOUT)          */}
+      {/* ================================================================= */}
+      <section
+        id="top"
+        className="relative pt-24 sm:pt-28 pb-10 px-4 sm:px-8 overflow-hidden"
+      >
+        <div className="max-w-[1360px] w-full mx-auto space-y-6">
+          {/* Top-Left Monospace Index */}
+          <div className="font-mono-lux text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-stone-500 leading-relaxed">
+            <div>01 / 24K BIZ CARD</div>
+            <div>LUXURY DIGITAL IDENTITY • 5-TIER AFFILIATE SAAS</div>
+          </div>
+
+          {/* 2-Column Editorial Hero Grid — Guaranteed zero navbar overlap at every viewport */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-end">
+            {/* Left Column: Giant Editorial Headline + CTA Pills */}
+            <div className="lg:col-span-6 pb-4 lg:pb-8 order-2 lg:order-1">
+              <div className="inline-flex items-center gap-2 font-mono-lux text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-stone-600 mb-3">
+                <span className="w-2 h-2 rounded-full bg-[#c9971c]" />
+                <span>THE 24K LUXURY DIGITAL CARD</span>
+              </div>
+
+              <h1 className="font-display-lux font-semibold tracking-[-0.035em] text-[42px] sm:text-[60px] xl:text-[72px] leading-[1.02] text-[#11100e]">
+                Share like an icon,
+                <br />
+                <span className="text-stone-500 font-normal">earn in 5 tiers.</span>
+              </h1>
+
+              <div className="flex flex-wrap items-center gap-2.5 mt-7">
+                <button
+                  type="button"
+                  onClick={() => openSignup()}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#11100e] text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition shadow-xl cursor-pointer"
+                >
+                  <span>Claim 24K Card — $299/mo</span>
+                  <ArrowRight className="w-4 h-4 text-[#e5c158]" />
+                </button>
+
+                <Link
+                  to="/u/coachg"
+                  className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-white/80 hover:bg-white border border-black/10 text-xs sm:text-sm font-medium text-[#11100e] transition"
+                >
+                  <span>Live Coach G Card</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+                </Link>
+
+                <a
+                  href="#affiliate"
+                  className="px-5 py-3.5 rounded-full bg-white/55 hover:bg-white/90 border border-black/10 text-xs sm:text-sm font-medium text-stone-700 transition"
+                >
+                  $100 / 3 Signups
+                </a>
+              </div>
+            </div>
+
+            {/* Right Column: Sculptural Obsidian Hand + Floating 3D Flippable 24K Card + 5 Swatches */}
+            <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center lg:items-end">
+              <div className="relative w-full max-w-[490px] flex flex-col items-center pt-2">
+                {/* Floating Interactive 3D Flippable 24K VCard */}
+                <motion.div
+                  initial={{ opacity: 0, y: 18, rotate: -2.5 }}
+                  animate={{ opacity: 1, y: 0, rotate: -2.5 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-20 w-[94%] sm:w-[440px] animate-float-slow"
+                >
+                  <LuxuryVCard
+                    vcard={heroCardData}
+                    profileUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/u/coachg`}
+                    referralCode="24K-COACHG"
+                    flipped={heroFlipped}
+                    onFlipChange={setHeroFlipped}
+                  />
+                </motion.div>
+
+                {/* Sculptural Matte Obsidian Hand rising cleanly beneath the card */}
+                <div className="relative -mt-10 sm:-mt-14 z-10 w-[240px] sm:w-[310px] pointer-events-none select-none">
+                  <img
+                    src="/assets/hero-hand.jpg"
+                    alt="Sculptural Obsidian Hand holding 24K Biz Card"
+                    className="w-full h-auto object-contain mix-blend-multiply"
+                    style={{
+                      maskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
+                      WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Bottom-Right Swatch Selector (matching Servo's color dots + TAP THE CARD TO FLIP) */}
+              <div className="flex flex-col items-center lg:items-end gap-2 -mt-4 relative z-20">
+                <div className="font-mono-lux text-[10px] uppercase tracking-[0.22em] text-stone-500">
+                  {activeTemplateObj.name}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {LUXURY_TEMPLATES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setHeroTemplate(t.id)}
+                      title={t.name}
+                      className={`w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center ${
+                        heroTemplate === t.id
+                          ? 'ring-2 ring-offset-2 ring-offset-[#eceae6] ring-[#11100e] scale-110'
+                          : 'opacity-75 hover:opacity-100 hover:scale-105'
+                      }`}
+                      style={{
+                        background: t.swatch,
+                        border: '1px solid rgba(0,0,0,0.18)',
+                      }}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHeroFlipped((f) => !f)}
+                  className="font-mono-lux text-[10px] uppercase tracking-[0.2em] text-stone-500 hover:text-[#11100e] transition cursor-pointer"
+                >
+                  TAP THE CARD TO FLIP ↻
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* FULL-WIDTH OBSIDIAN SCROLLING FEATURE TICKER BAR (FROM VIDEO!)    */}
+      {/* ================================================================= */}
+      <div className="w-full bg-[#0b0a09] text-stone-100 border-y border-[#d4af37]/25 py-3.5 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-10">
+          {[...FEATURE_TICKER_ITEMS, ...FEATURE_TICKER_ITEMS].map((item, idx) => (
+            <div key={idx} className="inline-flex items-center gap-3 whitespace-nowrap font-mono-lux text-xs tracking-wider">
+              <span className="text-[#d4af37] font-bold">{item.tag}</span>
+              <span className="text-stone-300">{item.text}</span>
+              <span className="text-emerald-400 font-semibold">{item.delta}</span>
+              <span className="text-stone-600 ml-4">✦</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* 02 — PLATFORM FEATURES ASYMMETRIC BENTO GRID (SERVO LAYOUT)       */}
+      {/* ================================================================= */}
+      <section id="features" className="max-w-[1360px] mx-auto px-4 sm:px-8 py-20 sm:py-28">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="font-mono-lux text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">
+              02 — PLATFORM FEATURES
+            </div>
+            <h2 className="font-display-lux font-semibold tracking-[-0.03em] text-4xl sm:text-6xl leading-[1.04] text-[#11100e]">
+              Luxury by default.
+              <br />
+              <span className="text-stone-500 font-normal">Built to convert.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm sm:text-base text-stone-600 leading-relaxed">
+            One all-inclusive flagship system: exact 24K VCard studio, glassmorphic 5-link profile,
+            native OpenFunnel smart quiz popup, 2-way Push-to-Talk walkie-talkie, Trackify telemetry,
+            Gemini Antigravity AI agent, and a 5-tier affiliate engine.
+          </p>
+        </div>
+
+        {/* 4-Card Asymmetric Bento Grid matching servo-card.mp4 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* LEFT TALL DARK CARD: 5-Tier Affiliate Orbital Network */}
+          <div className="lg:col-span-4 lg:row-span-2 rounded-[28px] bg-[#0c0b0a] text-white p-8 flex flex-col justify-between min-h-[520px] relative overflow-hidden border border-black/15 shadow-xl">
+            {/* Orbital SVG Globe Visual */}
+            <div className="relative h-60 flex items-center justify-center">
+              <svg viewBox="0 0 260 260" className="w-60 h-60 opacity-90">
+                <circle cx="130" cy="130" r="96" fill="none" stroke="rgba(212,175,55,0.22)" strokeDasharray="3 5" />
+                <circle cx="130" cy="130" r="68" fill="none" stroke="rgba(255,255,255,0.12)" strokeDasharray="2 4" />
+                <circle cx="130" cy="130" r="40" fill="none" stroke="rgba(212,175,55,0.35)" />
+                <ellipse cx="130" cy="130" rx="96" ry="38" fill="none" stroke="rgba(212,175,55,0.28)" transform="rotate(-24 130 130)" />
+                <ellipse cx="130" cy="130" rx="96" ry="38" fill="none" stroke="rgba(255,255,255,0.14)" transform="rotate(32 130 130)" />
+                <circle cx="130" cy="130" r="8" fill="#d4af37" />
+                <circle cx="204" cy="94" r="5" fill="#f5e4aa" />
+                <circle cx="62" cy="166" r="5" fill="#34d399" />
+                <circle cx="176" cy="198" r="4.5" fill="#e11d48" />
+                <circle cx="88" cy="58" r="4.5" fill="#e5c158" />
+              </svg>
+              <div className="absolute top-3 right-2 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[10px] font-mono-lux text-[#f3dc93]">
+                AUTO $100 / 3 SIGNUPS
+              </div>
+            </div>
+
+            <div>
+              <div className="font-display-lux font-bold text-6xl sm:text-7xl tracking-tight text-white">
+                5<span className="text-[#d4af37]">-Tier</span>
+              </div>
+              <div className="text-lg font-semibold mt-2 text-white">Affiliate Income Engine</div>
+              <p className="text-sm text-stone-400 mt-2 leading-relaxed">
+                Every $299/mo member receives a live referral link on day one. Every 3 signups on your link
+                automatically generate $100 credited straight to your Trackify-verified ledger across 5 tiers.
+              </p>
+            </div>
+          </div>
+
+          {/* TOP-MIDDLE WHITE CARD: 5 Luxury Templates + Glassmorphic Profile */}
+          <div className="lg:col-span-4 rounded-[28px] bg-[#f7f6f3] p-7 flex flex-col justify-between min-h-[260px] border border-black/[0.06] shadow-sm">
+            <div className="relative h-32 flex items-center justify-center">
+              <div className="relative w-56 h-28">
+                <div className="absolute left-0 top-3 w-36 h-22 rounded-xl bg-[#07261c] border border-[#d4af37]/40 -rotate-12 shadow-lg" />
+                <div className="absolute left-8 top-1 w-36 h-22 rounded-xl bg-[#5c1222] border border-rose-300/30 -rotate-3 shadow-lg" />
+                <div className="absolute left-16 top-2 w-36 h-22 rounded-xl bg-[#13110f] border border-[#d4af37]/70 rotate-6 shadow-xl flex flex-col justify-between p-2.5">
+                  <span className="text-[9px] font-bold text-[#e5c158]">24K</span>
+                  <span className="text-[8px] font-mono-lux text-white/80">5 TEMPLATES + PNG/VCF</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-mono-lux uppercase tracking-wider text-stone-500 mb-1">
+                <Layers className="w-3.5 h-3.5 text-[#b68928]" />
+                <span>5 BESPOKE FINISHES</span>
+              </div>
+              <h3 className="text-xl font-semibold text-[#11100e]">VCard + Full Glassmorphic Hub</h3>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1.5 leading-relaxed">
+                Edit every detail including the right-side portrait, upload 5 rich link pills (with YouTube embeds),
+                and let visitors save both your .vcf contact & HD VCard PNG.
+              </p>
+            </div>
+          </div>
+
+          {/* TOP-RIGHT WHITE CARD: Trackify Live Telemetry Sparkline */}
+          <div className="lg:col-span-4 rounded-[28px] bg-[#f7f6f3] p-7 flex flex-col justify-between min-h-[260px] border border-black/[0.06] shadow-sm">
+            <div className="h-32 flex items-center justify-center">
+              <svg viewBox="0 0 280 90" className="w-full h-24">
+                <path
+                  d="M 8 72 L 48 64 L 84 68 L 122 46 L 164 52 L 204 28 L 240 32 L 272 14"
+                  fill="none"
+                  stroke="#11100e"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="122" cy="46" r="4" fill="#d4af37" />
+                <circle cx="204" cy="28" r="4" fill="#d4af37" />
+                <circle cx="272" cy="14" r="5" fill="#e11d48" />
+              </svg>
+            </div>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-mono-lux uppercase tracking-wider text-stone-500 mb-1">
+                <Activity className="w-3.5 h-3.5 text-[#b68928]" />
+                <span>POWERED BY TRACKIFY</span>
+              </div>
+              <h3 className="text-xl font-semibold text-[#11100e]">Real-Time Pixel & Click Telemetry</h3>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1.5 leading-relaxed">
+                1×1 pixel tracking, link clicks, QR scans, affiliate referrals, and Discord webhooks —
+                unified inside every User & Admin dashboard.
+              </p>
+            </div>
+          </div>
+
+          {/* BOTTOM-RIGHT WIDE WHITE CARD: OpenFunnel Smart Quiz + 2-Way Walkie-Talkie + Antigravity AI */}
+          <div className="lg:col-span-8 rounded-[28px] bg-[#f7f6f3] p-7 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-black/[0.06] shadow-sm">
+            <div className="max-w-md">
+              <div className="flex items-center gap-2 text-xs font-mono-lux uppercase tracking-wider text-stone-500 mb-2">
+                <Bot className="w-3.5 h-3.5 text-[#b68928]" />
+                <span>OPENFUNNEL + WALKIE-TALKIE + ANTIGRAVITY AI</span>
+              </div>
+              <h3 className="text-2xl font-semibold text-[#11100e]">
+                Toggle Quiz Funnels & 2-Way PTT Comms live.
+              </h3>
+              <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+                Capture qualified leads with a native OpenFunnel popup right on your card, speak live via
+                2-way Push-to-Talk voice & text walkie-talkie, and edit everything manually or through your
+                built-in Gemini Antigravity Studio Agent.
+              </p>
+            </div>
+
+            {/* Interactive Lock-Screen Style Control Card (exact homage to Servo's 09:41 toggle card!) */}
+            <div className="w-full md:w-[320px] rounded-[24px] bg-[#dfddd8] p-5 space-y-3 border border-black/[0.07] shrink-0">
+              <div className="text-center">
+                <div className="font-mono-lux text-[10px] uppercase tracking-[0.2em] text-stone-500">
+                  24K STUDIO • LIVE CONTROLS
+                </div>
+                <div className="font-display-lux font-bold text-3xl tracking-tight text-[#11100e] mt-0.5">
+                  24:00
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white p-3.5 flex items-center justify-between shadow-sm">
+                <div>
+                  <div className="text-xs font-semibold text-[#11100e]">OpenFunnel Smart Quiz</div>
+                  <div className="text-[10px] text-stone-500">
+                    {demoQuizOn ? 'Visible on public profile' : 'Hidden from public profile'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDemoQuizOn((v) => !v)}
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
+                    demoQuizOn ? 'bg-[#11100e]' : 'bg-stone-300'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                      demoQuizOn ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-white p-3.5 flex items-center justify-between shadow-sm">
+                <div className="flex items-center gap-2">
+                  <Radio className={`w-4 h-4 ${demoWalkieOn ? 'text-[#b68928]' : 'text-stone-400'}`} />
+                  <div>
+                    <div className="text-xs font-semibold text-[#11100e]">2-Way Walkie-Talkie</div>
+                    <div className="text-[10px] text-stone-500">
+                      {demoWalkieOn ? 'Direct PTT Voice & Text LIVE' : 'Channel Standby'}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDemoWalkieOn((v) => !v)}
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
+                    demoWalkieOn ? 'bg-[#d4af37]' : 'bg-stone-300'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                      demoWalkieOn ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 03 — 5-TIER AFFILIATE CALCULATOR (SERVO CONVERTER AESTHETIC)      */}
+      {/* ================================================================= */}
+      <section id="affiliate" className="max-w-[1360px] mx-auto px-4 sm:px-8 py-20 border-t border-black/[0.08]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <div className="font-mono-lux text-[11px] uppercase tracking-[0.2em] text-stone-500">
+              03 — 5-TIER AFFILIATE ENGINE
+            </div>
+            <h2 className="font-display-lux font-semibold tracking-[-0.03em] text-4xl sm:text-5xl leading-[1.06] text-[#11100e]">
+              See what you earn
+              <br />
+              every 3 signups.
+            </h2>
+            <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+              Every paying 24K Biz Card user automatically receives a Trackify-powered referral link.
+              Every time <strong>3 signups</strong> join on your referral link, our ledger automatically
+              generates <strong>$100</strong> — scaling seamlessly across all <strong>5 affiliate tiers</strong>.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {['Tier 1 Direct Link', 'Tier 2–5 Network', 'Auto $100 Ledger', 'Trackify Verified'].map((chip) => (
+                <span
+                  key={chip}
+                  className="px-3.5 py-1.5 rounded-full bg-white border border-black/10 text-xs font-medium text-stone-700"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive White Calculator Card (matching Servo's currency box!) */}
+          <div className="lg:col-span-7 rounded-[28px] bg-[#f7f6f3] p-6 sm:p-8 border border-black/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.06)] space-y-5">
+            <div className="rounded-2xl bg-white p-5 border border-black/[0.06]">
+              <div className="flex items-center justify-between text-[11px] font-mono-lux uppercase tracking-wider text-stone-500">
+                <span>TIER 1 DIRECT REFERRALS</span>
+                <span className="text-[#11100e] font-bold">{directSignups} SIGNUPS</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={60}
+                step={3}
+                value={directSignups}
+                onChange={(e) => setDirectSignups(Number(e.target.value))}
+                className="w-full mt-3 accent-[#11100e] cursor-pointer"
+              />
+              <div className="flex justify-between text-[11px] text-stone-400 mt-1">
+                <span>0</span>
+                <span>9 signups = $300 (Covers $299/mo!)</span>
+                <span>60</span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white p-5 border border-black/[0.06]">
+              <div className="flex items-center justify-between text-[11px] font-mono-lux uppercase tracking-wider text-stone-500">
+                <span>TIERS 2–5 DOWNLINE SIGNUPS</span>
+                <span className="text-[#11100e] font-bold">{tier2to5Signups} SIGNUPS</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={150}
+                step={3}
+                value={tier2to5Signups}
+                onChange={(e) => setTier2to5Signups(Number(e.target.value))}
+                className="w-full mt-3 accent-[#b68928] cursor-pointer"
+              />
+            </div>
+
+            <div className="space-y-2.5 pt-2 text-sm">
+              <div className="flex items-center justify-between py-2 border-b border-black/[0.07]">
+                <span className="text-stone-600">Tier 1 Auto-Payouts ({affiliateMath.tier1Cycles} × $100)</span>
+                <span className="font-mono-lux font-semibold text-[#11100e]">${affiliateMath.tier1Payout.toLocaleString()}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-black/[0.07]">
+                <span className="text-stone-600">Tiers 2–5 Milestones ({affiliateMath.downlineCycles} × $100)</span>
+                <span className="font-mono-lux font-semibold text-[#11100e]">${affiliateMath.downlinePayout.toLocaleString()}</span>
+              </div>
+              <div className="flex items-center justify-between pt-2">
+                <span className="font-mono-lux text-xs uppercase tracking-wider text-stone-500">
+                  TOTAL AUTO-GENERATED COMMISSIONS
+                </span>
+                <span className="font-display-lux font-bold text-3xl text-[#b68928]">
+                  ${affiliateMath.totalEarned.toLocaleString()}
+                </span>
+              </div>
+              <div className="text-right text-xs font-mono-lux text-emerald-700">
+                {affiliateMath.netAfterMembership >= 0
+                  ? `+$${affiliateMath.netAfterMembership.toLocaleString()} net profit after $299/mo membership`
+                  : `Only ${Math.max(0, 9 - directSignups)} more Tier 1 signups to cover your entire $299/mo plan`}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 04 — PRICING & 5 TEMPLATES SHOWCASE (SERVO 3-CARD METAL LAYOUT)   */}
+      {/* ================================================================= */}
+      <section id="pricing" className="max-w-[1360px] mx-auto px-4 sm:px-8 py-20 border-t border-black/[0.08]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="font-mono-lux text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">
+              04 — PRICING & LUXURY FINISHES
+            </div>
+            <h2 className="font-display-lux font-semibold tracking-[-0.03em] text-4xl sm:text-6xl leading-[1.04] text-[#11100e]">
+              One $299/mo standard.
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-stone-600 leading-relaxed">
+            No stripped-down tiers. Every 24K Biz Card member unlocks all 5 luxury VCard & profile
+            templates, OpenFunnel quiz builder, 2-way walkie-talkie, Trackify telemetry, Gemini
+            Antigravity AI Agent, and a 5-tier affiliate link.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Card 1: Champagne Silk Preview */}
+          <div className="rounded-[28px] bg-[#f7f6f3] p-6 border border-black/[0.08] flex flex-col justify-between">
+            <div>
+              <LuxuryVCard
+                vcard={{ ...SHOWCASE_VCARD, template_id: 'champagne-atelier' }}
+                flippable={false}
+                interactiveTilt={false}
+              />
+              <div className="flex items-baseline justify-between mt-6">
+                <h3 className="text-2xl font-semibold text-[#11100e]">Identity Studio</h3>
+                <span className="font-mono-lux text-xs text-stone-500">Included</span>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
+                {[
+                  'All 5 Luxury VCard & Glassmorphic Profile Templates',
+                  'Editable right-side portrait & full contact fields',
+                  'One-tap .VCF contact + HD VCard PNG download',
+                  '5 Luxury Link Pills + live YouTube iframe embeds',
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#b68928] shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => openSignup('champagne-atelier')}
+              className="mt-7 w-full py-3.5 rounded-full bg-white hover:bg-stone-100 border border-black/15 text-xs font-semibold text-[#11100e] transition cursor-pointer"
+            >
+              Start with Champagne Atelier
+            </button>
+          </div>
+
+          {/* Card 2: Monarch Crimson Preview */}
+          <div className="rounded-[28px] bg-[#f7f6f3] p-6 border border-black/[0.08] flex flex-col justify-between">
+            <div>
+              <LuxuryVCard
+                vcard={{ ...SHOWCASE_VCARD, template_id: 'crimson-monarch', display_name: 'KING WIZE', company: 'KING WIZE MUSIC GROUP', portrait_url: '/assets/kingwize-portrait.jpg' }}
+                flippable={false}
+                interactiveTilt={false}
+              />
+              <div className="flex items-baseline justify-between mt-6">
+                <h3 className="text-2xl font-semibold text-[#11100e]">Conversion & AI</h3>
+                <span className="font-mono-lux text-xs text-stone-500">Included</span>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
+                {[
+                  'Native OpenFunnel Smart Quiz Popup (toggle ON/OFF)',
+                  'Dashboard Lead Table + CSV export & UTM tracking',
+                  'Gemini Antigravity Clone AI Agent edits card & quiz live',
+                  '2-Way Direct Push-to-Talk Voice & Text Walkie-Talkie',
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#b68928] shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => openSignup('crimson-monarch')}
+              className="mt-7 w-full py-3.5 rounded-full bg-[#11100e] hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Start with Monarch Crimson
+            </button>
+          </div>
+
+          {/* Card 3: Featured Obsidian 24K Flagship — $299/mo (exact Servo Metal dark featured card!) */}
+          <div className="rounded-[28px] bg-[#0d0c0a] text-white p-6 border border-[#d4af37]/45 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <LuxuryVCard
+                vcard={SHOWCASE_VCARD}
+                flippable={false}
+                interactiveTilt={false}
+              />
+              <div className="flex items-baseline justify-between mt-6">
+                <div>
+                  <h3 className="text-2xl font-semibold text-white">24K Flagship</h3>
+                  <div className="text-[11px] font-mono-lux uppercase tracking-wider text-[#d4af37]">
+                    ALL-INCLUSIVE MEMBERSHIP
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="font-display-lux font-bold text-3xl text-white">$299</span>
+                  <span className="text-xs text-stone-400">/mo</span>
+                </div>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-sm text-stone-300">
+                {[
+                  'Everything in Identity Studio + Conversion & AI',
+                  'Automatic 5-Tier Affiliate Link upon signup',
+                  '$100 Auto-Payout generated every 3 signups',
+                  'Full Trackify Pixel & Click Analytics Dashboard',
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Sparkles className="w-4 h-4 text-[#e5c158] shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => openSignup('obsidian-24k')}
+              className="mt-7 w-full py-3.5 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition cursor-pointer"
+            >
+              Activate 24K Membership — $299/mo
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 05 — EXECUTIVE TESTIMONIALS ROW                                   */}
+      {/* ================================================================= */}
+      <section className="max-w-[1360px] mx-auto px-4 sm:px-8 py-14 border-t border-black/[0.08]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            {
+              quote:
+                '“Tapped my 24K Obsidian card at a private family office dinner—captured 4 qualified leads through my OpenFunnel quiz before dessert.”',
+              initials: 'CG',
+              name: 'Coach G Wheeler',
+              role: 'Founder & CRO, VFOX Island Trust',
+            },
+            {
+              quote:
+                '“Having my YouTube visual, Spotify catalog, and 2-Way Walkie-Talkie live on one glassmorphic profile changed how artists and brands reach my desk.”',
+              initials: 'KW',
+              name: 'King Wize',
+              role: 'Executive Producer, King Wize Music Group',
+            },
+            {
+              quote:
+                '“My 9 direct referrals paid for my $299/mo membership in week one, and Trackify lets me watch every click across all 5 tiers in real time.”',
+              initials: 'ER',
+              name: 'Elena Rostova',
+              role: 'Managing Partner, Aurelia Capital',
+            },
+          ].map((t) => (
+            <div key={t.name} className="space-y-4">
+              <p className="text-base sm:text-lg leading-relaxed text-[#1a1815] font-medium">{t.quote}</p>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#11100e] text-[#e5c158] flex items-center justify-center text-xs font-bold">
+                  {t.initials}
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-[#11100e]">{t.name}</div>
+                  <div className="text-[11px] text-stone-500">{t.role}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 06 — DARK OBSIDIAN-GOLD FINAL CTA BANNER (SERVO CLOSING FRAME!)   */}
+      {/* ================================================================= */}
+      <section className="max-w-[1360px] mx-auto px-4 sm:px-8 pb-20 pt-6">
+        <div
+          className="rounded-[32px] p-10 sm:p-16 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-10 relative overflow-hidden"
+          style={{
+            background:
+              'radial-gradient(ellipse at 82% 35%, rgba(196, 148, 36, 0.36) 0%, rgba(74, 18, 28, 0.32) 38%, #0a0908 75%)',
+            border: '1px solid rgba(212, 175, 55, 0.25)',
+          }}
+        >
+          <div className="max-w-xl">
+            <h2 className="font-display-lux font-semibold tracking-[-0.03em] text-4xl sm:text-6xl leading-[1.04]">
+              Your next deal
+              <br />
+              <span className="text-stone-400 font-normal">starts with one tap.</span>
+            </h2>
+          </div>
+
+          <div className="max-w-md space-y-5">
+            <p className="text-sm text-stone-300 leading-relaxed">
+              Launch your luxury 24K VCard, standalone glassmorphic profile, OpenFunnel smart quiz,
+              2-way walkie-talkie, and 5-tier affiliate link in under 2 minutes.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => openSignup()}
+                className="px-6 py-3.5 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition cursor-pointer"
+              >
+                Claim 24K Card — $299/mo
+              </button>
+              <Link
+                to="/u/coachg"
+                className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-semibold transition"
+              >
+                Explore Coach G’s Profile →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Minimal 4-Column Footer */}
+      <footer className="max-w-[1360px] mx-auto px-4 sm:px-8 pb-12 pt-8 border-t border-black/[0.08] text-xs text-stone-500">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-8">
+          <div className="col-span-2 md:col-span-1 space-y-2">
+            <div className="flex items-center gap-2 text-[#11100e] font-bold text-sm">
+              <span className="w-6 h-6 rounded-full bg-[#11100e] text-[#e5c158] flex items-center justify-center text-[9px]">
+                24K
+              </span>
+              <span>24K Biz Card</span>
+            </div>
+            <p className="leading-relaxed">
+              Luxury digital identity sharing, native smart quiz funnels, 2-way walkie-talkie comms,
+              and 5-tier Trackify affiliate infrastructure.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <div className="font-mono-lux uppercase tracking-wider text-[10px] text-stone-400">Platform</div>
+            <div className="flex flex-col gap-1.5">
+              <a href="#features" className="hover:text-[#11100e]">Features</a>
+              <a href="#affiliate" className="hover:text-[#11100e]">5-Tier Affiliate</a>
+              <a href="#pricing" className="hover:text-[#11100e]">$299/mo Pricing</a>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="font-mono-lux uppercase tracking-wider text-[10px] text-stone-400">Live Cards</div>
+            <div className="flex flex-col gap-1.5">
+              <Link to="/u/coachg" className="hover:text-[#11100e]">Coach G Wheeler</Link>
+              <Link to="/u/kingwize" className="hover:text-[#11100e]">King Wize</Link>
+              <Link to="/dashboard" className="hover:text-[#11100e]">Member Studio</Link>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="font-mono-lux uppercase tracking-wider text-[10px] text-stone-400">Powered By</div>
+            <div className="flex flex-col gap-1.5">
+              <span>Trackify Telemetry Engine</span>
+              <span>OpenFunnel Quiz Engine</span>
+              <span>Gemini Antigravity Studio AI</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-black/[0.06] text-[11px]">
+          <span>© {new Date().getFullYear()} 24K BIZ CARD • VFOX ISLAND ECOSYSTEM</span>
+          <span className="inline-flex items-center gap-4">
+            <span className="inline-flex items-center gap-1"><GitBranch className="w-3 h-3" /> 5-Tier Auto Payout</span>
+            <span className="inline-flex items-center gap-1"><Download className="w-3 h-3" /> VCF + PNG VCards</span>
+          </span>
+        </div>
+      </footer>
+
+      <AuthCheckoutModal
+        open={authOpen}
+        initialMode={authMode}
+        initialRefCode={refCode}
+        initialTemplate={heroTemplate}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={onAuthenticated}
+      />
+    </div>
+  );
+}
