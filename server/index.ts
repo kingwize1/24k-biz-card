@@ -427,14 +427,14 @@ app.post('/api/me/links', requireAuth, async (req, res) => {
     .all(userId) as any[];
 
   let targetPos = Number(position);
-  if (!targetPos || targetPos < 1 || targetPos > 12) {
+  if (!targetPos || targetPos < 1 || targetPos > 10) {
     const used = new Set(existingLinks.map((l) => Number(l.position)));
-    targetPos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find((p) => !used.has(p)) || 0;
+    targetPos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((p) => !used.has(p)) || 0;
   }
 
   const existingSlot = existingLinks.find((l) => Number(l.position) === targetPos);
-  if (!existingSlot && existingLinks.length >= 12) {
-    res.status(400).json({ error: 'Maximum of 12 luxury links allowed per profile. Edit or remove an existing slot.' });
+  if (!existingSlot && existingLinks.length >= 10) {
+    res.status(400).json({ error: 'Maximum of 10 luxury links allowed per profile. Edit or remove an existing link first.' });
     return;
   }
   if (!targetPos) targetPos = 1;
@@ -547,7 +547,7 @@ app.get('/api/public/:slug', (req, res) => {
 
   const vcard = db.prepare('SELECT * FROM vcards WHERE user_id = ?').get(user.id);
   const links = db
-    .prepare('SELECT * FROM profile_links WHERE user_id = ? AND is_active = 1 ORDER BY position ASC LIMIT 12')
+    .prepare('SELECT * FROM profile_links WHERE user_id = ? AND is_active = 1 ORDER BY position ASC LIMIT 10')
     .all(user.id);
   const funnelRow = db.prepare('SELECT * FROM smart_funnels WHERE user_id = ?').get(user.id) as any;
 

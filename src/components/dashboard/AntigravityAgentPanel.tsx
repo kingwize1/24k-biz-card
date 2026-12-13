@@ -74,7 +74,7 @@ export function AntigravityAgentPanel({ userName, onWorkspaceMutated }: Antigrav
       id: 'welcome',
       role: 'assistant',
       model: 'gemini-4-hydrogen',
-      text: `Welcome to **Antigravity Studio Agent**, ${userName}. I have direct live tool access to your **24K VCard**, all **5 luxury templates**, up to **12 public profile links**, your **OpenFunnel Smart Quiz Funnel**, **2-Way Walkie-Talkie**, and **Trackify telemetry**.\n\nPaste a new bio, drop a list of URLs to update your entire link tree, switch templates, or edit your quiz funnel — I will apply every change live.`,
+      text: `Welcome to **Antigravity Studio Agent**, ${userName}. I have direct live tool access to your **24K VCard**, all **5 luxury templates**, up to **10 public profile links**, your **OpenFunnel Smart Quiz Funnel**, **2-Way Walkie-Talkie**, and **Trackify telemetry**.\n\nPaste a new bio, drop a list of URLs to update your entire link tree, switch templates, or edit your quiz funnel — I will apply every change live.`,
     },
   ]);
   const [input, setInput] = useState('');

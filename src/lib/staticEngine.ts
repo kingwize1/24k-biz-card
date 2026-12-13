@@ -784,8 +784,17 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     const user = getCurrentUser(store);
     if (!user) throw new Error('Authentication required');
     const preview = classifyStaticUrl(String(body.url || ''));
-    const pos = Math.max(1, Math.min(12, Number(body.position) || 1));
+    const myLinks = store.links.filter((l: any) => l.user_id === user.id);
+    let pos = Number(body.position);
+    if (!pos || pos < 1 || pos > 10) {
+      const used = new Set(myLinks.map((l: any) => Number(l.position)));
+      pos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((p) => !used.has(p)) || 0;
+    }
     const existingIdx = store.links.findIndex((l: any) => l.user_id === user.id && l.position === pos);
+    if (existingIdx < 0 && myLinks.length >= 10) {
+      throw new Error('Maximum of 10 luxury links allowed per profile. Edit or remove an existing link first.');
+    }
+    if (!pos) pos = 1;
     const linkObj = {
       id: existingIdx >= 0 ? store.links[existingIdx].id : uid('lnk'),
       user_id: user.id,
@@ -1024,7 +1033,7 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       const isReplaceAll = cleanedUrls.length >= 2 || /replace|update all|set all|my links to/i.test(rawMsg);
       if (isReplaceAll) {
         store.links = store.links.filter((l: any) => l.user_id !== user.id);
-        cleanedUrls.slice(0, 12).forEach((u, idx) => {
+        cleanedUrls.slice(0, 10).forEach((u, idx) => {
           const p = classifyStaticUrl(u);
           store.links.push({
             id: uid('lnk'),
@@ -1042,13 +1051,13 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
             clicks_count: 0,
           });
         });
-        toolActions.push({ name: 'replace_all_profile_links', args: { count: Math.min(12, cleanedUrls.length) }, result: { ok: true } });
-        summaries.push(`Updated all **${Math.min(12, cleanedUrls.length)} public profile links** cleanly (with normalized URLs and brand icons).`);
+        toolActions.push({ name: 'replace_all_profile_links', args: { count: Math.min(10, cleanedUrls.length) }, result: { ok: true } });
+        summaries.push(`Updated all **${Math.min(10, cleanedUrls.length)} public profile links** cleanly (with normalized URLs and brand icons).`);
       } else {
         const p = classifyStaticUrl(cleanedUrls[0]);
         const myLinks = store.links.filter((l: any) => l.user_id === user.id);
         const slotMatch = rawMsg.match(/slot\s*#?(\d+)/i);
-        const pos = slotMatch ? Math.max(1, Math.min(12, Number(slotMatch[1]))) : Math.min(12, myLinks.length + 1);
+        const pos = slotMatch ? Math.max(1, Math.min(10, Number(slotMatch[1]))) : Math.min(10, myLinks.length + 1);
         const existingIdx = store.links.findIndex((l: any) => l.user_id === user.id && l.position === pos);
         const obj = { id: existingIdx >= 0 ? store.links[existingIdx].id : uid('lnk'), user_id: user.id, position: pos, ...p, clicks_count: 0 };
         if (existingIdx >= 0) store.links[existingIdx] = obj;

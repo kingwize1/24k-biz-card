@@ -310,7 +310,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ComponentType<any>; badge?: string }> = [
     { id: 'vcard', label: 'VCard & Templates', icon: CreditCard },
-    { id: 'links', label: 'Profile Links', icon: Link2, badge: `${links.length}/12` },
+    { id: 'links', label: 'Profile Links', icon: Link2, badge: `${links.length}/10` },
     { id: 'funnel', label: 'Smart Quiz & Leads', icon: Sparkles, badge: String(leads.length) },
     { id: 'walkie', label: '2-Way Walkie-Talkie', icon: Radio, badge: vcard.walkie_enabled ? 'LIVE' : 'OFF' },
     { id: 'trackify', label: 'Trackify Analytics', icon: Activity },
@@ -711,13 +711,34 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
           {/* =========================================================== */}
           {tab === 'links' && (
             <div className="space-y-6 max-w-4xl">
-              <div>
-                <h1 className="text-2xl font-display-lux font-bold text-white">Luxury Profile Links (Up to 12)</h1>
-                <p className="text-xs text-stone-400 mt-0.5">
-                  Upload any combination of links: Websites, LinkedIn, X, Instagram, TikTok, YouTube videos/channels,
-                  Facebook, Documents, Checkout pages, Amazon, Payment links, Music streaming, or Affiliate links — or
-                  paste a full list into the Antigravity AI chat!
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-2xl font-display-lux font-bold text-white">Public Profile Links (Up to 10)</h1>
+                  <p className="text-xs text-stone-400 mt-0.5">
+                    Add, edit, or remove up to 10 links displayed on your public profile page — Websites, LinkedIn, X,
+                    Instagram, TikTok, YouTube videos/channels, Facebook, Documents, Checkout, Amazon, Payment, Music,
+                    or Affiliate links.
+                  </p>
+                </div>
+                {links.length < 10 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const used = new Set(links.map((l) => l.position));
+                      const nextFree = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((p) => !used.has(p)) || 1;
+                      setLinkSlot(nextFree);
+                      setLinkUrl('');
+                      setLinkTitle('');
+                      setLinkDesc('');
+                      setLinkBadge('');
+                      flashToast(`Ready to add new link in Slot #${nextFree}`);
+                    }}
+                    className="px-4 py-2 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-110 transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add New Link ({10 - links.length} left)</span>
+                  </button>
+                )}
               </div>
 
               {/* Add / Edit Link Slot Form */}
@@ -726,9 +747,14 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                 className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-white">Add or Replace Link Slot (1–12)</div>
+                  <div className="text-xs font-semibold text-white">
+                    {links.some((l) => l.position === linkSlot)
+                      ? `Editing Link Slot #${linkSlot}`
+                      : `Add New Link to Slot #${linkSlot}`}{' '}
+                    <span className="text-stone-400 font-normal">(Slots 1–10)</span>
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((slot) => (
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((slot) => (
                       <button
                         key={slot}
                         type="button"
@@ -818,7 +844,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
               {/* Live Pill Previews of Published Links */}
               <div className="space-y-3">
                 <div className="text-xs font-mono-lux uppercase tracking-wider text-stone-400">
-                  Live Linktree Previews ({links.length}/12 Published)
+                  Live Public Profile Links ({links.length}/10 Published)
                 </div>
                 {links.map((l) => (
                   <div key={l.id} className="relative group">
@@ -828,14 +854,30 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                         Slot #{l.position} • Category: <strong className="text-amber-200">{l.category}</strong> •{' '}
                         <strong className="text-emerald-300">{l.clicks_count}</strong> Trackify clicks
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteLink(l.id)}
-                        className="text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Remove</span>
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLinkSlot(l.position);
+                            setLinkUrl(l.url);
+                            setLinkTitle(l.title);
+                            setLinkDesc(l.description);
+                            setLinkBadge(l.badge_text);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="text-amber-300 hover:text-amber-200 font-medium cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteLink(l.id)}
+                          className="text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -49,11 +49,11 @@ const AGENT_TOOLS = [
     type: 'function' as const,
     name: 'upsert_profile_link',
     description:
-      'Add or update one of the user’s luxury link pills (position 1 through 12). Automatically fetches YouTube embed ID, social icons, or rich website preview metadata.',
+      'Add or update one of the user’s luxury link pills (position 1 through 10). Automatically fetches YouTube embed ID, social icons, or rich website preview metadata.',
     parameters: {
       type: 'object',
       properties: {
-        position: { type: 'number', description: 'Slot 1 to 12' },
+        position: { type: 'number', description: 'Slot 1 to 10' },
         title: { type: 'string', description: 'Custom headline for the link pill' },
         url: { type: 'string', description: 'Target URL (Website, LinkedIn, X, Instagram, TikTok, YouTube, Facebook, Amazon, Stripe checkout, PDF doc, Spotify, affiliate link, etc.)' },
         description: { type: 'string', description: 'Short subtitle shown under the link label' },
@@ -66,13 +66,13 @@ const AGENT_TOOLS = [
     type: 'function' as const,
     name: 'replace_all_profile_links',
     description:
-      'Replace the entire list of public profile links in one atomic operation (up to 12 links). Use this whenever the user pastes multiple links or asks to update all of their public profile links.',
+      'Replace the entire list of public profile links in one atomic operation (up to 10 links). Use this whenever the user pastes multiple links or asks to update all of their public profile links.',
     parameters: {
       type: 'object',
       properties: {
         links: {
           type: 'array',
-          description: 'Ordered list of up to 12 links to publish on the public profile.',
+          description: 'Ordered list of up to 10 links to publish on the public profile.',
           items: {
             type: 'object',
             properties: {
@@ -91,11 +91,11 @@ const AGENT_TOOLS = [
   {
     type: 'function' as const,
     name: 'remove_profile_link',
-    description: 'Delete a profile link at a specific slot position (1-12).',
+    description: 'Delete a profile link at a specific slot position (1-10).',
     parameters: {
       type: 'object',
       properties: {
-        position: { type: 'number', description: 'Slot 1 to 12 to remove' },
+        position: { type: 'number', description: 'Slot 1 to 10 to remove' },
       },
       required: ['position'],
     },
@@ -175,7 +175,7 @@ async function executeAgentTool(userId: string, toolName: string, args: Record<s
   }
 
   if (toolName === 'upsert_profile_link') {
-    const pos = Math.max(1, Math.min(12, Math.round(Number(args.position) || 1)));
+    const pos = Math.max(1, Math.min(10, Math.round(Number(args.position) || 1)));
     const preview = await fetchLinkPreview(String(args.url));
     const existing = db
       .prepare('SELECT id FROM profile_links WHERE user_id = ? AND position = ?')
@@ -208,7 +208,7 @@ async function executeAgentTool(userId: string, toolName: string, args: Record<s
   }
 
   if (toolName === 'replace_all_profile_links') {
-    const list = Array.isArray(args.links) ? args.links.slice(0, 12) : [];
+    const list = Array.isArray(args.links) ? args.links.slice(0, 10) : [];
     db.prepare('DELETE FROM profile_links WHERE user_id = ?').run(userId);
     const inserted: any[] = [];
     for (let i = 0; i < list.length; i++) {
@@ -231,7 +231,7 @@ async function executeAgentTool(userId: string, toolName: string, args: Record<s
   }
 
   if (toolName === 'remove_profile_link') {
-    const pos = Math.max(1, Math.min(12, Math.round(Number(args.position) || 1)));
+    const pos = Math.max(1, Math.min(10, Math.round(Number(args.position) || 1)));
     db.prepare('DELETE FROM profile_links WHERE user_id = ? AND position = ?').run(userId, pos);
     return { ok: true, removed_position: pos };
   }
@@ -300,7 +300,7 @@ Smart Quiz Funnel Enabled: ${funnel?.enabled ? 'ON' : 'OFF'} (Button: "${funnel?
 Current Links: ${JSON.stringify(links)}.
 
 Capabilities & Directives:
-- Whenever the user asks to edit their VCard (name, titles, company, phone, website, bio, tagline, template, walkie-talkie status), manage or bulk-replace their public profile links (up to 12 links — Websites, LinkedIn, X/Twitter, Instagram, TikTok, YouTube videos or channels, Facebook, Amazon, Stripe checkout, PDF docs, affiliate links), or edit/rewrite/toggle their OpenFunnel Smart Quiz Funnel, ALWAYS call the corresponding tool immediately so changes persist live in the database and refresh the live preview!
+- Whenever the user asks to edit their VCard (name, titles, company, phone, website, bio, tagline, template, walkie-talkie status), manage or bulk-replace their public profile links (up to 10 links — Websites, LinkedIn, X/Twitter, Instagram, TikTok, YouTube videos or channels, Facebook, Amazon, Stripe checkout, PDF docs, affiliate links), or edit/rewrite/toggle their OpenFunnel Smart Quiz Funnel, ALWAYS call the corresponding tool immediately so changes persist live in the database and refresh the live preview!
 - When the user pastes multiple URLs or says "update all of my links to ...", use replace_all_profile_links in one clean call (normalizing x.com/@handle to x.com/handle so every link works!).
 - The 5 available luxury templates are:
   1. obsidian-24k (24K Obsidian Executive — exact signature matte black & gold card)
