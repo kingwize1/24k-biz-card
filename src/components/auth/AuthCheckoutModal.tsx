@@ -7,6 +7,7 @@ import { LUXURY_TEMPLATES, type AuthUser, type TemplateId } from '../../types';
 interface AuthCheckoutModalProps {
   open: boolean;
   initialMode?: 'login' | 'signup';
+  initialBillingPlan?: 'one_time' | 'monthly';
   initialRefCode?: string;
   initialTemplate?: TemplateId;
   onClose: () => void;
@@ -16,6 +17,7 @@ interface AuthCheckoutModalProps {
 export function AuthCheckoutModal({
   open,
   initialMode = 'signup',
+  initialBillingPlan = 'one_time',
   initialRefCode = '',
   initialTemplate = 'obsidian-24k',
   onClose,
@@ -23,6 +25,7 @@ export function AuthCheckoutModal({
 }: AuthCheckoutModalProps) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [billingPlan, setBillingPlan] = useState<'one_time' | 'monthly'>(initialBillingPlan);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,11 +41,12 @@ export function AuthCheckoutModal({
   useEffect(() => {
     if (open) {
       setMode(initialMode);
+      setBillingPlan(initialBillingPlan);
       setError('');
       if (initialRefCode) setRefCode(initialRefCode);
       if (initialTemplate) setTemplateId(initialTemplate);
     }
-  }, [open, initialMode, initialRefCode, initialTemplate]);
+  }, [open, initialMode, initialBillingPlan, initialRefCode, initialTemplate]);
 
   if (!open) return null;
 
@@ -72,6 +76,7 @@ export function AuthCheckoutModal({
             phone,
             template_id: templateId,
             referral_code: refCode,
+            billing_plan: billingPlan,
           }),
         });
         setStoredToken(res.token);
@@ -105,7 +110,11 @@ export function AuthCheckoutModal({
                 24K BIZ CARD
               </div>
               <div className="text-sm font-semibold text-white">
-                {mode === 'login' ? 'Executive Member Sign In' : 'Activate $299/mo Flagship Membership'}
+                {mode === 'login'
+                  ? 'Executive Member Sign In'
+                  : billingPlan === 'monthly'
+                  ? 'Activate $29/mo Payment Plan'
+                  : 'Activate $299 One-Time Platform Access'}
               </div>
             </div>
           </div>
@@ -131,7 +140,7 @@ export function AuthCheckoutModal({
                 mode === 'signup' ? 'bg-gold-gradient text-[#0a0908]' : 'text-stone-400 hover:text-white'
               }`}
             >
-              Join 24K ($299/mo)
+              Join 24K ({billingPlan === 'monthly' ? '$29/mo' : '$299 One-Time'})
             </button>
             <button
               type="button"
@@ -152,16 +161,38 @@ export function AuthCheckoutModal({
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-3.5 overflow-y-auto">
           {mode === 'signup' && (
             <>
-              <div className="rounded-2xl p-3.5 bg-[#d4af37]/[0.08] border border-[#d4af37]/30 flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-semibold text-[#f3dc93]">24K All-Inclusive Luxury Plan</div>
-                  <div className="text-[11px] text-stone-300 mt-0.5">
-                    5 Templates • OpenFunnel Quiz • 2-Way Walkie-Talkie • Antigravity AI • 5-Tier Affiliate ($100 / 3 signups)
+              <div className="rounded-2xl p-3.5 bg-[#d4af37]/[0.08] border border-[#d4af37]/30 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-[#f3dc93]">
+                      {billingPlan === 'monthly' ? '24K Flexible Monthly Plan' : '24K One-Time Platform Access'}
+                    </div>
+                    <div className="text-[11px] text-stone-300 mt-0.5">
+                      5 Templates • Up to 10 Links • OpenFunnel Quiz • Walkie-Talkie • Antigravity AI • 5-Tier Affiliate ($100/$50/$25/$15/$10 per 3)
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-xl font-bold text-white">
+                      {billingPlan === 'monthly' ? '$29' : '$299'}
+                    </div>
+                    <div className="text-[10px] text-stone-400">
+                      {billingPlan === 'monthly' ? '/month' : 'one-time'}
+                    </div>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xl font-bold text-white">$299</div>
-                  <div className="text-[10px] text-stone-400">/month</div>
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+                  <span className="text-stone-400">
+                    {billingPlan === 'monthly'
+                      ? 'Prefer a single one-time fee instead?'
+                      : 'Need a flexible monthly option?'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBillingPlan((p) => (p === 'one_time' ? 'monthly' : 'one_time'))}
+                    className="text-[#f3dc93] hover:text-white underline underline-offset-2 font-medium cursor-pointer"
+                  >
+                    {billingPlan === 'monthly' ? 'Switch to $299 One-Time' : 'Or pay $29/mo instead'}
+                  </button>
                 </div>
               </div>
 
@@ -319,7 +350,11 @@ export function AuthCheckoutModal({
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>Activate Membership ($299/mo)</span>
+                <span>
+                  {billingPlan === 'monthly'
+                    ? 'Activate Monthly Plan ($29/mo)'
+                    : 'Activate 24K Access ($299 One-Time)'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

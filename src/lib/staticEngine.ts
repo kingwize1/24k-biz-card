@@ -7,8 +7,16 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v5';
+const STORE_KEY = '24k_bizcard_static_db_v6';
 const SESSION_KEY = '24k_static_session_uid';
+const STATIC_TIER_PAYOUTS: Record<number, number> = { 1: 100, 2: 50, 3: 25, 4: 15, 5: 10 };
+const STATIC_TIER_LABELS: Record<number, string> = {
+  1: 'Direct Referrals',
+  2: 'Level 2 Network',
+  3: 'Level 3 Network',
+  4: 'Level 4 (L3 Signups)',
+  5: 'Level 5 (Org Tree Top)',
+};
 
 function uid(prefix = 'id') {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
@@ -61,7 +69,7 @@ function buildDefaultFunnel(ownerName: string, company: string, slug: string) {
           { id: 'tier_1m', label: '$1M+ Institutional / Private Wealth', icon: '🏆', badge: 'Sovereign' },
           { id: 'tier_250k', label: '$250K – $1M Growth Mandate', icon: '📈' },
           { id: 'tier_50k', label: '$25K – $250K Strategic Advisory', icon: '💼' },
-          { id: 'tier_24k', label: '24K Biz Card Member / Affiliate ($299/mo)', icon: '💳' },
+          { id: 'tier_24k', label: '24K Biz Card Member / Affiliate ($299 One-Time or $29/mo)', icon: '💳' },
         ],
       },
       {
@@ -106,10 +114,11 @@ function createSeedStore() {
       full_name: 'Coach G Wheeler',
       referral_code: '24K-COACHG',
       referred_by_user_id: null,
+      billing_plan: 'one_time',
       subscription_status: 'active',
       subscription_price: 299,
-      affiliate_balance: 200,
-      affiliate_total_earned: 200,
+      affiliate_balance: 150,
+      affiliate_total_earned: 150,
       created_at: isoAgo(240),
     },
     {
@@ -121,21 +130,22 @@ function createSeedStore() {
       full_name: 'Darien Baker (King Wize)',
       referral_code: '24K-KINGWIZE',
       referred_by_user_id: coachId,
+      billing_plan: 'one_time',
       subscription_status: 'active',
       subscription_price: 299,
       affiliate_balance: 100,
       affiliate_total_earned: 100,
       created_at: isoAgo(220),
     },
-    { id: 'mem-elena', email: 'elena@aureliacapital.io', password: '24KMember2026!', role: 'member', slug: 'elena', full_name: 'Elena Rostova', referral_code: '24K-ELENA', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(190) },
-    { id: 'mem-marcus', email: 'marcus@sovereignjets.com', password: '24KMember2026!', role: 'member', slug: 'marcus', full_name: 'Marcus Sterling', referral_code: '24K-MARCUS', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(170) },
-    { id: 'mem-aria', email: 'aria@prismventures.vc', password: '24KMember2026!', role: 'member', slug: 'aria', full_name: 'Aria Vance', referral_code: '24K-ARIA', referred_by_user_id: coachId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(150) },
-    { id: 'mem-dante', email: 'dante@noirrecords.co', password: '24KMember2026!', role: 'member', slug: 'dante', full_name: 'Dante Mercer', referral_code: '24K-DANTE', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(130) },
-    { id: 'mem-sienna', email: 'sienna@luxestates.com', password: '24KMember2026!', role: 'member', slug: 'sienna', full_name: 'Sienna Laurent', referral_code: '24K-SIENNA', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(110) },
-    { id: 'mem-julian', email: 'julian@apexwealth.io', password: '24KMember2026!', role: 'member', slug: 'julian', full_name: 'Julian Cross', referral_code: '24K-JULIAN', referred_by_user_id: kingId, subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(90) },
-    { id: 'mem-nova', email: 'nova@solarismedia.co', password: '24KMember2026!', role: 'member', slug: 'nova', full_name: 'Nova Sinclair', referral_code: '24K-NOVA', referred_by_user_id: 'mem-dante', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(70) },
-    { id: 'mem-roman', email: 'roman@vanguardhq.io', password: '24KMember2026!', role: 'member', slug: 'roman', full_name: 'Roman Kael', referral_code: '24K-ROMAN', referred_by_user_id: 'mem-nova', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(50) },
-    { id: 'mem-zara', email: 'zara@meridianfund.com', password: '24KMember2026!', role: 'member', slug: 'zara', full_name: 'Zara Chen', referral_code: '24K-ZARA', referred_by_user_id: 'mem-roman', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(30) },
+    { id: 'mem-elena', email: 'elena@aureliacapital.io', password: '24KMember2026!', role: 'member', slug: 'elena', full_name: 'Elena Rostova', referral_code: '24K-ELENA', referred_by_user_id: coachId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(190) },
+    { id: 'mem-marcus', email: 'marcus@sovereignjets.com', password: '24KMember2026!', role: 'member', slug: 'marcus', full_name: 'Marcus Sterling', referral_code: '24K-MARCUS', referred_by_user_id: coachId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(170) },
+    { id: 'mem-aria', email: 'aria@prismventures.vc', password: '24KMember2026!', role: 'member', slug: 'aria', full_name: 'Aria Vance', referral_code: '24K-ARIA', referred_by_user_id: coachId, billing_plan: 'monthly', subscription_status: 'active', subscription_price: 29, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(150) },
+    { id: 'mem-dante', email: 'dante@noirrecords.co', password: '24KMember2026!', role: 'member', slug: 'dante', full_name: 'Dante Mercer', referral_code: '24K-DANTE', referred_by_user_id: kingId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(130) },
+    { id: 'mem-sienna', email: 'sienna@luxestates.com', password: '24KMember2026!', role: 'member', slug: 'sienna', full_name: 'Sienna Laurent', referral_code: '24K-SIENNA', referred_by_user_id: kingId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(110) },
+    { id: 'mem-julian', email: 'julian@apexwealth.io', password: '24KMember2026!', role: 'member', slug: 'julian', full_name: 'Julian Cross', referral_code: '24K-JULIAN', referred_by_user_id: kingId, billing_plan: 'monthly', subscription_status: 'active', subscription_price: 29, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(90) },
+    { id: 'mem-nova', email: 'nova@solarismedia.co', password: '24KMember2026!', role: 'member', slug: 'nova', full_name: 'Nova Sinclair', referral_code: '24K-NOVA', referred_by_user_id: 'mem-dante', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(70) },
+    { id: 'mem-roman', email: 'roman@vanguardhq.io', password: '24KMember2026!', role: 'member', slug: 'roman', full_name: 'Roman Kael', referral_code: '24K-ROMAN', referred_by_user_id: 'mem-nova', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(50) },
+    { id: 'mem-zara', email: 'zara@meridianfund.com', password: '24KMember2026!', role: 'member', slug: 'zara', full_name: 'Zara Chen', referral_code: '24K-ZARA', referred_by_user_id: 'mem-roman', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(30) },
   ];
 
   const vcards: Record<string, any> = {
@@ -265,7 +275,7 @@ function createSeedStore() {
   const leads: any[] = [
     { id: 'lead-1', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Devon Harrington', email: 'devon@harringtonholdings.com', phone: '+1 301-555-8821', answers: { welcome: 'Capital Structuring & Risk Advisory', timeline: 'Immediately (Within 7 Days)', scale: '$1M+ Institutional / Private Wealth' }, score: 98, status: 'qualified', utm_source: 'linkedin', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.42', created_at: isoAgo(18) },
     { id: 'lead-2', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Camille Beaumont', email: 'camille@beaumontfamilyoffice.ch', phone: '+41 44 555 0192', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Within 30 Days', scale: '$1M+ Institutional / Private Wealth' }, score: 94, status: 'new', utm_source: 'qr_scan', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.88', created_at: isoAgo(11) },
-    { id: 'lead-3', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Andre Morales', email: 'andre@moralesventures.io', phone: '+1 786-555-4410', answers: { welcome: '24K Digital Identity & Affiliate Network', timeline: 'Immediately (Within 7 Days)', scale: '24K Biz Card Member / Affiliate ($299/mo)' }, score: 89, status: 'contacted', utm_source: 'instagram', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.91', created_at: isoAgo(5) },
+    { id: 'lead-3', owner_user_id: coachId, funnel_slug: 'coachg-vip-funnel', name: 'Andre Morales', email: 'andre@moralesventures.io', phone: '+1 786-555-4410', answers: { welcome: '24K Digital Identity & Affiliate Network', timeline: 'Immediately (Within 7 Days)', scale: '24K Biz Card Member / Affiliate ($299 One-Time or $29/mo)' }, score: 89, status: 'contacted', utm_source: 'instagram', utm_campaign: '', ref_code: '24K-COACHG', ip_address: '198.51.100.91', created_at: isoAgo(5) },
     { id: 'lead-4', owner_user_id: kingId, funnel_slug: 'kingwize-vip-funnel', name: 'Tasha Sterling', email: 'tasha@apexsync.tv', phone: '+1 310-555-7743', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Immediately (Within 7 Days)', scale: '$250K – $1M Growth Mandate' }, score: 95, status: 'qualified', utm_source: 'youtube', utm_campaign: '', ref_code: '24K-KINGWIZE', ip_address: '198.51.100.22', created_at: isoAgo(9) },
   ];
 
@@ -285,16 +295,19 @@ function createSeedStore() {
       });
       const count = affiliate_referrals.filter((r) => r.referrer_id === refId && r.tier === tier).length;
       if (count % 3 === 0) {
+        const amt = STATIC_TIER_PAYOUTS[tier] ?? 10;
         affiliate_payouts.push({
           id: uid('ap'),
           user_id: refId,
-          amount: 100,
+          amount: amt,
           tier,
           trigger_signup_count: count,
           milestone_label:
             tier === 1
-              ? `Tier 1 Direct Link Milestone (${count} signups → $100 Auto-Payout)`
-              : `Tier ${tier} Network Milestone (${count} signups → $100 Auto-Payout)`,
+              ? `Tier 1 Direct Link Milestone (${count} signups → $${amt} Auto-Payout)`
+              : tier === 5
+              ? `Tier 5 Org Tree Top Milestone (${count} signups → $${amt} Auto-Payout)`
+              : `Tier ${tier} Network Milestone (${count} signups → $${amt} Auto-Payout)`,
           status: 'auto_credited',
           created_at: u.created_at,
         });
@@ -357,7 +370,7 @@ function createSeedStore() {
     trackify_events,
     walkie_messages,
     concierge_requests: [],
-    settings: { trackify_discord_webhook: '', monthly_price: 299, payout_per_3_signups: 100 },
+    settings: { trackify_discord_webhook: '', platform_fee_one_time: 299, monthly_alt_price: 29, tier_payouts: STATIC_TIER_PAYOUTS },
   };
 }
 
@@ -530,6 +543,9 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     const newId = uid('usr');
     const newRef = `24K-${slug.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 8)}${Math.floor(Math.random() * 90 + 10)}`;
 
+    const chosenBillingPlan = body.billing_plan === 'monthly' ? 'monthly' : 'one_time';
+    const chosenPrice = chosenBillingPlan === 'monthly' ? 29 : 299;
+
     const newUser = {
       id: newId,
       email,
@@ -539,8 +555,9 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       full_name: String(body.full_name).trim(),
       referral_code: newRef,
       referred_by_user_id: referrer?.id || null,
+      billing_plan: chosenBillingPlan,
       subscription_status: 'active',
-      subscription_price: 299,
+      subscription_price: chosenPrice,
       affiliate_balance: 0,
       affiliate_total_earned: 0,
       created_at: new Date().toISOString(),
@@ -576,10 +593,10 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       id: uid('lnk'),
       user_id: newId,
       position: 1,
-      title: 'Get Your Own 24K Biz Card ($299/mo + 5-Tier Affiliate)',
+      title: 'Get Your Own 24K Biz Card ($299 One-Time + 5-Tier Affiliate)',
       url: `/?ref=${newRef}`,
       category: 'affiliate',
-      description: 'Activate your luxury digital VCard and earn $100 automatically every 3 signups.',
+      description: 'Activate your luxury digital VCard and earn $100 / $50 / $25 / $15 / $10 automatically every 3 signups across 5 tiers.',
       preview_image: '',
       favicon_url: '',
       domain: '24kbizcard.com',
@@ -594,26 +611,30 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       funnel_json: buildDefaultFunnel(newUser.full_name, body.company || '24K Partner', slug),
     };
 
-    // 5-tier affiliate auto-payout every 3 signups
+    // 5-tier affiliate auto-payout every 3 signups ($100 / $50 / $25 / $15 / $10)
     let curRefId = referrer?.id || null;
     for (let tier = 1; tier <= 5 && curRefId; tier++) {
       store.affiliate_referrals.push({ id: uid('ar'), referrer_id: curRefId, referred_user_id: newId, tier, created_at: new Date().toISOString() });
       const cnt = store.affiliate_referrals.filter((r: any) => r.referrer_id === curRefId && r.tier === tier).length;
       if (cnt % 3 === 0) {
+        const amt = STATIC_TIER_PAYOUTS[tier] ?? 10;
         store.affiliate_payouts.push({
           id: uid('ap'),
           user_id: curRefId,
-          amount: 100,
+          amount: amt,
           tier,
           trigger_signup_count: cnt,
-          milestone_label: `Tier ${tier} Milestone (${cnt} signups → $100 Auto-Payout)`,
+          milestone_label:
+            tier === 5
+              ? `Tier 5 Org Tree Top Milestone (${cnt} signups → $${amt} Auto-Payout)`
+              : `Tier ${tier} Milestone (${cnt} signups → $${amt} Auto-Payout)`,
           status: 'auto_credited',
           created_at: new Date().toISOString(),
         });
         const rUser = store.users.find((u: any) => u.id === curRefId);
         if (rUser) {
-          rUser.affiliate_balance += 100;
-          rUser.affiliate_total_earned += 100;
+          rUser.affiliate_balance += amt;
+          rUser.affiliate_total_earned += amt;
         }
       }
       curRefId = store.users.find((u: any) => u.id === curRefId)?.referred_by_user_id || null;
@@ -624,7 +645,7 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       owner_user_id: referrer?.id || newId,
       affiliate_code: referrer?.referral_code || newRef,
       event_type: 'affiliate_signup',
-      target_label: `New $299/mo Member: ${newUser.full_name}`,
+      target_label: `New ${chosenBillingPlan === 'monthly' ? '$29/mo' : '$299 One-Time'} Member: ${newUser.full_name}`,
       target_url: `/u/${slug}`,
       referrer_url: document.referrer || 'Direct',
       ip_address: 'GitHub Pages Client',
@@ -879,10 +900,13 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     const myRefs = store.affiliate_referrals.filter((r: any) => r.referrer_id === user.id);
     const tierBreakdown = [1, 2, 3, 4, 5].map((tier) => {
       const refs = myRefs.filter((r: any) => r.tier === tier);
+      const payoutPer3 = STATIC_TIER_PAYOUTS[tier] ?? 10;
       return {
         tier,
+        label: STATIC_TIER_LABELS[tier],
+        payoutPer3,
         signups: refs.length,
-        payoutsEarned: Math.floor(refs.length / 3) * 100,
+        payoutsEarned: Math.floor(refs.length / 3) * payoutPer3,
         progressTowardNext100: refs.length % 3,
         neededForNext100: 3 - (refs.length % 3),
         members: refs,
@@ -1019,7 +1043,7 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       kpis: {
         totalUsers: usersList.length,
         activeSubscribers: usersList.length,
-        mrr: usersList.length * 299,
+        mrr: usersList.reduce((sum: number, u: any) => sum + Number(u.subscription_price || 299), 0),
         totalPayouts: store.affiliate_payouts.reduce((s: number, p: any) => s + Number(p.amount), 0),
         totalLeads: store.leads.length,
         totalTrackifyEvents: trackify.totalEvents,

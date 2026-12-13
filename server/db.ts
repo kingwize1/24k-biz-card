@@ -15,6 +15,14 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
+export const AFFILIATE_TIER_PAYOUTS: Record<number, number> = {
+  1: 100,
+  2: 50,
+  3: 25,
+  4: 15,
+  5: 10,
+};
+
 export function initDatabase() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -26,6 +34,7 @@ export function initDatabase() {
       full_name TEXT NOT NULL,
       referral_code TEXT UNIQUE NOT NULL,
       referred_by_user_id TEXT,
+      billing_plan TEXT NOT NULL DEFAULT 'one_time',
       subscription_status TEXT NOT NULL DEFAULT 'active',
       subscription_price REAL NOT NULL DEFAULT 299,
       affiliate_balance REAL NOT NULL DEFAULT 0,
@@ -194,7 +203,11 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_walkie_chan ON walkie_messages(channel_slug, created_at);
   `);
 
-  // Safe schema migration for existing SQLite databases (adds editable top profile avatar & crop position)
+  // Safe schema migration for existing SQLite databases
+  const userCols = (db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>).map((c) => c.name);
+  if (!userCols.includes('billing_plan')) {
+    db.exec("ALTER TABLE users ADD COLUMN billing_plan TEXT NOT NULL DEFAULT 'one_time'");
+  }
   const vcardCols = (db.prepare('PRAGMA table_info(vcards)').all() as Array<{ name: string }>).map((c) => c.name);
   if (!vcardCols.includes('avatar_url')) {
     db.exec("ALTER TABLE vcards ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''");
@@ -204,6 +217,30 @@ export function initDatabase() {
   }
 
   seedPlatformDefaults();
+
+  // Reconcile platform settings & existing Tier 2-5 payouts to the $100 / $50 / $25 / $15 / $10 schedule
+  db.prepare("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('platform_fee_one_time', '299')").run();
+  db.prepare("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('monthly_alt_price', '29')").run();
+  db.prepare("INSERT OR REPLACE INTO platform_settings (key, value) VALUES ('tier_payouts', '100,50,25,15,10')").run();
+  for (const [tierStr, amt] of Object.entries(AFFILIATE_TIER_PAYOUTS)) {
+    const t = Number(tierStr);
+    if (t > 1) {
+      db.prepare(
+        `UPDATE affiliate_payouts
+         SET amount = ?,
+             milestone_label = CASE
+               WHEN tier = 5 THEN 'Tier 5 Org Tree Top Milestone (' || trigger_signup_count || ' signups → $' || ? || ' Auto-Payout)'
+               ELSE 'Tier ' || tier || ' Network Milestone (' || trigger_signup_count || ' signups → $' || ? || ' Auto-Payout)'
+             END
+         WHERE tier = ? AND amount != ?`
+      ).run(amt, amt, amt, t, amt);
+    }
+  }
+  db.exec(`
+    UPDATE users
+    SET affiliate_total_earned = COALESCE((SELECT SUM(amount) FROM affiliate_payouts WHERE user_id = users.id), 0),
+        affiliate_balance = COALESCE((SELECT SUM(amount) FROM affiliate_payouts WHERE user_id = users.id), 0);
+  `);
 
   // Ensure Coach G uses his newly cropped head-and-shoulders portrait for the top circular avatar if unset
   db.prepare(
@@ -269,7 +306,7 @@ export function buildDefaultFunnelJson(ownerName: string, company: string, slug:
           { id: 'tier_1m', label: '$1M+ Institutional / Private Wealth', icon: '🏆', badge: 'Sovereign' },
           { id: 'tier_250k', label: '$250K – $1M Growth Mandate', icon: '📈' },
           { id: 'tier_50k', label: '$25K – $250K Strategic Advisory', icon: '💼' },
-          { id: 'tier_24k', label: '24K Biz Card Member / Affiliate ($299/mo)', icon: '💳' },
+          { id: 'tier_24k', label: '24K Biz Card Member / Affiliate ($299 One-Time or $29/mo)', icon: '💳' },
         ],
       },
       {
@@ -301,8 +338,8 @@ export function buildDefaultFunnelJson(ownerName: string, company: string, slug:
  * Core 5-Tier Affiliate Attribution & Auto-Payout Engine:
  * - Walks up to 5 levels of referrers from `directReferrerId`
  * - Records every referral across Tiers 1..5 in `affiliate_referrals`
- * - Whenever a referrer hits a multiple of 3 signups (3, 6, 9, 12...) on their referral link (Tier 1)
- *   OR any tier reaches a 3-signup milestone, automatically generates $100 payout!
+ * - Every 3 signups on each tier automatically generates the tier payout:
+ *   Tier 1: $100 | Tier 2: $50 | Tier 3: $25 | Tier 4: $15 | Tier 5 (Org Tree Top): $10
  */
 export function processAffiliateSignup(newUserId: string, directReferrerId: string | null) {
   if (!directReferrerId) return { tiersCredited: [], payoutsTriggered: [] };
@@ -330,18 +367,20 @@ export function processAffiliateSignup(newUserId: string, directReferrerId: stri
 
     tiersCredited.push({ referrerId: refUser.id, tier });
 
-    // Count total signups for this affiliate at this tier (every 3 signups automatically generates $100!)
+    // Count total signups for this affiliate at this tier (every 3 signups triggers tier auto-payout!)
     const row = db
       .prepare('SELECT COUNT(*) as cnt FROM affiliate_referrals WHERE referrer_id = ? AND tier = ?')
       .get(refUser.id, tier) as { cnt: number };
 
     const count = Number(row?.cnt || 0);
     if (count > 0 && count % 3 === 0) {
-      const amount = 100;
+      const amount = AFFILIATE_TIER_PAYOUTS[tier] ?? 10;
       const label =
         tier === 1
-          ? `Tier 1 Direct Link Milestone (${count} signups → $100 Auto-Payout)`
-          : `Tier ${tier} Network Milestone (${count} signups → $100 Auto-Payout)`;
+          ? `Tier 1 Direct Link Milestone (${count} signups → $${amount} Auto-Payout)`
+          : tier === 5
+          ? `Tier 5 Org Tree Top Milestone (${count} signups → $${amount} Auto-Payout)`
+          : `Tier ${tier} Network Milestone (${count} signups → $${amount} Auto-Payout)`;
 
       db.prepare(
         `INSERT INTO affiliate_payouts (id, user_id, amount, tier, trigger_signup_count, milestone_label, status)
@@ -372,8 +411,9 @@ function seedPlatformDefaults() {
   const upsertSetting = db.prepare(
     'INSERT OR REPLACE INTO platform_settings (key, value) VALUES (?, ?)'
   );
-  upsertSetting.run('monthly_price', '299');
-  upsertSetting.run('payout_per_3_signups', '100');
+  upsertSetting.run('platform_fee_one_time', '299');
+  upsertSetting.run('monthly_alt_price', '29');
+  upsertSetting.run('tier_payouts', '100,50,25,15,10');
   upsertSetting.run('affiliate_tiers', '5');
   upsertSetting.run('trackify_discord_webhook', process.env.TRACKIFY_DISCORD_WEBHOOK || '');
 
@@ -737,7 +777,7 @@ function seedPlatformDefaults() {
   const seedLeads = [
     { owner: coachId, slug: 'coachg-vip-funnel', name: 'Devon Harrington', email: 'devon@harringtonholdings.com', phone: '+1 301-555-8821', answers: { welcome: 'Capital Structuring & Risk Advisory', timeline: 'Immediately (Within 7 Days)', scale: '$1M+ Institutional / Private Wealth' }, score: 98, status: 'qualified', utm: 'linkedin' },
     { owner: coachId, slug: 'coachg-vip-funnel', name: 'Camille Beaumont', email: 'camille@beaumontfamilyoffice.ch', phone: '+41 44 555 0192', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Within 30 Days', scale: '$1M+ Institutional / Private Wealth' }, score: 94, status: 'new', utm: 'qr_scan' },
-    { owner: coachId, slug: 'coachg-vip-funnel', name: 'Andre Morales', email: 'andre@moralesventures.io', phone: '+1 786-555-4410', answers: { welcome: '24K Digital Identity & Affiliate Network', timeline: 'Immediately (Within 7 Days)', scale: '24K Biz Card Member / Affiliate ($299/mo)' }, score: 89, status: 'contacted', utm: 'instagram' },
+    { owner: coachId, slug: 'coachg-vip-funnel', name: 'Andre Morales', email: 'andre@moralesventures.io', phone: '+1 786-555-4410', answers: { welcome: '24K Digital Identity & Affiliate Network', timeline: 'Immediately (Within 7 Days)', scale: '24K Biz Card Member / Affiliate ($299 One-Time or $29/mo)' }, score: 89, status: 'contacted', utm: 'instagram' },
     { owner: kingId, slug: 'kingwize-vip-funnel', name: 'Tasha Sterling', email: 'tasha@apexsync.tv', phone: '+1 310-555-7743', answers: { welcome: 'Strategic Joint Venture / Deal Flow', timeline: 'Immediately (Within 7 Days)', scale: '$250K – $1M Growth Mandate' }, score: 95, status: 'qualified', utm: 'youtube' },
   ];
   for (const l of seedLeads) {

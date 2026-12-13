@@ -105,6 +105,22 @@ export function getTemplateMeta(id?: string): LuxuryTemplateMeta {
   return LUXURY_TEMPLATES.find((t) => t.id === id) || LUXURY_TEMPLATES[0];
 }
 
+export const AFFILIATE_TIER_PAYOUTS: Record<number, number> = {
+  1: 100,
+  2: 50,
+  3: 25,
+  4: 15,
+  5: 10,
+};
+
+export const AFFILIATE_TIER_LABELS: Record<number, string> = {
+  1: 'Direct Referrals',
+  2: 'Level 2 Network',
+  3: 'Level 3 Network',
+  4: 'Level 4 (L3 Signups)',
+  5: 'Level 5 (Org Tree Top)',
+};
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -112,6 +128,7 @@ export interface AuthUser {
   slug: string;
   full_name: string;
   referral_code: string;
+  billing_plan?: 'one_time' | 'monthly';
   subscription_status?: string;
   subscription_price?: number;
   affiliate_balance?: number;

@@ -12,6 +12,7 @@ import {
   initDatabase,
   buildDefaultFunnelJson,
   processAffiliateSignup,
+  AFFILIATE_TIER_PAYOUTS,
 } from './db.js';
 import {
   signToken,
@@ -206,6 +207,7 @@ app.post('/api/auth/register', (req, res) => {
     phone,
     template_id,
     referral_code,
+    billing_plan,
   } = req.body || {};
 
   if (!email || !password || !full_name) {
@@ -237,11 +239,13 @@ app.post('/api/auth/register', (req, res) => {
 
   const newReferralCode = `24K-${baseSlug.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 8)}${Math.floor(Math.random() * 90 + 10)}`;
   const passwordHash = bcrypt.hashSync(String(password), 10);
+  const chosenBillingPlan = billing_plan === 'monthly' ? 'monthly' : 'one_time';
+  const chosenPrice = chosenBillingPlan === 'monthly' ? 29 : 299;
 
   db.prepare(`
-    INSERT INTO users (id, email, password_hash, role, slug, full_name, referral_code, referred_by_user_id, subscription_status, subscription_price)
-    VALUES (?, ?, ?, 'member', ?, ?, ?, ?, 'active', 299)
-  `).run(userId, normalizedEmail, passwordHash, baseSlug, String(full_name).trim(), newReferralCode, referrer?.id || null);
+    INSERT INTO users (id, email, password_hash, role, slug, full_name, referral_code, referred_by_user_id, billing_plan, subscription_status, subscription_price)
+    VALUES (?, ?, ?, 'member', ?, ?, ?, ?, ?, 'active', ?)
+  `).run(userId, normalizedEmail, passwordHash, baseSlug, String(full_name).trim(), newReferralCode, referrer?.id || null, chosenBillingPlan, chosenPrice);
 
   const chosenTemplate = ['obsidian-24k', 'champagne-atelier', 'royal-emerald', 'crimson-monarch', 'titanium-glass'].includes(template_id)
     ? template_id
@@ -276,9 +280,9 @@ app.post('/api/auth/register', (req, res) => {
   `).run(
     uuidv4(),
     userId,
-    'Get Your Own 24K Biz Card ($299/mo + 5-Tier Affiliate)',
+    'Get Your Own 24K Biz Card ($299 One-Time + 5-Tier Affiliate)',
     `/?ref=${newReferralCode}`,
-    'Activate your luxury digital VCard and earn $100 automatically every 3 signups on your link.'
+    'Activate your luxury digital VCard and earn $100 / $50 / $25 / $15 / $10 automatically every 3 signups across 5 tiers.'
   );
 
   db.prepare(`
@@ -286,7 +290,7 @@ app.post('/api/auth/register', (req, res) => {
     VALUES (?, 1, 'Take Private Qualification Quiz', '60-sec interactive intake • Direct response', ?)
   `).run(userId, JSON.stringify(buildDefaultFunnelJson(String(full_name), String(company || '24K Partner'), baseSlug)));
 
-  // Run 5-Tier Affiliate Engine + Automatic $100 Payout every 3 signups!
+  // Run 5-Tier Affiliate Engine ($100 / $50 / $25 / $15 / $10 auto-payout every 3 signups per tier!)
   const affiliateResult = processAffiliateSignup(userId, referrer?.id || null);
 
   // Record Trackify conversion event
@@ -294,7 +298,7 @@ app.post('/api/auth/register', (req, res) => {
     owner_user_id: referrer?.id || userId,
     affiliate_code: referrer?.referral_code || newReferralCode,
     event_type: 'affiliate_signup',
-    target_label: `New $299/mo Member: ${full_name}`,
+    target_label: `New ${chosenBillingPlan === 'monthly' ? '$29/mo' : '$299 One-Time'} Member: ${full_name}`,
     target_url: `/u/${baseSlug}`,
     referrer_url: req.get('referer') || '',
     ip_address: getClientIp(req),
@@ -326,18 +330,18 @@ app.post('/api/auth/logout', (_req, res) => {
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
   const full = db
-    .prepare('SELECT id, email, role, slug, full_name, referral_code, subscription_status, subscription_price, affiliate_balance, affiliate_total_earned, created_at FROM users WHERE id = ?')
+    .prepare('SELECT id, email, role, slug, full_name, referral_code, billing_plan, subscription_status, subscription_price, affiliate_balance, affiliate_total_earned, created_at FROM users WHERE id = ?')
     .get(req.user!.id);
   res.json({ user: full });
 });
 
 // =========================================================================
-// 3. USER WORKSPACE (VCARD, PORTRAIT UPLOAD, 5 LINKS, FUNNEL, LEADS)
+// 3. USER WORKSPACE (VCARD, PORTRAIT UPLOAD, 10 LINKS, FUNNEL, LEADS)
 // =========================================================================
 app.get('/api/me/workspace', requireAuth, (req, res) => {
   const userId = req.user!.id;
   const user = db
-    .prepare('SELECT id, email, role, slug, full_name, referral_code, subscription_status, subscription_price, affiliate_balance, affiliate_total_earned, created_at FROM users WHERE id = ?')
+    .prepare('SELECT id, email, role, slug, full_name, referral_code, billing_plan, subscription_status, subscription_price, affiliate_balance, affiliate_total_earned, created_at FROM users WHERE id = ?')
     .get(userId);
   const vcard = db.prepare('SELECT * FROM vcards WHERE user_id = ?').get(userId);
   const links = db.prepare('SELECT * FROM profile_links WHERE user_id = ? ORDER BY position ASC').all(userId);
@@ -804,15 +808,26 @@ app.get('/api/me/affiliate', requireAuth, (req, res) => {
     .prepare('SELECT * FROM affiliate_payouts WHERE user_id = ? ORDER BY created_at DESC')
     .all(userId);
 
+  const tierLabels: Record<number, string> = {
+    1: 'Direct Referrals',
+    2: 'Level 2 Network',
+    3: 'Level 3 Network',
+    4: 'Level 4 (L3 Signups)',
+    5: 'Level 5 (Org Tree Top)',
+  };
+
   const tierBreakdown = [1, 2, 3, 4, 5].map((tier) => {
     const tierRefs = referrals.filter((r) => Number(r.tier) === tier);
     const count = tierRefs.length;
     const completedCycles = Math.floor(count / 3);
     const progressInCycle = count % 3;
+    const payoutPer3 = AFFILIATE_TIER_PAYOUTS[tier] ?? 10;
     return {
       tier,
+      label: tierLabels[tier],
+      payoutPer3,
       signups: count,
-      payoutsEarned: completedCycles * 100,
+      payoutsEarned: completedCycles * payoutPer3,
       progressTowardNext100: progressInCycle,
       neededForNext100: 3 - progressInCycle,
       members: tierRefs,
@@ -1061,7 +1076,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
   const users = db
     .prepare(`
       SELECT u.id, u.email, u.role, u.slug, u.full_name, u.referral_code,
-             u.subscription_status, u.subscription_price, u.affiliate_balance,
+             u.billing_plan, u.subscription_status, u.subscription_price, u.affiliate_balance,
              u.affiliate_total_earned, u.created_at,
              v.template_id, v.company, v.portrait_url, v.walkie_enabled,
              (SELECT COUNT(*) FROM affiliate_referrals ar WHERE ar.referrer_id = u.id AND ar.tier = 1) as tier1_signups,
@@ -1103,14 +1118,16 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     .get() as { value: string } | undefined;
 
   const activeSubscribers = users.filter((u) => u.subscription_status === 'active').length;
-  const mrr = activeSubscribers * 299;
+  const totalRevenue = users
+    .filter((u) => u.subscription_status === 'active')
+    .reduce((sum, u) => sum + Number(u.subscription_price || 299), 0);
   const totalPayouts = (db.prepare('SELECT COALESCE(SUM(amount), 0) as s FROM affiliate_payouts').get() as any)?.s || 0;
 
   res.json({
     kpis: {
       totalUsers: users.length,
       activeSubscribers,
-      mrr,
+      mrr: totalRevenue,
       totalPayouts: Number(totalPayouts),
       totalLeads: leads.length,
       totalTrackifyEvents: trackify.totalEvents,
@@ -1122,8 +1139,9 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     trackify,
     settings: {
       trackify_discord_webhook: webhookSetting?.value || '',
-      monthly_price: 299,
-      payout_per_3_signups: 100,
+      platform_fee_one_time: 299,
+      monthly_alt_price: 29,
+      tier_payouts: AFFILIATE_TIER_PAYOUTS,
     },
   });
 });

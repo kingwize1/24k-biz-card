@@ -36,6 +36,8 @@ import { AntigravityAgentPanel } from '../components/dashboard/AntigravityAgentP
 import { TrackifyAnalyticsPanel } from '../components/dashboard/TrackifyAnalyticsPanel';
 import {
   LUXURY_TEMPLATES,
+  AFFILIATE_TIER_PAYOUTS,
+  AFFILIATE_TIER_LABELS,
   getTemplateMeta,
   type AuthUser,
   type FunnelLead,
@@ -460,10 +462,10 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
             <div className="rounded-2xl bg-gradient-to-br from-[#19150f] to-[#0f0d0a] border border-[#d4af37]/25 p-3.5 space-y-2">
               <div className="flex items-center gap-1.5 text-[10px] font-mono-lux uppercase tracking-wider text-[#d4af37]">
                 <Crown className="w-3.5 h-3.5" />
-                <span>$299/mo Flagship Active</span>
+                <span>{user.billing_plan === 'monthly' ? '$29/mo Plan Active' : '$299 One-Time Active'}</span>
               </div>
               <div className="text-[11px] text-stone-400">
-                Share your referral link: every 3 signups automatically credit <strong className="text-white">$100</strong>.
+                5-Tier Auto Payouts per 3 signups: <strong className="text-white">$100 · $50 · $25 · $15 · $10</strong>.
               </div>
               <button
                 type="button"
@@ -1390,8 +1392,11 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                   5-TIER AUTOMATIC AFFILIATE ENGINE
                 </div>
                 <h1 className="text-2xl font-display-lux font-bold text-white">
-                  $100 Auto-Payout Every 3 Signups
+                  5-Tier Auto-Payouts Every 3 Signups
                 </h1>
+                <p className="text-xs text-stone-400 mt-1">
+                  Tier 1 Direct: <strong className="text-white">$100</strong> · Tier 2: <strong className="text-white">$50</strong> · Tier 3: <strong className="text-white">$25</strong> · Tier 4 (L3 Signups): <strong className="text-white">$15</strong> · Tier 5 (Org Tree Top): <strong className="text-white">$10</strong>
+                </p>
               </div>
 
               {/* Referral Link + Cycle Progress */}
@@ -1456,27 +1461,35 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
 
               {/* 5-Tier Breakdown Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-                {affiliateData.tierBreakdown.map((t: any) => (
-                  <div
-                    key={t.tier}
-                    className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono-lux uppercase text-[#d4af37]">Tier {t.tier}</span>
-                      <span className="text-xs font-mono-lux text-emerald-400">${t.payoutsEarned}</span>
+                {affiliateData.tierBreakdown.map((t: any) => {
+                  const per3 = t.payoutPer3 ?? AFFILIATE_TIER_PAYOUTS[t.tier] ?? 10;
+                  const lbl = t.label ?? AFFILIATE_TIER_LABELS[t.tier] ?? `Level ${t.tier}`;
+                  return (
+                    <div
+                      key={t.tier}
+                      className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono-lux uppercase text-[#d4af37]">Tier {t.tier}</span>
+                        <span className="text-xs font-mono-lux text-emerald-400">${t.payoutsEarned}</span>
+                      </div>
+                      <div className="text-[10px] text-stone-400 truncate">{lbl}</div>
+                      <div className="flex items-baseline justify-between pt-0.5">
+                        <div className="text-2xl font-display-lux font-bold text-white">{t.signups}</div>
+                        <span className="text-[10px] font-mono-lux text-amber-200/90">${per3}/3</span>
+                      </div>
+                      <div className="text-[10px] text-stone-400">
+                        {t.progressTowardNext100}/3 toward next ${per3}
+                      </div>
                     </div>
-                    <div className="text-2xl font-display-lux font-bold text-white">{t.signups}</div>
-                    <div className="text-[10px] text-stone-400">
-                      {t.progressTowardNext100}/3 toward next $100
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Automatic Payout Ledger */}
               <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-white/10 text-xs font-mono-lux uppercase tracking-wider text-stone-300">
-                  Automatic $100 Commission Payout Ledger
+                  Automatic 5-Tier Commission Payout Ledger ($100 · $50 · $25 · $15 · $10)
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -1493,7 +1506,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                       {affiliateData.payouts.length === 0 ? (
                         <tr>
                           <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
-                            Refer 3 paying $299/mo members to automatically trigger your first $100 payout!
+                            Refer 3 members on your link to automatically trigger your first $100 Tier-1 payout ($50 T2 · $25 T3 · $15 T4 · $10 T5)!
                           </td>
                         </tr>
                       ) : (
@@ -1540,8 +1553,8 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
               <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3">
                 {[
                   { label: 'Active Members', value: adminData.kpis.activeSubscribers },
-                  { label: 'Monthly MRR ($299)', value: `$${adminData.kpis.mrr.toLocaleString()}` },
-                  { label: 'Auto Payouts', value: `$${adminData.kpis.totalPayouts.toLocaleString()}` },
+                  { label: 'Platform Revenue', value: `$${adminData.kpis.mrr.toLocaleString()}` },
+                  { label: '5-Tier Payouts', value: `$${adminData.kpis.totalPayouts.toLocaleString()}` },
                   { label: 'Total Users', value: adminData.kpis.totalUsers },
                   { label: 'Funnel Leads', value: adminData.kpis.totalLeads },
                   { label: 'Trackify Events', value: adminData.kpis.totalTrackifyEvents },
@@ -1615,7 +1628,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                                   : 'bg-emerald-500/15 text-emerald-300'
                               }`}
                             >
-                              {u.role} • ${u.subscription_price}/mo
+                              {u.role} • {u.billing_plan === 'monthly' || Number(u.subscription_price) === 29 ? '$29/mo' : `$${u.subscription_price || 299} one-time`}
                             </span>
                           </td>
                           <td className="px-4 py-2.5 font-mono-lux text-[11px]">{u.template_id}</td>

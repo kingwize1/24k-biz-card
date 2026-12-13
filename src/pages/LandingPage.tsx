@@ -28,8 +28,8 @@ interface LandingPageProps {
 
 const FEATURE_TICKER_ITEMS = [
   { tag: 'VCARD STUDIO', text: '5 LUXURY TEMPLATES', delta: '+EXACT 24K' },
-  { tag: 'AFFILIATE ENGINE', text: '5-TIER NETWORK • $100 EVERY 3 SIGNUPS', delta: 'AUTO-PAYOUT' },
-  { tag: 'GLASSMORPHIC HUB', text: '5 RICH LINK PILLS + YOUTUBE IFRAME EMBEDS', delta: 'LIVE PREVIEW' },
+  { tag: 'AFFILIATE ENGINE', text: '5-TIER PAYOUTS • $100 · $50 · $25 · $15 · $10 PER 3 SIGNUPS', delta: 'AUTO-PAYOUT' },
+  { tag: 'GLASSMORPHIC HUB', text: 'UP TO 10 RICH LINK PILLS + YOUTUBE IFRAME EMBEDS', delta: 'LIVE PREVIEW' },
   { tag: 'OPENFUNNEL QUIZ', text: 'NATIVE SMART QUIZ POPUP + LEAD TABLE', delta: 'TOGGLE ON/OFF' },
   { tag: '2-WAY PTT COMMS', text: 'DIRECT VOICE & TEXT WALKIE-TALKIE', delta: 'REAL-TIME' },
   { tag: 'TRACKIFY PIXEL', text: '1×1 TELEMETRY • USER & ADMIN DASHBOARDS', delta: 'LIVE TRACKING' },
@@ -97,13 +97,17 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   const [demoQuizOn, setDemoQuizOn] = useState(true);
   const [demoWalkieOn, setDemoWalkieOn] = useState(true);
 
-  // Interactive 5-Tier Affiliate Calculator (Servo converter style!)
-  const [directSignups, setDirectSignups] = useState(9);
-  const [tier2to5Signups, setTier2to5Signups] = useState(18);
+  // Interactive 5-Tier Affiliate Calculator ($100 / $50 / $25 / $15 / $10 per 3 signups)
+  const [tier1Signups, setTier1Signups] = useState(9);
+  const [tier2Signups, setTier2Signups] = useState(9);
+  const [tier3Signups, setTier3Signups] = useState(9);
+  const [tier4Signups, setTier4Signups] = useState(6);
+  const [tier5Signups, setTier5Signups] = useState(6);
 
-  // Auth / $299 Checkout Modal & $3,997 Done-For-You Concierge Modal
+  // Auth / $299 One-Time (or $29/mo) Checkout Modal & $3,997 Done-For-You Concierge Modal
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
+  const [authPlan, setAuthPlan] = useState<'one_time' | 'monthly'>('one_time');
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [refCode, setRefCode] = useState('');
   const [referrerName, setReferrerName] = useState('');
@@ -136,14 +140,15 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   }, [searchParams]);
 
   const affiliateMath = useMemo(() => {
-    const tier1Cycles = Math.floor(directSignups / 3);
-    const tier1Payout = tier1Cycles * 100;
-    const downlineCycles = Math.floor(tier2to5Signups / 3);
-    const downlinePayout = downlineCycles * 100;
-    const totalEarned = tier1Payout + downlinePayout;
-    const netAfterMembership = totalEarned - 299;
-    return { tier1Cycles, tier1Payout, downlineCycles, downlinePayout, totalEarned, netAfterMembership };
-  }, [directSignups, tier2to5Signups]);
+    const t1 = Math.floor(tier1Signups / 3) * 100;
+    const t2 = Math.floor(tier2Signups / 3) * 50;
+    const t3 = Math.floor(tier3Signups / 3) * 25;
+    const t4 = Math.floor(tier4Signups / 3) * 15;
+    const t5 = Math.floor(tier5Signups / 3) * 10;
+    const totalEarned = t1 + t2 + t3 + t4 + t5;
+    const netAfterFee = totalEarned - 299;
+    return { t1, t2, t3, t4, t5, totalEarned, netAfterFee };
+  }, [tier1Signups, tier2Signups, tier3Signups, tier4Signups, tier5Signups]);
 
   const heroCardData: VCardData = useMemo(
     () => ({
@@ -169,8 +174,9 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
 
   const activeTemplateObj = LUXURY_TEMPLATES.find((t) => t.id === heroTemplate) || LUXURY_TEMPLATES[0];
 
-  const openSignup = (tpl?: TemplateId) => {
+  const openSignup = (tpl?: TemplateId, plan: 'one_time' | 'monthly' = 'one_time') => {
     if (tpl) setHeroTemplate(tpl);
+    setAuthPlan(plan);
     setAuthMode('signup');
     setAuthOpen(true);
   };
@@ -306,7 +312,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
                   onClick={() => openSignup()}
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#11100e] text-white text-xs sm:text-sm font-semibold hover:bg-stone-800 transition shadow-xl cursor-pointer"
                 >
-                  <span>Claim 24K Card — $299/mo</span>
+                  <span>Claim 24K Card — $299 One-Time</span>
                   <ArrowRight className="w-4 h-4 text-[#e5c158]" />
                 </button>
 
@@ -464,8 +470,8 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
               </div>
               <div className="text-lg font-semibold mt-2 text-white">Affiliate Income Engine</div>
               <p className="text-sm text-stone-400 mt-2 leading-relaxed">
-                Every $299/mo member receives a live referral link on day one. Every 3 signups on your link
-                automatically generate $100 credited straight to your Trackify-verified ledger across 5 tiers.
+                Every member receives a live referral link on day one. Earn automatically every 3 signups across 5 tiers:
+                <strong className="text-[#f3dc93]"> $100 (T1) · $50 (T2) · $25 (T3) · $15 (T4) · $10 (T5 Org Top)</strong> — Trackify-verified.
               </p>
             </div>
           </div>
@@ -619,12 +625,28 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
               every 3 signups.
             </h2>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Every paying 24K Biz Card user automatically receives a Trackify-powered referral link.
-              Every time <strong>3 signups</strong> join on your referral link, our ledger automatically
-              generates <strong>$100</strong> — scaling seamlessly across all <strong>5 affiliate tiers</strong>.
+              Every 24K Biz Card user automatically receives a Trackify-powered referral link. Every <strong>3 signups</strong> on each level triggers an automatic payout all the way up your <strong>5-tier organization tree</strong>:
             </p>
+            <div className="grid grid-cols-5 gap-1.5 pt-1">
+              {[
+                { tier: 'T1', amt: '$100', sub: 'Direct' },
+                { tier: 'T2', amt: '$50', sub: 'Level 2' },
+                { tier: 'T3', amt: '$25', sub: 'Level 3' },
+                { tier: 'T4', amt: '$15', sub: 'Level 4' },
+                { tier: 'T5', amt: '$10', sub: 'Org Top' },
+              ].map((row) => (
+                <div
+                  key={row.tier}
+                  className="rounded-2xl bg-white border border-black/10 p-2.5 text-center shadow-sm"
+                >
+                  <div className="text-[10px] font-mono-lux text-stone-400">{row.tier}</div>
+                  <div className="text-base font-display-lux font-bold text-[#11100e]">{row.amt}</div>
+                  <div className="text-[9px] text-stone-500">{row.sub}</div>
+                </div>
+              ))}
+            </div>
             <div className="flex flex-wrap gap-2 pt-2">
-              {['Tier 1 Direct Link', 'Tier 2–5 Network', 'Auto $100 Ledger', 'Trackify Verified'].map((chip) => (
+              {['$100 T1 Direct', '$50 T2 · $25 T3', '$15 T4 · $10 T5 Top', 'Trackify Verified'].map((chip) => (
                 <span
                   key={chip}
                   className="px-3.5 py-1.5 rounded-full bg-white border border-black/10 text-xs font-medium text-stone-700"
@@ -635,66 +657,47 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             </div>
           </div>
 
-          {/* Interactive White Calculator Card (matching Servo's currency box!) */}
-          <div className="lg:col-span-7 rounded-[28px] bg-[#f7f6f3] p-6 sm:p-8 border border-black/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.06)] space-y-5">
-            <div className="rounded-2xl bg-white p-5 border border-black/[0.06]">
-              <div className="flex items-center justify-between text-[11px] font-mono-lux uppercase tracking-wider text-stone-500">
-                <span>TIER 1 DIRECT REFERRALS</span>
-                <span className="text-[#11100e] font-bold">{directSignups} SIGNUPS</span>
+          {/* Interactive 5-Tier Payout Calculator Card */}
+          <div className="lg:col-span-7 rounded-[28px] bg-[#f7f6f3] p-6 sm:p-8 border border-black/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.06)] space-y-4">
+            {[
+              { label: 'TIER 1 DIRECT REFERRALS ($100 / 3)', val: tier1Signups, set: setTier1Signups, max: 30, earned: affiliateMath.t1, accent: 'accent-[#11100e]' },
+              { label: 'TIER 2 NETWORK REFERRALS ($50 / 3)', val: tier2Signups, set: setTier2Signups, max: 45, earned: affiliateMath.t2, accent: 'accent-[#b68928]' },
+              { label: 'TIER 3 NETWORK REFERRALS ($25 / 3)', val: tier3Signups, set: setTier3Signups, max: 60, earned: affiliateMath.t3, accent: 'accent-[#b68928]' },
+              { label: 'TIER 4 FROM LEVEL 3 AFFILIATES ($15 / 3)', val: tier4Signups, set: setTier4Signups, max: 60, earned: affiliateMath.t4, accent: 'accent-stone-700' },
+              { label: 'TIER 5 TO ORG TREE TOP ($10 / 3)', val: tier5Signups, set: setTier5Signups, max: 60, earned: affiliateMath.t5, accent: 'accent-stone-600' },
+            ].map((row) => (
+              <div key={row.label} className="rounded-2xl bg-white px-4 py-3 border border-black/[0.06]">
+                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono-lux uppercase tracking-wider text-stone-500">
+                  <span>{row.label}</span>
+                  <span className="text-[#11100e] font-bold">
+                    {row.val} SIGNUPS → <span className="text-[#b68928]">${row.earned.toLocaleString()}</span>
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={row.max}
+                  step={3}
+                  value={row.val}
+                  onChange={(e) => row.set(Number(e.target.value))}
+                  className={`w-full mt-2 cursor-pointer ${row.accent}`}
+                />
               </div>
-              <input
-                type="range"
-                min={0}
-                max={60}
-                step={3}
-                value={directSignups}
-                onChange={(e) => setDirectSignups(Number(e.target.value))}
-                className="w-full mt-3 accent-[#11100e] cursor-pointer"
-              />
-              <div className="flex justify-between text-[11px] text-stone-400 mt-1">
-                <span>0</span>
-                <span>9 signups = $300 (Covers $299/mo!)</span>
-                <span>60</span>
-              </div>
-            </div>
+            ))}
 
-            <div className="rounded-2xl bg-white p-5 border border-black/[0.06]">
-              <div className="flex items-center justify-between text-[11px] font-mono-lux uppercase tracking-wider text-stone-500">
-                <span>TIERS 2–5 DOWNLINE SIGNUPS</span>
-                <span className="text-[#11100e] font-bold">{tier2to5Signups} SIGNUPS</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={150}
-                step={3}
-                value={tier2to5Signups}
-                onChange={(e) => setTier2to5Signups(Number(e.target.value))}
-                className="w-full mt-3 accent-[#b68928] cursor-pointer"
-              />
-            </div>
-
-            <div className="space-y-2.5 pt-2 text-sm">
-              <div className="flex items-center justify-between py-2 border-b border-black/[0.07]">
-                <span className="text-stone-600">Tier 1 Auto-Payouts ({affiliateMath.tier1Cycles} × $100)</span>
-                <span className="font-mono-lux font-semibold text-[#11100e]">${affiliateMath.tier1Payout.toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between py-2 border-b border-black/[0.07]">
-                <span className="text-stone-600">Tiers 2–5 Milestones ({affiliateMath.downlineCycles} × $100)</span>
-                <span className="font-mono-lux font-semibold text-[#11100e]">${affiliateMath.downlinePayout.toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between pt-2">
+            <div className="space-y-1.5 pt-2 text-sm">
+              <div className="flex items-center justify-between pt-1">
                 <span className="font-mono-lux text-xs uppercase tracking-wider text-stone-500">
-                  TOTAL AUTO-GENERATED COMMISSIONS
+                  TOTAL 5-TIER AUTO COMMISSIONS
                 </span>
                 <span className="font-display-lux font-bold text-3xl text-[#b68928]">
                   ${affiliateMath.totalEarned.toLocaleString()}
                 </span>
               </div>
               <div className="text-right text-xs font-mono-lux text-emerald-700">
-                {affiliateMath.netAfterMembership >= 0
-                  ? `+$${affiliateMath.netAfterMembership.toLocaleString()} net profit after $299/mo membership`
-                  : `Only ${Math.max(0, 9 - directSignups)} more Tier 1 signups to cover your entire $299/mo plan`}
+                {affiliateMath.netAfterFee >= 0
+                  ? `+$${affiliateMath.netAfterFee.toLocaleString()} net profit after your $299 one-time platform fee`
+                  : `Only ${Math.max(0, 9 - tier1Signups)} more Tier 1 signups to fully pay back your $299 one-time fee`}
               </div>
             </div>
           </div>
@@ -711,13 +714,11 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
               04 — PRICING & LUXURY FINISHES
             </div>
             <h2 className="font-display-lux font-semibold tracking-[-0.03em] text-4xl sm:text-6xl leading-[1.04] text-[#11100e]">
-              One $299/mo standard.
+              One $299 platform fee.
             </h2>
           </div>
           <p className="max-w-md text-sm text-stone-600 leading-relaxed">
-            No stripped-down tiers. Every 24K Biz Card member unlocks all 5 luxury VCard & profile
-            templates, OpenFunnel quiz builder, 2-way walkie-talkie, Trackify telemetry, Gemini
-            Antigravity AI Agent, and a 5-tier affiliate link.
+            Pay once for full platform access — or opt into our subtle $29/mo payment plan. Every member unlocks all 5 luxury VCard & profile templates, up to 10 links, OpenFunnel quiz builder, 2-way walkie-talkie, Trackify telemetry, Antigravity AI Agent, and a 5-tier affiliate link.
           </p>
         </div>
 
@@ -808,19 +809,19 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
                 <div>
                   <h3 className="text-2xl font-semibold text-white">24K Flagship</h3>
                   <div className="text-[11px] font-mono-lux uppercase tracking-wider text-[#d4af37]">
-                    ALL-INCLUSIVE MEMBERSHIP
+                    ONE-TIME PLATFORM FEE
                   </div>
                 </div>
                 <div className="text-right">
                   <span className="font-display-lux font-bold text-3xl text-white">$299</span>
-                  <span className="text-xs text-stone-400">/mo</span>
+                  <span className="text-xs text-stone-400"> once</span>
                 </div>
               </div>
               <ul className="mt-4 space-y-2.5 text-sm text-stone-300">
                 {[
                   'Everything in Identity Studio + Conversion & AI',
                   'Automatic 5-Tier Affiliate Link upon signup',
-                  '$100 Auto-Payout generated every 3 signups',
+                  'Auto payouts per 3 signups: $100 · $50 · $25 · $15 · $10',
                   'Full Trackify Pixel & Click Analytics Dashboard',
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2">
@@ -830,13 +831,22 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
                 ))}
               </ul>
             </div>
-            <button
-              type="button"
-              onClick={() => openSignup('obsidian-24k')}
-              className="mt-7 w-full py-3.5 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition cursor-pointer"
-            >
-              Activate 24K Membership — $299/mo
-            </button>
+            <div className="mt-7 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => openSignup('obsidian-24k', 'one_time')}
+                className="w-full py-3.5 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition cursor-pointer"
+              >
+                Activate 24K Platform — $299 One-Time
+              </button>
+              <button
+                type="button"
+                onClick={() => openSignup('obsidian-24k', 'monthly')}
+                className="w-full py-1.5 text-center text-[11px] text-stone-400 hover:text-[#f3dc93] transition cursor-pointer"
+              >
+                Or start on the subtle <span className="underline underline-offset-2 text-stone-300">$29/mo payment plan</span> →
+              </button>
+            </div>
           </div>
         </div>
 
@@ -940,7 +950,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             },
             {
               quote:
-                '“My 9 direct referrals paid for my $299/mo membership in week one, and Trackify lets me watch every click across all 5 tiers in real time.”',
+                '“My 9 direct referrals paid back my entire $299 one-time platform fee in week one, and Trackify lets me watch every payout across all 5 tiers in real time.”',
               initials: 'ER',
               name: 'Elena Rostova',
               role: 'Managing Partner, Aurelia Capital',
@@ -990,10 +1000,10 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => openSignup()}
+                onClick={() => openSignup('obsidian-24k', 'one_time')}
                 className="px-6 py-3.5 rounded-full bg-gold-gradient text-[#0a0908] text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition cursor-pointer"
               >
-                Claim 24K Card — $299/mo
+                Claim 24K Card — $299 One-Time
               </button>
               <Link
                 to="/u/coachg"
@@ -1026,7 +1036,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             <div className="flex flex-col gap-1.5">
               <a href="#features" className="hover:text-[#11100e]">Features</a>
               <a href="#affiliate" className="hover:text-[#11100e]">5-Tier Affiliate</a>
-              <a href="#pricing" className="hover:text-[#11100e]">$299/mo Pricing</a>
+              <a href="#pricing" className="hover:text-[#11100e]">$299 One-Time / $29/mo</a>
             </div>
           </div>
           <div className="space-y-2">
@@ -1058,6 +1068,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
       <AuthCheckoutModal
         open={authOpen}
         initialMode={authMode}
+        initialBillingPlan={authPlan}
         initialRefCode={refCode}
         initialTemplate={heroTemplate}
         onClose={() => setAuthOpen(false)}
