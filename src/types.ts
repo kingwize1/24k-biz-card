@@ -150,7 +150,7 @@ export interface ProfileLink {
   position: number;
   title: string;
   url: string;
-  category: 'youtube' | 'document' | 'checkout' | 'amazon' | 'payment' | 'music' | 'affiliate' | 'website';
+  category: 'youtube' | 'document' | 'checkout' | 'amazon' | 'payment' | 'music' | 'affiliate' | 'social' | 'website';
   description: string;
   preview_image: string;
   favicon_url: string;

@@ -9,6 +9,10 @@ import {
   Globe,
   ExternalLink,
   DollarSign,
+  Sparkles,
+  Linkedin,
+  Instagram,
+  Facebook,
 } from 'lucide-react';
 import type { LuxuryTemplateMeta, ProfileLink } from '../../types';
 import { assetUrl } from '../../lib/assets';
@@ -17,44 +21,77 @@ interface LuxuryLinkPillProps {
   link: ProfileLink;
   template: LuxuryTemplateMeta;
   onTrackClick?: (link: ProfileLink) => void;
+  primary?: boolean;
 }
 
-const CATEGORY_ICON: Record<string, React.ComponentType<any>> = {
-  youtube: Youtube,
-  document: FileText,
-  checkout: CreditCard,
-  amazon: ShoppingBag,
-  payment: DollarSign,
-  music: Music,
-  affiliate: Share2,
-  website: Globe,
-};
+function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
-export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillProps) {
-  const Icon = CATEGORY_ICON[link.category] || Globe;
+function TikTokIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.26 8.26 0 0 0 4.83 1.56V6.82a4.85 4.85 0 0 1-1.06-.13z" />
+    </svg>
+  );
+}
+
+function getBrandIcon(link: ProfileLink): React.ComponentType<{ className?: string }> {
+  const lower = `${link.domain} ${link.url} ${link.title}`.toLowerCase();
+  if (lower.includes('primeanswer')) return Sparkles;
+  if (lower.includes('linkedin.com')) return Linkedin;
+  if (lower.includes('x.com') || lower.includes('twitter.com')) return XIcon;
+  if (lower.includes('instagram.com')) return Instagram;
+  if (lower.includes('tiktok.com')) return TikTokIcon;
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) return Youtube;
+  if (lower.includes('facebook.com') || lower.includes('fb.com')) return Facebook;
+
+  const map: Record<string, React.ComponentType<any>> = {
+    youtube: Youtube,
+    document: FileText,
+    checkout: CreditCard,
+    amazon: ShoppingBag,
+    payment: DollarSign,
+    music: Music,
+    affiliate: Share2,
+    website: Globe,
+  };
+  return map[link.category] || Globe;
+}
+
+export function LuxuryLinkPill({ link, template, onTrackClick, primary }: LuxuryLinkPillProps) {
+  const Icon = getBrandIcon(link);
   const isLight = Boolean(template.isLight);
+  const isPrimary =
+    primary !== undefined
+      ? primary
+      : /primary/i.test(link.badge_text || '') || (link.category !== 'social' && !link.youtube_id && link.position <= 2);
 
   const handleOpen = () => {
     onTrackClick?.(link);
   };
 
-  // YouTube Link -> Luxury Pill Card with LIVE embedded YouTube iframe preview!
+  // YouTube Video Link (specific video ID) -> Luxury Card with LIVE embedded YouTube iframe!
   if (link.category === 'youtube' && link.youtube_id) {
     return (
       <div
-        className="rounded-[26px] p-3.5 sm:p-4 backdrop-blur-xl border transition-all duration-300 hover:scale-[1.01]"
+        className="rounded-[18px] p-3.5 sm:p-4 backdrop-blur-xl border transition-all duration-300 hover:-translate-y-0.5"
         style={{
           background: template.glassBg,
           borderColor: template.glassBorder,
           boxShadow: isLight
-            ? '0 12px 30px rgba(24,18,10,0.08)'
-            : '0 14px 36px rgba(0,0,0,0.45)',
+            ? '0 10px 26px rgba(24,18,10,0.08)'
+            : '0 10px 28px rgba(0,0,0,0.45)',
         }}
       >
-        <div className="flex items-center justify-between gap-3 mb-3 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-3 mb-3 px-0.5">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border"
+              className="w-10 h-10 rounded-[11px] flex items-center justify-center shrink-0 border"
               style={{
                 background: 'rgba(239, 68, 68, 0.14)',
                 borderColor: 'rgba(239, 68, 68, 0.35)',
@@ -86,8 +123,7 @@ export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillP
           </a>
         </div>
 
-        {/* Embedded YouTube iframe inside luxury rounded frame */}
-        <div className="relative w-full aspect-video rounded-[18px] overflow-hidden border border-white/10 bg-black">
+        <div className="relative w-full aspect-video rounded-[14px] overflow-hidden border border-white/10 bg-black">
           <iframe
             src={`https://www.youtube.com/embed/${link.youtube_id}?rel=0&modestbranding=1`}
             title={link.title}
@@ -101,31 +137,63 @@ export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillP
     );
   }
 
-  // Standard Luxury Pill Bar with Exact Preview Thumbnail / Favicon, Category Badge & Description
-  const isInternal = link.url.startsWith('/');
-  const resolvedHref = isInternal ? assetUrl(link.url) : link.url;
+  // Normalize x.com/@handle just in case
+  const safeUrl = link.url.replace(/^https?:\/\/(www\.)?x\.com\/@/i, 'https://x.com/');
+  const isInternal = safeUrl.startsWith('/');
+  const resolvedHref = isInternal ? assetUrl(safeUrl) : safeUrl;
+
   return (
     <a
       href={resolvedHref}
       target={isInternal ? undefined : '_blank'}
       rel={isInternal ? undefined : 'noopener noreferrer'}
       onClick={handleOpen}
-      className="group flex items-center gap-3.5 sm:gap-4 rounded-full sm:rounded-[999px] p-2.5 pr-5 backdrop-blur-xl border transition-all duration-300 hover:scale-[1.015] hover:shadow-xl"
+      className="group relative flex items-center gap-3.5 w-full px-4 py-3.5 rounded-[15px] backdrop-blur-xl border overflow-hidden transition-all duration-300 hover:-translate-y-[3px]"
       style={{
-        background: template.glassBg,
-        borderColor: template.glassBorder,
+        background: isPrimary
+          ? isLight
+            ? 'linear-gradient(145deg, rgba(255,253,247,0.95) 0%, rgba(244,235,216,0.92) 100%)'
+            : `linear-gradient(145deg, rgba(30,25,18,0.88) 0%, rgba(16,14,11,0.92) 100%)`
+          : template.glassBg,
+        borderColor: isPrimary ? `${template.accent}66` : template.glassBorder,
         boxShadow: isLight
-          ? '0 10px 28px rgba(24,18,10,0.07)'
-          : '0 12px 32px rgba(0,0,0,0.42)',
+          ? '0 8px 22px rgba(24,18,10,0.07)'
+          : '0 8px 24px rgba(0,0,0,0.40)',
       }}
     >
-      {/* Left Pill Thumbnail / Exact Site Preview */}
-      <div
-        className="w-14 h-14 sm:w-16 sm:h-16 rounded-full shrink-0 overflow-hidden flex items-center justify-center border relative"
+      {/* Subtle luxury gold shimmer sweep on hover (honoring Coach G's uploaded HTML!) */}
+      <span
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
-          background: isLight ? 'rgba(184,140,46,0.1)' : 'rgba(255,255,255,0.06)',
-          borderColor: `${template.accent}44`,
+          background:
+            'linear-gradient(105deg, transparent 35%, rgba(212,175,55,0.09) 50%, transparent 65%)',
         }}
+      />
+
+      {/* Left Rounded-Square Luxury Icon / Thumbnail Box */}
+      <div
+        className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] shrink-0 overflow-hidden flex items-center justify-center border transition-all duration-300 group-hover:scale-105"
+        style={
+          link.preview_image
+            ? {
+                borderColor: `${template.accent}55`,
+                background: '#11100e',
+              }
+            : isPrimary
+            ? {
+                background: `linear-gradient(155deg, #f3e5ab 0%, ${template.accent} 58%, #9e7117 100%)`,
+                borderColor: 'transparent',
+                color: '#0a0908',
+                boxShadow: '0 4px 14px rgba(212,175,55,0.28)',
+              }
+            : {
+                background: isLight
+                  ? 'linear-gradient(145deg, #f8f2e4, #ebe0c8)'
+                  : 'linear-gradient(145deg, #1d1a16, #100e0c)',
+                borderColor: `${template.accent}40`,
+                color: template.accent,
+              }
+        }
       >
         {link.preview_image ? (
           <img
@@ -136,59 +204,34 @@ export function LuxuryLinkPill({ link, template, onTrackClick }: LuxuryLinkPillP
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
           />
-        ) : link.favicon_url ? (
-          <img
-            src={link.favicon_url}
-            alt={link.domain}
-            className="w-7 h-7 object-contain"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
-            }}
-          />
         ) : (
-          <Icon className="w-6 h-6" style={{ color: template.accent }} />
+          <Icon className="w-[18px] h-[18px]" />
         )}
       </div>
 
-      {/* Center Rich Preview Metadata */}
-      <div className="flex-1 min-w-0 py-0.5">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono-lux uppercase tracking-wider font-semibold"
-            style={{ background: `${template.accent}22`, color: template.accent }}
-          >
-            <Icon className="w-2.5 h-2.5" />
-            {link.badge_text || link.category}
-          </span>
-          <span className="text-[10px] font-mono-lux opacity-55 truncate" style={{ color: template.textSecondary }}>
-            {link.domain}
-          </span>
-        </div>
-
+      {/* Center Label + Subtitle */}
+      <div className="relative z-10 flex-1 min-w-0">
         <div
-          className="font-semibold text-sm sm:text-[15px] truncate mt-0.5 group-hover:underline decoration-amber-400/50"
+          className="font-semibold text-[14px] leading-snug truncate"
           style={{ color: template.textPrimary }}
         >
           {link.title}
         </div>
         {link.description && (
-          <div className="text-xs opacity-70 truncate" style={{ color: template.textSecondary }}>
+          <div
+            className="text-[11.5px] opacity-70 truncate mt-0.5"
+            style={{ color: template.textSecondary }}
+          >
             {link.description}
           </div>
         )}
       </div>
 
-      {/* Right Pill Arrow Button */}
-      <div
-        className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5"
-        style={{
-          background: `${template.accent}1a`,
-          borderColor: `${template.accent}44`,
-          color: template.accent,
-        }}
-      >
-        <ExternalLink className="w-4 h-4" />
-      </div>
+      {/* Right External Arrow */}
+      <ExternalLink
+        className="relative z-10 w-3.5 h-3.5 shrink-0 opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+        style={{ color: template.accent }}
+      />
     </a>
   );
 }

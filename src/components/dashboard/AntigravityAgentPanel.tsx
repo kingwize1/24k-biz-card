@@ -22,10 +22,10 @@ interface AntigravityAgentPanelProps {
 }
 
 const QUICK_PROMPTS = [
-  'Switch to Royal Emerald template and refine my executive tagline',
-  'Rewrite my Smart Quiz Funnel for VIP real estate & capital clients and turn it ON',
+  'Switch to Royal Emerald template',
+  'Update bio: Digital Media Agency Founder / Fintech Gold Exchange Founder',
+  'Rewrite my Smart Quiz Funnel for VIP investors and turn it ON',
   'Summarize my Trackify analytics and 5-tier affiliate performance',
-  'Update my badge label to 24K Sovereign Partner',
 ];
 
 function renderFormattedMarkdown(text: string) {
@@ -74,7 +74,7 @@ export function AntigravityAgentPanel({ userName, onWorkspaceMutated }: Antigrav
       id: 'welcome',
       role: 'assistant',
       model: 'gemini-4-hydrogen',
-      text: `Welcome to **Antigravity Studio Agent**, ${userName}. I have direct tool access to your **24K VCard**, all **5 luxury templates**, your **5 rich link pills**, your **OpenFunnel Smart Quiz Funnel**, **2-Way Walkie-Talkie**, and **Trackify telemetry**.\n\nTell me any edit you want and I will apply it live.`,
+      text: `Welcome to **Antigravity Studio Agent**, ${userName}. I have direct live tool access to your **24K VCard**, all **5 luxury templates**, up to **12 public profile links**, your **OpenFunnel Smart Quiz Funnel**, **2-Way Walkie-Talkie**, and **Trackify telemetry**.\n\nPaste a new bio, drop a list of URLs to update your entire link tree, switch templates, or edit your quiz funnel — I will apply every change live.`,
     },
   ]);
   const [input, setInput] = useState('');
@@ -250,20 +250,26 @@ export function AntigravityAgentPanel({ userName, onWorkspaceMutated }: Antigrav
         ))}
       </div>
 
-      {/* Composer */}
+      {/* Multi-line Antigravity Composer (supports pasting multi-link lists & full bios!) */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           sendMessage();
         }}
-        className="p-3 border-t border-white/10 bg-[#11100e] flex items-center gap-2"
+        className="p-3 border-t border-white/10 bg-[#11100e] flex items-end gap-2"
       >
-        <input
-          type="text"
+        <textarea
+          rows={2}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Antigravity to edit VCard, links, or quiz funnel..."
-          className="flex-1 rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder:text-stone-500 outline-none focus:border-[#d4af37]"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendMessage();
+            }
+          }}
+          placeholder="Paste links, update bio, switch template, or edit quiz funnel... (Enter to send, Shift+Enter for new line)"
+          className="flex-1 resize-none rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2 text-xs text-white placeholder:text-stone-500 outline-none focus:border-[#d4af37]"
         />
         <button
           type="submit"

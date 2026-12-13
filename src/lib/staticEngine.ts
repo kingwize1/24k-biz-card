@@ -7,7 +7,7 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v3';
+const STORE_KEY = '24k_bizcard_static_db_v4';
 const SESSION_KEY = '24k_static_session_uid';
 
 function uid(prefix = 'id') {
@@ -147,13 +147,13 @@ function createSeedStore() {
       title_line_2: 'SIGNATORY · CHIEF RISK',
       title_line_3: 'OFFICER',
       company: 'VFOX ISLAND TRUST',
-      tagline: 'Sovereign Wealth · Strategic Funding · Capital Preservation · Private Advisory',
-      bio: 'Founder, Principal Signatory & Chief Risk Officer at VFOX Island Trust (McLean, VA). Architecting sovereign wealth platforms, capital preservation & stewardship, hard-asset & infrastructure deployment, cross-border capital formation, and discreet institutional advisory for aligned principals and humanitarian-impact leaders.',
+      tagline: 'Digital Media Agency Founder · Fintech Gold Exchange Founder · Executive Producer',
+      bio: 'Coach G Wheeler - Digital Media Agency Founder / Fintech Gold Exchange Founder. Executive Producer - Capital Markets Investment Banker.',
       phone: '+1 301-237-7938',
       email_public: 'coachg@vfoxisland.com',
       website: 'vfoxisland.com/',
       linkedin: 'linkedin.com/in/gwheelerjr',
-      instagram: '@vfoxisland',
+      instagram: '@coachgwheeler',
       location: '8300 Greensboro Dr., McLean, VA · Global',
       portrait_url: '/assets/coachg-portrait.jpg',
       badge_label: '24K Biz Card',
@@ -217,11 +217,15 @@ function createSeedStore() {
   }
 
   const links: any[] = [
-    { id: 'lnk-cg-1', user_id: coachId, position: 1, title: 'VFOX Island Trust — Sovereign Wealth Platform', url: 'https://vfoxisland.com/', category: 'website', description: 'Strategic capital markets, private advisory, funding architecture, and durable capital preservation.', preview_image: '/assets/coachg-vcard-original.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Official Portal', clicks_count: 248 },
-    { id: 'lnk-cg-2', user_id: coachId, position: 2, title: 'Coach G Wheeler — Executive LinkedIn', url: 'https://www.linkedin.com/in/gwheelerjr', category: 'website', description: 'Principal Signatory & Chief Risk Officer — institutional leadership, governance, and global partnerships.', preview_image: '/assets/coachg-portrait.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=linkedin.com&sz=64', domain: 'linkedin.com', youtube_id: '', badge_text: 'LinkedIn', clicks_count: 194 },
-    { id: 'lnk-cg-3', user_id: coachId, position: 3, title: 'VFOX Island — Strategic Deployment & Hard Assets', url: 'https://vfoxisland.com/#deployment', category: 'document', description: 'Purposeful capital placement across hard assets, infrastructure, cross-border growth & humanitarian impact.', preview_image: '', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Trust Mandate', clicks_count: 132 },
-    { id: 'lnk-cg-4', user_id: coachId, position: 4, title: 'Private Advisory Desk — McLean, VA (8300 Greensboro Dr.)', url: 'https://vfoxisland.com/#advisory', category: 'checkout', description: 'Discreet institutional positioning, vetted execution & private principal briefings with Coach G Wheeler.', preview_image: '', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Private Advisory', clicks_count: 89 },
-    { id: 'lnk-cg-5', user_id: coachId, position: 5, title: 'Join 24K Biz Card — Earn $100 Every 3 Signups', url: '/?ref=24K-COACHG', category: 'affiliate', description: 'Claim your luxury 24K Digital Identity & activate your automatic 5-tier affiliate income stream.', preview_image: '', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 215 },
+    { id: 'lnk-cg-1', user_id: coachId, position: 1, title: 'VFOX Island', url: 'https://vfoxisland.com/', category: 'website', description: 'Official Platform', preview_image: '', favicon_url: '', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Primary Platform', clicks_count: 248 },
+    { id: 'lnk-cg-2', user_id: coachId, position: 2, title: 'Prime Answer', url: 'https://primeanswer-qlyzqqna.manus.space/', category: 'website', description: 'Platform Access', preview_image: '', favicon_url: '', domain: 'primeanswer-qlyzqqna.manus.space', youtube_id: '', badge_text: 'Primary Platform', clicks_count: 182 },
+    { id: 'lnk-cg-3', user_id: coachId, position: 3, title: 'LinkedIn', url: 'https://www.linkedin.com/in/gwheelerjr', category: 'social', description: 'Professional Profile', preview_image: '', favicon_url: '', domain: 'linkedin.com', youtube_id: '', badge_text: 'Connect', clicks_count: 194 },
+    { id: 'lnk-cg-4', user_id: coachId, position: 4, title: 'X (Twitter)', url: 'https://x.com/gwheelerjr', category: 'social', description: '@gwheelerjr', preview_image: '', favicon_url: '', domain: 'x.com', youtube_id: '', badge_text: 'Connect', clicks_count: 138 },
+    { id: 'lnk-cg-5', user_id: coachId, position: 5, title: 'Instagram', url: 'https://www.instagram.com/coachgwheeler', category: 'social', description: '@coachgwheeler', preview_image: '', favicon_url: '', domain: 'instagram.com', youtube_id: '', badge_text: 'Connect', clicks_count: 167 },
+    { id: 'lnk-cg-6', user_id: coachId, position: 6, title: 'TikTok', url: 'https://www.tiktok.com/@coachgwheeler', category: 'social', description: '@coachgwheeler', preview_image: '', favicon_url: '', domain: 'tiktok.com', youtube_id: '', badge_text: 'Connect', clicks_count: 151 },
+    { id: 'lnk-cg-7', user_id: coachId, position: 7, title: 'YouTube', url: 'https://www.youtube.com/@CoachGTheBackStory', category: 'youtube', description: '@CoachGTheBackStory', preview_image: '', favicon_url: '', domain: 'youtube.com', youtube_id: '', badge_text: 'Connect', clicks_count: 209 },
+    { id: 'lnk-cg-8', user_id: coachId, position: 8, title: 'Facebook', url: 'https://www.facebook.com/gee.wheeler.2025', category: 'social', description: 'Personal', preview_image: '', favicon_url: '', domain: 'facebook.com', youtube_id: '', badge_text: 'Connect', clicks_count: 118 },
+    { id: 'lnk-cg-9', user_id: coachId, position: 9, title: 'Facebook', url: 'https://www.facebook.com/vfoxisland/', category: 'social', description: 'VFOX Island', preview_image: '', favicon_url: '', domain: 'facebook.com', youtube_id: '', badge_text: 'Connect', clicks_count: 143 },
 
     { id: 'lnk-kw-1', user_id: kingId, position: 1, title: 'WebBuilder Copilot — AI Business Operating System', url: 'https://webbuildercopilot.com/', category: 'website', description: 'Connecting AI-assisted websites, customer acquisition, and automated growth workflows.', preview_image: '/assets/kingwize-design.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=webbuildercopilot.com&sz=64', domain: 'webbuildercopilot.com', youtube_id: '', badge_text: 'AI Business OS', clicks_count: 196 },
     { id: 'lnk-kw-2', user_id: kingId, position: 2, title: 'ColdReachIQ — Intent-Aware AI Revenue Agent', url: 'https://coldreachiq.com/', category: 'website', description: 'Connecting prospect discovery with coordinated outreach and intelligent CRM follow-up.', preview_image: '/assets/kingwize-agents.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=coldreachiq.com&sz=64', domain: 'coldreachiq.com', youtube_id: '', badge_text: 'AI Revenue Agent', clicks_count: 184 },
@@ -374,12 +378,17 @@ function getCurrentUser(store: any) {
 }
 
 function classifyStaticUrl(rawUrl: string) {
-  const url = rawUrl.startsWith('http') || rawUrl.startsWith('/') ? rawUrl : `https://${rawUrl}`;
+  let url = rawUrl.trim();
+  if (!url.startsWith('http') && !url.startsWith('/')) url = `https://${url}`;
+  // Fix common x.com/@handle format so links resolve cleanly
+  url = url.replace(/^https?:\/\/(www\.)?x\.com\/@/i, 'https://x.com/');
   let domain = '24kbizcard.com';
   let youtube_id = '';
+  let pathname = '';
   try {
     const u = new URL(url.startsWith('/') ? `https://24kbizcard.com${url}` : url);
     domain = u.hostname.replace(/^www\./, '');
+    pathname = u.pathname.replace(/\/+$/, '');
     if (domain.includes('youtu.be')) youtube_id = u.pathname.replace(/^\//, '').split('/')[0] || '';
     else if (domain.includes('youtube.com')) {
       youtube_id = u.searchParams.get('v') || (u.pathname.match(/\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]+)/)?.[1] || '');
@@ -387,14 +396,26 @@ function classifyStaticUrl(rawUrl: string) {
   } catch {}
 
   let category = 'website';
-  let badge_text = 'Official Link';
-  if (youtube_id) { category = 'youtube'; badge_text = 'YouTube Video'; }
-  else if (/amazon\.|amzn\.to/.test(domain)) { category = 'amazon'; badge_text = 'Amazon Store'; }
-  else if (/spotify\.|music\.apple\.|soundcloud\./.test(domain)) { category = 'music'; badge_text = 'Music Streaming'; }
-  else if (/stripe\.|checkout\.|shopify\.|calendly\./.test(domain) || /checkout|book/i.test(url)) { category = 'checkout'; badge_text = 'Checkout Page'; }
-  else if (/paypal\.|cash\.app|venmo\./.test(domain) || /payment|pay/i.test(url)) { category = 'payment'; badge_text = 'Payment Link'; }
-  else if (/\.pdf|docs\.google\.|notion\./i.test(url)) { category = 'document'; badge_text = 'Document'; }
-  else if (/ref=|affiliate/i.test(url)) { category = 'affiliate'; badge_text = 'Affiliate Link'; }
+  let badge_text = 'Primary Platform';
+  let title = domain;
+  let description = `Official Platform`;
+  const handle = pathname.replace(/^\//, '').split('/')[0] || '';
+
+  if (youtube_id) { category = 'youtube'; badge_text = 'YouTube Video'; title = 'Featured YouTube Video'; description = 'Watch inside profile'; }
+  else if (/youtube\.com|youtu\.be/.test(domain)) { category = 'youtube'; badge_text = 'Connect'; title = 'YouTube'; description = handle || 'Official Channel'; }
+  else if (/linkedin\.com/.test(domain)) { category = 'social'; badge_text = 'Connect'; title = 'LinkedIn'; description = 'Professional Profile'; }
+  else if (/(^|\.)x\.com$|twitter\.com/.test(domain)) { category = 'social'; badge_text = 'Connect'; title = 'X (Twitter)'; description = handle ? `@${handle.replace(/^@/, '')}` : 'Official Profile'; }
+  else if (/instagram\.com/.test(domain)) { category = 'social'; badge_text = 'Connect'; title = 'Instagram'; description = handle ? `@${handle.replace(/^@/, '')}` : 'Official Profile'; }
+  else if (/tiktok\.com/.test(domain)) { category = 'social'; badge_text = 'Connect'; title = 'TikTok'; description = handle ? `@${handle.replace(/^@/, '')}` : 'Official Profile'; }
+  else if (/facebook\.com|fb\.com/.test(domain)) { category = 'social'; badge_text = 'Connect'; title = 'Facebook'; description = /vfox/i.test(pathname) ? 'VFOX Island' : handle || 'Official Page'; }
+  else if (/vfoxisland\.com/.test(domain)) { category = 'website'; badge_text = 'Primary Platform'; title = 'VFOX Island'; description = 'Official Platform'; }
+  else if (/primeanswer/i.test(domain)) { category = 'website'; badge_text = 'Primary Platform'; title = 'Prime Answer'; description = 'Platform Access'; }
+  else if (/amazon\.|amzn\.to/.test(domain)) { category = 'amazon'; badge_text = 'Amazon Store'; title = 'Amazon'; description = 'Featured Storefront'; }
+  else if (/spotify\.|music\.apple\.|soundcloud\./.test(domain)) { category = 'music'; badge_text = 'Music Streaming'; title = 'Music Streaming'; description = domain; }
+  else if (/stripe\.|checkout\.|shopify\.|calendly\./.test(domain) || /checkout|book/i.test(url)) { category = 'checkout'; badge_text = 'Checkout Page'; title = 'Direct Checkout'; description = domain; }
+  else if (/paypal\.|cash\.app|venmo\./.test(domain) || /payment|pay/i.test(url)) { category = 'payment'; badge_text = 'Payment Link'; title = 'Direct Payment'; description = domain; }
+  else if (/\.pdf|docs\.google\.|notion\./i.test(url)) { category = 'document'; badge_text = 'Document'; title = 'Featured Document'; description = domain; }
+  else if (/ref=|affiliate/i.test(url)) { category = 'affiliate'; badge_text = 'Affiliate Link'; title = '24K Partner Link'; description = 'Earn $100 every 3 signups'; }
 
   return {
     url,
@@ -402,10 +423,10 @@ function classifyStaticUrl(rawUrl: string) {
     youtube_id,
     category,
     badge_text,
-    title: youtube_id ? 'Featured YouTube Video' : domain,
-    description: `Explore ${domain} directly from this 24K Biz Card luxury profile.`,
+    title,
+    description,
     preview_image: youtube_id ? `https://img.youtube.com/vi/${youtube_id}/hqdefault.jpg` : '',
-    favicon_url: domain !== '24kbizcard.com' ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64` : '',
+    favicon_url: '',
   };
 }
 
@@ -763,7 +784,7 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     const user = getCurrentUser(store);
     if (!user) throw new Error('Authentication required');
     const preview = classifyStaticUrl(String(body.url || ''));
-    const pos = Math.max(1, Math.min(5, Number(body.position) || 1));
+    const pos = Math.max(1, Math.min(12, Number(body.position) || 1));
     const existingIdx = store.links.findIndex((l: any) => l.user_id === user.id && l.position === pos);
     const linkObj = {
       id: existingIdx >= 0 ? store.links[existingIdx].id : uid('lnk'),
@@ -984,69 +1005,178 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     return { ok: true };
   }
 
-  // ANTIGRAVITY AGENT (Static Studio Command Engine on GitHub Pages)
+  // ANTIGRAVITY AGENT (Full Studio Tool Engine on GitHub Pages — handles multi-link updates, bio/VCard edits, templates, quizzes, walkie-talkie & optional BYO Gemini API key)
   if (cleanPath === '/api/agent/chat' && method === 'POST') {
     const user = getCurrentUser(store);
     if (!user) throw new Error('Authentication required');
-    const msg = String(body.message || '').toLowerCase();
+    const rawMsg = String(body.message || '').trim();
+    const msg = rawMsg.toLowerCase();
     const vcard = store.vcards[user.id];
     const funnel = store.funnels[user.id];
     const toolActions: any[] = [];
+    const summaries: string[] = [];
     let mutated = false;
-    let reply = '';
 
+    // 1. Detect pasted URLs -> bulk replace or add profile links cleanly!
+    const urlMatches = rawMsg.match(/https?:\/\/[^\s,]+/gi) || [];
+    if (urlMatches.length > 0) {
+      const cleanedUrls = Array.from(new Set(urlMatches.map((u) => u.replace(/[).,;]+$/, ''))));
+      const isReplaceAll = cleanedUrls.length >= 2 || /replace|update all|set all|my links to/i.test(rawMsg);
+      if (isReplaceAll) {
+        store.links = store.links.filter((l: any) => l.user_id !== user.id);
+        cleanedUrls.slice(0, 12).forEach((u, idx) => {
+          const p = classifyStaticUrl(u);
+          store.links.push({
+            id: uid('lnk'),
+            user_id: user.id,
+            position: idx + 1,
+            title: p.title,
+            url: p.url,
+            category: p.category,
+            description: p.description,
+            preview_image: p.preview_image,
+            favicon_url: p.favicon_url,
+            domain: p.domain,
+            youtube_id: p.youtube_id,
+            badge_text: p.badge_text,
+            clicks_count: 0,
+          });
+        });
+        toolActions.push({ name: 'replace_all_profile_links', args: { count: Math.min(12, cleanedUrls.length) }, result: { ok: true } });
+        summaries.push(`Updated all **${Math.min(12, cleanedUrls.length)} public profile links** cleanly (with normalized URLs and brand icons).`);
+      } else {
+        const p = classifyStaticUrl(cleanedUrls[0]);
+        const myLinks = store.links.filter((l: any) => l.user_id === user.id);
+        const slotMatch = rawMsg.match(/slot\s*#?(\d+)/i);
+        const pos = slotMatch ? Math.max(1, Math.min(12, Number(slotMatch[1]))) : Math.min(12, myLinks.length + 1);
+        const existingIdx = store.links.findIndex((l: any) => l.user_id === user.id && l.position === pos);
+        const obj = { id: existingIdx >= 0 ? store.links[existingIdx].id : uid('lnk'), user_id: user.id, position: pos, ...p, clicks_count: 0 };
+        if (existingIdx >= 0) store.links[existingIdx] = obj;
+        else store.links.push(obj);
+        toolActions.push({ name: 'upsert_profile_link', args: { position: pos, url: p.url }, result: { ok: true } });
+        summaries.push(`Saved **${p.title}** (\`${p.url}\`) to link slot **#${pos}**.`);
+      }
+      mutated = true;
+    }
+
+    // 2. Detect Bio / Tagline / Name / Company / Phone / Website edits
+    const bioMatch = rawMsg.match(/(?:bio\s*(?:\)|:|-|to)\s*)([^\n]+(?:\n(?!https?:\/\/)[^\n]+)*)/i);
+    if (bioMatch && bioMatch[1].trim().length > 6) {
+      const nextBio = bioMatch[1].replace(/^[-:\s]+/, '').trim();
+      vcard.bio = nextBio;
+      toolActions.push({ name: 'update_vcard', args: { bio: nextBio }, result: { ok: true } });
+      summaries.push(`Updated your public **bio** to: *"${nextBio}"*`);
+      mutated = true;
+    }
+
+    const nameMatch = rawMsg.match(/(?:change|set|update)\s+(?:my\s+)?(?:display\s+)?name\s+to\s+["']?([^"'\n.]+)["']?/i);
+    if (nameMatch) {
+      vcard.display_name = nameMatch[1].trim().toUpperCase();
+      toolActions.push({ name: 'update_vcard', args: { display_name: vcard.display_name }, result: { ok: true } });
+      summaries.push(`Updated your VCard name to **${vcard.display_name}**.`);
+      mutated = true;
+    }
+
+    const companyMatch = rawMsg.match(/(?:change|set|update)\s+(?:my\s+)?company\s+to\s+["']?([^"'\n.]+)["']?/i);
+    if (companyMatch) {
+      vcard.company = companyMatch[1].trim().toUpperCase();
+      toolActions.push({ name: 'update_vcard', args: { company: vcard.company }, result: { ok: true } });
+      summaries.push(`Updated your company to **${vcard.company}**.`);
+      mutated = true;
+    }
+
+    const taglineMatch = rawMsg.match(/(?:change|set|update)\s+(?:my\s+)?tagline\s+to\s+["']?([^"'\n]+)["']?/i);
+    if (taglineMatch) {
+      vcard.tagline = taglineMatch[1].trim();
+      toolActions.push({ name: 'update_vcard', args: { tagline: vcard.tagline }, result: { ok: true } });
+      summaries.push(`Updated your executive tagline to **${vcard.tagline}**.`);
+      mutated = true;
+    }
+
+    const phoneMatch = rawMsg.match(/(?:change|set|update)\s+(?:my\s+)?phone\s+to\s+([+\d\s().-]{7,20})/i);
+    if (phoneMatch) {
+      vcard.phone = phoneMatch[1].trim();
+      toolActions.push({ name: 'update_vcard', args: { phone: vcard.phone }, result: { ok: true } });
+      summaries.push(`Updated your VCard phone number to **${vcard.phone}**.`);
+      mutated = true;
+    }
+
+    // 3. Template Switching
     if (msg.includes('emerald')) {
       vcard.template_id = 'royal-emerald';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'royal-emerald' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Sovereign Emerald Vault** (`royal-emerald`).');
       mutated = true;
-      reply = 'Switched your 24K VCard and public glassmorphic profile to **Sovereign Emerald Vault** (`royal-emerald`).';
     } else if (msg.includes('champagne') || msg.includes('silk')) {
       vcard.template_id = 'champagne-atelier';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'champagne-atelier' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Champagne Silk Atelier** (`champagne-atelier`).');
       mutated = true;
-      reply = 'Switched your 24K VCard and public profile to **Champagne Silk Atelier** (`champagne-atelier`).';
     } else if (msg.includes('crimson') || msg.includes('monarch')) {
       vcard.template_id = 'crimson-monarch';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'crimson-monarch' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Monarch Noir & Crimson** (`crimson-monarch`).');
       mutated = true;
-      reply = 'Switched your 24K VCard and public profile to **Monarch Noir & Crimson** (`crimson-monarch`).';
     } else if (msg.includes('titanium') || msg.includes('platinum')) {
       vcard.template_id = 'titanium-glass';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'titanium-glass' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Platinum Frosted Prism** (`titanium-glass`).');
       mutated = true;
-      reply = 'Switched your 24K VCard and public profile to **Platinum Frosted Prism** (`titanium-glass`).';
     } else if (msg.includes('obsidian')) {
       vcard.template_id = 'obsidian-24k';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'obsidian-24k' }, result: { ok: true } });
+      summaries.push('Restored VCard & public profile to **24K Obsidian Executive** (`obsidian-24k`).');
       mutated = true;
-      reply = 'Restored your VCard to the signature **24K Obsidian Executive** (`obsidian-24k`) template.';
-    } else if (msg.includes('turn off') && (msg.includes('quiz') || msg.includes('funnel'))) {
+    }
+
+    // 4. Smart Quiz Funnel & Walkie-Talkie Controls
+    if (msg.includes('turn off') && (msg.includes('quiz') || msg.includes('funnel'))) {
       funnel.enabled = false;
       toolActions.push({ name: 'update_smart_funnel', args: { enabled: false }, result: { ok: true } });
+      summaries.push('Toggled your **OpenFunnel Smart Quiz Popup OFF** on your public profile.');
       mutated = true;
-      reply = 'Toggled your **OpenFunnel Smart Quiz Popup OFF** on your public profile.';
-    } else if ((msg.includes('quiz') || msg.includes('funnel')) && (msg.includes('turn on') || msg.includes('rewrite') || msg.includes('real estate'))) {
+    } else if ((msg.includes('quiz') || msg.includes('funnel')) && (msg.includes('turn on') || msg.includes('rewrite') || msg.includes('real estate') || msg.includes('investor'))) {
       funnel.enabled = true;
-      if (msg.includes('real estate')) {
+      if (msg.includes('real estate') || msg.includes('investor')) {
         funnel.trigger_label = 'VIP Real Estate & Capital Quiz';
         funnel.funnel_json.steps[0].headline = 'What type of real estate or capital mandate are you seeking?';
       }
       toolActions.push({ name: 'update_smart_funnel', args: { enabled: true, trigger_label: funnel.trigger_label }, result: { ok: true } });
+      summaries.push(`Updated **OpenFunnel Smart Quiz** (**${funnel.trigger_label}**) and set visibility **ON**.`);
       mutated = true;
-      reply = `Updated your **OpenFunnel Smart Quiz** (**${funnel.trigger_label}**) and ensured it is **ON** for your public profile.`;
-    } else if (msg.includes('badge')) {
+    }
+
+    if (msg.includes('walkie') && (msg.includes('turn off') || msg.includes('disable'))) {
+      vcard.walkie_enabled = 0;
+      toolActions.push({ name: 'update_vcard', args: { walkie_enabled: false }, result: { ok: true } });
+      summaries.push('Toggled **2-Way Walkie-Talkie OFF** on your public profile.');
+      mutated = true;
+    } else if (msg.includes('walkie') && (msg.includes('turn on') || msg.includes('enable'))) {
+      vcard.walkie_enabled = 1;
+      toolActions.push({ name: 'update_vcard', args: { walkie_enabled: true }, result: { ok: true } });
+      summaries.push('Toggled **2-Way Walkie-Talkie ON** on your public profile.');
+      mutated = true;
+    }
+
+    if (msg.includes('badge')) {
       vcard.badge_label = '24K Sovereign Partner';
       toolActions.push({ name: 'update_vcard', args: { badge_label: '24K Sovereign Partner' }, result: { ok: true } });
+      summaries.push('Updated your VCard badge label to **24K Sovereign Partner**.');
       mutated = true;
-      reply = 'Updated your VCard badge label to **24K Sovereign Partner**.';
+    }
+
+    let reply = '';
+    if (mutated) {
+      saveStore(store);
+      reply = `### Live Changes Applied\n${summaries.map((s) => `- ${s}`).join('\n')}\n\nYour VCard Studio and public profile \`/u/${user.slug}\` have been updated live.`;
     } else {
       const tr = buildTrackifySummary(store, user.id);
       const myLeads = store.leads.filter((l: any) => l.owner_user_id === user.id).length;
+      const myLinksCount = store.links.filter((l: any) => l.user_id === user.id).length;
       toolActions.push({ name: 'get_workspace_snapshot', args: {}, result: { ok: true } });
-      reply = `### 24K Studio Snapshot for ${user.full_name}\n- **Active Template**: \`${vcard.template_id}\`\n- **Trackify Telemetry**: **${tr.totalEvents}** tracked events\n- **OpenFunnel Leads**: **${myLeads}** captured leads (Quiz is **${funnel.enabled ? 'ON' : 'OFF'}**)\n- **5-Tier Affiliate Earned**: **$${user.affiliate_total_earned}** (Code: \`${user.referral_code}\`)\n\nAsk me to switch templates (e.g. *"Switch to Royal Emerald"*), toggle or rewrite your Smart Quiz Funnel, or connect the live Node backend for full Gemini 4 API streaming!`;
+      reply = `### 24K Studio Snapshot for ${user.full_name}\n- **Active Template**: \`${vcard.template_id}\`\n- **Published Links**: **${myLinksCount}** live links\n- **Trackify Telemetry**: **${tr.totalEvents}** tracked events\n- **OpenFunnel Leads**: **${myLeads}** captured leads (Quiz is **${funnel.enabled ? 'ON' : 'OFF'}**)\n- **5-Tier Affiliate Earned**: **$${user.affiliate_total_earned}** (Code: \`${user.referral_code}\`)\n\nYou can paste a list of links, say *"Update bio: ..."*, switch between all 5 templates, or toggle your Quiz Funnel & Walkie-Talkie right here.`;
     }
 
-    if (mutated) saveStore(store);
     return { reply, interactionId: null, model: 'gemini-4-hydrogen (studio)', toolActions, mutated };
   }
 

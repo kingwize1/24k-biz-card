@@ -13,7 +13,16 @@ export interface LinkPreviewResult {
   description: string;
   preview_image: string;
   favicon_url: string;
-  category: 'youtube' | 'document' | 'checkout' | 'amazon' | 'payment' | 'music' | 'affiliate' | 'website';
+  category:
+    | 'youtube'
+    | 'document'
+    | 'checkout'
+    | 'amazon'
+    | 'payment'
+    | 'music'
+    | 'affiliate'
+    | 'social'
+    | 'website';
   youtube_id: string;
   badge_text: string;
 }
@@ -59,6 +68,24 @@ export function classifyUrl(rawUrl: string): {
   if (ytId) {
     return { category: 'youtube', badge_text: 'YouTube Video', youtube_id: ytId, domain };
   }
+  if (/youtube\.com|youtu\.be/.test(domain)) {
+    return { category: 'youtube', badge_text: 'YouTube', youtube_id: '', domain };
+  }
+  if (/linkedin\.com/.test(domain)) {
+    return { category: 'social', badge_text: 'LinkedIn', youtube_id: '', domain };
+  }
+  if (/(^|\.)x\.com$|twitter\.com/.test(domain)) {
+    return { category: 'social', badge_text: 'X (Twitter)', youtube_id: '', domain };
+  }
+  if (/instagram\.com/.test(domain)) {
+    return { category: 'social', badge_text: 'Instagram', youtube_id: '', domain };
+  }
+  if (/tiktok\.com/.test(domain)) {
+    return { category: 'social', badge_text: 'TikTok', youtube_id: '', domain };
+  }
+  if (/facebook\.com|fb\.com/.test(domain)) {
+    return { category: 'social', badge_text: 'Facebook', youtube_id: '', domain };
+  }
   if (/amazon\.|amzn\.to/.test(domain)) {
     return { category: 'amazon', badge_text: 'Amazon Store', youtube_id: '', domain };
   }
@@ -95,6 +122,8 @@ export async function fetchLinkPreview(rawUrl: string): Promise<LinkPreviewResul
   if (!normalized.startsWith('http://') && !normalized.startsWith('https://') && !normalized.startsWith('/')) {
     normalized = `https://${normalized}`;
   }
+  // Fix common X.com/@handle URL format so links open cleanly
+  normalized = normalized.replace(/^https?:\/\/(www\.)?x\.com\/@/i, 'https://x.com/');
 
   const { category, badge_text, youtube_id, domain } = classifyUrl(normalized);
   const favicon_url = domain !== '24kbizcard.com'

@@ -310,7 +310,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ComponentType<any>; badge?: string }> = [
     { id: 'vcard', label: 'VCard & Templates', icon: CreditCard },
-    { id: 'links', label: '5 Luxury Links', icon: Link2, badge: `${links.length}/5` },
+    { id: 'links', label: 'Profile Links', icon: Link2, badge: `${links.length}/12` },
     { id: 'funnel', label: 'Smart Quiz & Leads', icon: Sparkles, badge: String(leads.length) },
     { id: 'walkie', label: '2-Way Walkie-Talkie', icon: Radio, badge: vcard.walkie_enabled ? 'LIVE' : 'OFF' },
     { id: 'trackify', label: 'Trackify Analytics', icon: Activity },
@@ -712,10 +712,11 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
           {tab === 'links' && (
             <div className="space-y-6 max-w-4xl">
               <div>
-                <h1 className="text-2xl font-display-lux font-bold text-white">5 Luxury Profile Links</h1>
+                <h1 className="text-2xl font-display-lux font-bold text-white">Luxury Profile Links (Up to 12)</h1>
                 <p className="text-xs text-stone-400 mt-0.5">
-                  Upload any combination of 5 links: YouTube videos (auto-embedded iframe), documents, checkout pages,
-                  Amazon pages, payment links, music streaming, or affiliate links.
+                  Upload any combination of links: Websites, LinkedIn, X, Instagram, TikTok, YouTube videos/channels,
+                  Facebook, Documents, Checkout pages, Amazon, Payment links, Music streaming, or Affiliate links — or
+                  paste a full list into the Antigravity AI chat!
                 </p>
               </div>
 
@@ -725,9 +726,9 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                 className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-white">Add or Replace Link Slot (1–5)</div>
-                  <div className="flex gap-1.5">
-                    {[1, 2, 3, 4, 5].map((slot) => (
+                  <div className="text-xs font-semibold text-white">Add or Replace Link Slot (1–12)</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((slot) => (
                       <button
                         key={slot}
                         type="button"
@@ -749,6 +750,8 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                         className={`w-8 h-8 rounded-lg text-xs font-bold transition cursor-pointer ${
                           linkSlot === slot
                             ? 'bg-gold-gradient text-[#0a0908]'
+                            : links.some((l) => l.position === slot)
+                            ? 'bg-[#d4af37]/20 text-amber-200 border border-[#d4af37]/40 hover:bg-[#d4af37]/30'
                             : 'bg-white/[0.06] text-stone-300 hover:bg-white/10'
                         }`}
                       >
@@ -815,7 +818,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
               {/* Live Pill Previews of Published Links */}
               <div className="space-y-3">
                 <div className="text-xs font-mono-lux uppercase tracking-wider text-stone-400">
-                  Live Pill-Bar Previews ({links.length}/5 Published)
+                  Live Linktree Previews ({links.length}/12 Published)
                 </div>
                 {links.map((l) => (
                   <div key={l.id} className="relative group">
