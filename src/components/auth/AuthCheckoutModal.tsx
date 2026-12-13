@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Crown, ShieldCheck, Sparkles, Check, Lock, ArrowRight } from 'lucide-react';
+import { X, Crown, ShieldCheck, Sparkles, Check, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { apiFetch, setStoredToken } from '../../lib/api';
 import { LUXURY_TEMPLATES, type AuthUser, type TemplateId } from '../../types';
 
@@ -25,6 +25,7 @@ export function AuthCheckoutModal({
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [company, setCompany] = useState('');
   const [title, setTitle] = useState('');
@@ -255,14 +256,26 @@ export function AuthCheckoutModal({
 
           <div>
             <label className="text-[11px] uppercase tracking-wider text-stone-400">Password *</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                className="w-full rounded-xl bg-white/[0.05] border border-white/15 pl-3.5 pr-11 py-2.5 text-sm text-white outline-none focus:border-[#d4af37]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-stone-400 hover:text-amber-200 hover:bg-white/10 transition cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {mode === 'signup' && (

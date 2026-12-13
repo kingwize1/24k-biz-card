@@ -346,6 +346,7 @@ function createSeedStore() {
     affiliate_payouts,
     trackify_events,
     walkie_messages,
+    concierge_requests: [],
     settings: { trackify_discord_webhook: '', monthly_price: 299, payout_per_3_signups: 100 },
   };
 }
@@ -898,6 +899,54 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     return { message: msg };
   }
 
+  // CONCIERGE ($3,997/MO DONE-FOR-YOU)
+  if (cleanPath === '/api/concierge/request' && method === 'POST') {
+    if (!body.full_name || !body.email) throw new Error('Primary contact name and email are required.');
+    const reqObj = {
+      id: uid('dfy'),
+      account_type: body.account_type || 'business',
+      seats_count: body.seats_count || '2–5 Team Cards',
+      full_name: String(body.full_name).trim(),
+      email: String(body.email).trim(),
+      phone: String(body.phone || '').trim(),
+      organization: String(body.organization || '').trim(),
+      website: String(body.website || '').trim(),
+      preferred_template: body.preferred_template || 'obsidian-24k',
+      links_to_include: String(body.links_to_include || '').trim(),
+      brand_assets_url: String(body.brand_assets_url || '').trim(),
+      funnel_goals: String(body.funnel_goals || '').trim(),
+      ref_code: String(body.ref_code || '').trim(),
+      monthly_price: 3997,
+      status: 'new',
+      created_at: new Date().toISOString(),
+    };
+    if (!Array.isArray(store.concierge_requests)) store.concierge_requests = [];
+    store.concierge_requests.unshift(reqObj);
+    store.trackify_events.push({
+      id: uid('te'),
+      owner_user_id: null,
+      affiliate_code: reqObj.ref_code,
+      event_type: 'concierge_inquiry',
+      target_label: `$3,997/mo DFY Concierge: ${reqObj.organization || reqObj.full_name}`,
+      target_url: '/#concierge',
+      referrer_url: document.referrer || 'Direct',
+      ip_address: 'Public Visitor',
+      device_type: 'Browser',
+      browser: 'Chrome',
+      created_at: new Date().toISOString(),
+    });
+    saveStore(store);
+    return { ok: true, id: reqObj.id };
+  }
+
+  const patchConcierge = cleanPath.match(/^\/api\/admin\/concierge\/([^/]+)$/);
+  if (patchConcierge && method === 'PATCH') {
+    const item = (store.concierge_requests || []).find((c: any) => c.id === patchConcierge[1]);
+    if (item && body.status) item.status = body.status;
+    saveStore(store);
+    return { ok: true };
+  }
+
   // ADMIN OVERVIEW
   if (cleanPath === '/api/admin/overview') {
     const user = getCurrentUser(store);
@@ -923,6 +972,7 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       users: usersList,
       payouts: store.affiliate_payouts,
       leads: store.leads,
+      conciergeRequests: store.concierge_requests || [],
       trackify,
       settings: store.settings,
     };

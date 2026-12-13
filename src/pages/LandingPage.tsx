@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
 import { AuthCheckoutModal } from '../components/auth/AuthCheckoutModal';
+import { ConciergeModal } from '../components/concierge/ConciergeModal';
 import { LUXURY_TEMPLATES, type AuthUser, type TemplateId, type VCardData } from '../types';
 import { assetUrl, isStaticHosting } from '../lib/assets';
 import { apiFetch } from '../lib/api';
@@ -100,9 +101,10 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   const [directSignups, setDirectSignups] = useState(9);
   const [tier2to5Signups, setTier2to5Signups] = useState(18);
 
-  // Auth / $299 Checkout Modal
+  // Auth / $299 Checkout Modal & $3,997 Done-For-You Concierge Modal
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
+  const [conciergeOpen, setConciergeOpen] = useState(false);
   const [refCode, setRefCode] = useState('');
   const [referrerName, setReferrerName] = useState('');
 
@@ -837,6 +839,83 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             </button>
           </div>
         </div>
+
+        {/* ============================================================= */}
+        {/* DONE-FOR-YOU WHITE-GLOVE CONCIERGE BANNER ($3,997 / MONTH)    */}
+        {/* ============================================================= */}
+        <div
+          id="concierge"
+          className="mt-8 rounded-[30px] p-7 sm:p-10 text-white border border-[#d4af37]/45 shadow-2xl relative overflow-hidden"
+          style={{
+            background:
+              'radial-gradient(ellipse at 92% 20%, rgba(212, 175, 55, 0.24) 0%, rgba(24, 19, 13, 0.98) 46%, #0a0908 100%)',
+          }}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[10px] font-mono-lux uppercase tracking-[0.22em] text-[#f3dc93]">
+                <Crown className="w-3.5 h-3.5 text-[#d4af37]" />
+                <span>WHITE-GLOVE DONE-FOR-YOU CONCIERGE</span>
+              </div>
+
+              <h3 className="font-display-lux font-semibold tracking-[-0.025em] text-3xl sm:text-4xl leading-tight text-white">
+                Want our team to build & maintain everything for you?
+              </h3>
+
+              <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
+                Built for busy <strong className="text-white">Individual Executives</strong>,{' '}
+                <strong className="text-white">Businesses</strong>, and{' '}
+                <strong className="text-white">Enterprise Organizations</strong>. Our platform team handles 100% of
+                your setup, luxury VCard art direction, 5-link curation, OpenFunnel Smart Quiz buildout, 2-Way
+                Walkie-Talkie routing, Trackify reporting, and unlimited monthly account maintenance.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs sm:text-sm text-stone-200">
+                {[
+                  'Full done-for-you setup for 1 executive or entire enterprise team',
+                  'Custom portrait retouching, luxury VCard & brand alignment',
+                  'Managed OpenFunnel Smart Quiz & CRM lead capture optimization',
+                  'Dedicated 24K Concierge Engineer + ongoing monthly maintenance',
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#e5c158] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-[24px] bg-white/[0.04] border border-white/15 p-6 sm:p-7 flex flex-col justify-between gap-5 backdrop-blur-md">
+              <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
+                <div>
+                  <div className="text-xs font-mono-lux uppercase tracking-wider text-[#d4af37]">
+                    FULL PLATFORM MANAGEMENT
+                  </div>
+                  <div className="text-sm text-stone-300 mt-0.5">Individual · Business · Enterprise</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-display-lux font-bold text-4xl text-white">$3,997</div>
+                  <div className="text-[11px] font-mono-lux text-stone-400">/month</div>
+                </div>
+              </div>
+
+              <div className="text-xs text-stone-300 leading-relaxed">
+                Complete our simple 2-minute concierge setup brief with your links, brand details, and team count — our
+                team launches your fully managed 24K ecosystem within 48 hours.
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setConciergeOpen(true)}
+                className="w-full py-4 rounded-full bg-gold-gradient text-[#0a0908] text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 transition shadow-xl cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Start Done-For-You Setup ($3,997/mo)</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ================================================================= */}
@@ -983,6 +1062,12 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
         initialTemplate={heroTemplate}
         onClose={() => setAuthOpen(false)}
         onAuthenticated={onAuthenticated}
+      />
+
+      <ConciergeModal
+        open={conciergeOpen}
+        onClose={() => setConciergeOpen(false)}
+        refCode={refCode}
       />
     </div>
   );

@@ -1493,6 +1493,91 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                 </div>
               </div>
 
+              {/* Done-For-You Concierge Intake Requests ($3,997/mo) */}
+              <div className="rounded-2xl bg-white/[0.03] border border-[#d4af37]/30 overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+                  <span className="text-xs font-mono-lux uppercase tracking-wider text-[#f3dc93]">
+                    $3,997/mo Done-For-You Concierge Setup Requests ({(adminData.conciergeRequests || []).length})
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-white/[0.03] text-[10px] font-mono-lux uppercase text-stone-400">
+                      <tr>
+                        <th className="px-4 py-2.5">Client / Organization</th>
+                        <th className="px-4 py-2.5">Tier & Seats</th>
+                        <th className="px-4 py-2.5">Website & Assets</th>
+                        <th className="px-4 py-2.5">Setup Brief</th>
+                        <th className="px-4 py-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06] text-stone-300">
+                      {(adminData.conciergeRequests || []).length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
+                            No $3,997/mo Done-For-You Concierge requests submitted yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        (adminData.conciergeRequests || []).map((req: any) => (
+                          <tr key={req.id} className="hover:bg-white/[0.02]">
+                            <td className="px-4 py-3">
+                              <div className="font-semibold text-white">{req.full_name}</div>
+                              <div className="text-[11px] text-amber-200">{req.organization}</div>
+                              <div className="text-[10px] text-stone-400">{req.email} · {req.phone}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="px-2 py-0.5 rounded-full bg-[#d4af37]/15 text-[#f3dc93] text-[10px] uppercase font-mono-lux">
+                                {req.account_type} • $3,997/mo
+                              </span>
+                              <div className="text-[11px] text-stone-400 mt-1">{req.seats_count}</div>
+                            </td>
+                            <td className="px-4 py-3 max-w-[200px]">
+                              <div className="truncate text-sky-300">{req.website}</div>
+                              <div className="text-[10px] text-stone-400 truncate">Finish: {req.preferred_template}</div>
+                              {req.brand_assets_url && (
+                                <div className="text-[10px] text-emerald-300 truncate">Assets: {req.brand_assets_url}</div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 max-w-[240px]">
+                              <div className="text-[11px] text-stone-300 line-clamp-2">{req.links_to_include || '—'}</div>
+                              {req.funnel_goals && (
+                                <div className="text-[10px] text-stone-400 truncate mt-0.5">Goal: {req.funnel_goals}</div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <select
+                                value={req.status || 'new'}
+                                onChange={async (e) => {
+                                  const st = e.target.value;
+                                  await apiFetch(`/api/admin/concierge/${req.id}`, {
+                                    method: 'PATCH',
+                                    body: JSON.stringify({ status: st }),
+                                  });
+                                  setAdminData((prev: any) => ({
+                                    ...prev,
+                                    conciergeRequests: (prev.conciergeRequests || []).map((x: any) =>
+                                      x.id === req.id ? { ...x, status: st } : x
+                                    ),
+                                  }));
+                                  flashToast(`Concierge request marked ${st}`);
+                                }}
+                                className="bg-[#151310] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-stone-200 outline-none"
+                              >
+                                <option value="new">New</option>
+                                <option value="onboarding">Onboarding</option>
+                                <option value="active">Active ($3,997/mo)</option>
+                                <option value="archived">Archived</option>
+                              </select>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
               {/* Global Platform-Wide Trackify Analytics */}
               <TrackifyAnalyticsPanel
                 data={adminData.trackify}

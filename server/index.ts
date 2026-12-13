@@ -971,6 +971,77 @@ app.post('/api/agent/chat', requireAuth, async (req, res) => {
 });
 
 // =========================================================================
+// 7B. DONE-FOR-YOU CONCIERGE ($3,997/MO) INTAKE ROUTE
+// =========================================================================
+app.post('/api/concierge/request', (req, res) => {
+  const {
+    account_type,
+    seats_count,
+    full_name,
+    email,
+    phone,
+    organization,
+    website,
+    preferred_template,
+    links_to_include,
+    brand_assets_url,
+    funnel_goals,
+    ref_code,
+  } = req.body || {};
+
+  if (!full_name || !email) {
+    res.status(400).json({ error: 'Primary contact name and email are required.' });
+    return;
+  }
+
+  const id = uuidv4();
+  db.prepare(`
+    INSERT INTO concierge_requests (
+      id, account_type, seats_count, full_name, email, phone, organization, website,
+      preferred_template, links_to_include, brand_assets_url, funnel_goals, ref_code, monthly_price, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 3997, 'new')
+  `).run(
+    id,
+    String(account_type || 'business'),
+    String(seats_count || '2–5 Team Cards'),
+    String(full_name).trim(),
+    String(email).trim(),
+    String(phone || '').trim(),
+    String(organization || '').trim(),
+    String(website || '').trim(),
+    String(preferred_template || 'obsidian-24k'),
+    String(links_to_include || '').trim(),
+    String(brand_assets_url || '').trim(),
+    String(funnel_goals || '').trim(),
+    String(ref_code || '').trim()
+  );
+
+  recordTrackifyEvent({
+    owner_user_id: null,
+    affiliate_code: String(ref_code || ''),
+    event_type: 'concierge_inquiry',
+    target_label: `$3,997/mo DFY Concierge: ${organization || full_name} (${seats_count || account_type})`,
+    target_url: '/#concierge',
+    referrer_url: req.get('referer') || '',
+    ip_address: getClientIp(req),
+    user_agent: req.get('user-agent') || '',
+    metadata: { id, account_type, seats_count, monthly_price: 3997 },
+  });
+
+  res.status(201).json({ ok: true, id });
+});
+
+app.patch('/api/admin/concierge/:id', requireAdmin, (req, res) => {
+  const { status } = req.body || {};
+  if (!['new', 'onboarding', 'active', 'archived'].includes(status)) {
+    res.status(400).json({ error: 'Invalid status' });
+    return;
+  }
+  db.prepare('UPDATE concierge_requests SET status = ? WHERE id = ?').run(status, String(req.params.id));
+  res.json({ ok: true });
+});
+
+// =========================================================================
 // 8. ADMIN MASTER DASHBOARD ROUTES (coachg & kingwizemusic)
 // =========================================================================
 app.get('/api/admin/overview', requireAdmin, (_req, res) => {
@@ -1011,6 +1082,9 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     .map((l: any) => ({ ...l, answers: JSON.parse(l.answers_json || '{}') }));
 
   const trackify = getTrackifySummary();
+  const conciergeRequests = db
+    .prepare('SELECT * FROM concierge_requests ORDER BY created_at DESC LIMIT 50')
+    .all();
   const webhookSetting = db
     .prepare("SELECT value FROM platform_settings WHERE key = 'trackify_discord_webhook'")
     .get() as { value: string } | undefined;
@@ -1031,6 +1105,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     users,
     payouts,
     leads,
+    conciergeRequests,
     trackify,
     settings: {
       trackify_discord_webhook: webhookSetting?.value || '',

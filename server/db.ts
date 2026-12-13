@@ -166,6 +166,25 @@ export function initDatabase() {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS concierge_requests (
+      id TEXT PRIMARY KEY,
+      account_type TEXT NOT NULL DEFAULT 'business',
+      seats_count TEXT NOT NULL DEFAULT '2–5 Team Cards',
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      organization TEXT NOT NULL DEFAULT '',
+      website TEXT NOT NULL DEFAULT '',
+      preferred_template TEXT NOT NULL DEFAULT 'obsidian-24k',
+      links_to_include TEXT NOT NULL DEFAULT '',
+      brand_assets_url TEXT NOT NULL DEFAULT '',
+      funnel_goals TEXT NOT NULL DEFAULT '',
+      ref_code TEXT NOT NULL DEFAULT '',
+      monthly_price REAL NOT NULL DEFAULT 3997,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_trackify_owner ON trackify_events(owner_user_id, created_at);
     CREATE INDEX IF NOT EXISTS idx_trackify_aff ON trackify_events(affiliate_code, created_at);
     CREATE INDEX IF NOT EXISTS idx_leads_owner ON funnel_leads(owner_user_id, created_at);
