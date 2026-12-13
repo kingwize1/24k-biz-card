@@ -60,11 +60,37 @@ const SHOWCASE_VCARD: VCardData = {
   walkie_status: 'online',
 };
 
+const DEFAULT_KINGWIZE_VCARD: VCardData = {
+  template_id: 'crimson-monarch',
+  display_name: 'DARIEN BAKER',
+  title_line_1: 'WEB DESIGNER · AI AGENT',
+  title_line_2: 'BUILDER · DATA ENGINEER',
+  title_line_3: 'AI PROMPT ENGINEER',
+  company: 'THINK BIG OR DIE TRYING',
+  tagline: 'I design experiences. I engineer systems.',
+  bio: '',
+  phone: '',
+  email_public: 'kingwizemusic@gmail.com',
+  website: 'thinkbigordietrying.com',
+  linkedin: 'linkedin.com/in/darienbaker',
+  instagram: 'github.com/kingwize1',
+  location: 'Atlanta, GA · Global',
+  portrait_url: '/assets/kingwize-portrait.jpg',
+  badge_label: '24K Biz Card',
+  accent_color: '#e11d48',
+  qr_target_url: '',
+  walkie_enabled: 1,
+  walkie_channel_code: 'CH-24K-WIZE',
+  walkie_status: 'online',
+};
+
 export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) {
   const [searchParams] = useSearchParams();
   const [activeNav, setActiveNav] = useState<'features' | 'affiliate' | 'pricing'>('features');
   const [heroTemplate, setHeroTemplate] = useState<TemplateId>('obsidian-24k');
   const [heroFlipped, setHeroFlipped] = useState(false);
+  const [liveCoachVcard, setLiveCoachVcard] = useState<VCardData>(SHOWCASE_VCARD);
+  const [liveKingWizeVcard, setLiveKingWizeVcard] = useState<VCardData>(DEFAULT_KINGWIZE_VCARD);
 
   // Interactive Bento Toggle (like Servo lockscreen switch!)
   const [demoQuizOn, setDemoQuizOn] = useState(true);
@@ -79,6 +105,20 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
   const [refCode, setRefCode] = useState('');
   const [referrerName, setReferrerName] = useState('');
+
+  // Load latest saved Coach G & King Wize VCards from admin studio so landing page always reflects admin edits live
+  useEffect(() => {
+    apiFetch<{ vcard?: VCardData }>('/api/public/coachg')
+      .then((res) => {
+        if (res?.vcard) setLiveCoachVcard(res.vcard);
+      })
+      .catch(() => {});
+    apiFetch<{ vcard?: VCardData }>('/api/public/kingwize')
+      .then((res) => {
+        if (res?.vcard) setLiveKingWizeVcard(res.vcard);
+      })
+      .catch(() => {});
+  }, []);
 
   // Track referral code via Trackify on arrival
   useEffect(() => {
@@ -104,8 +144,25 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   }, [directSignups, tier2to5Signups]);
 
   const heroCardData: VCardData = useMemo(
-    () => ({ ...SHOWCASE_VCARD, template_id: heroTemplate }),
-    [heroTemplate]
+    () => ({
+      ...liveCoachVcard,
+      template_id: heroTemplate,
+      // On the 5th Platinum Frosted Prism (titanium-glass) showcase, use King Wize's crisp cybernetic/studio portrait if Coach G's portrait is default
+      ...(heroTemplate === 'titanium-glass'
+        ? {
+            display_name: liveKingWizeVcard.display_name,
+            title_line_1: liveKingWizeVcard.title_line_1,
+            title_line_2: liveKingWizeVcard.title_line_2,
+            title_line_3: liveKingWizeVcard.title_line_3,
+            company: liveKingWizeVcard.company,
+            phone: liveKingWizeVcard.phone,
+            website: liveKingWizeVcard.website,
+            linkedin: liveKingWizeVcard.linkedin,
+            portrait_url: '/assets/kingwize-machine.jpg',
+          }
+        : {}),
+    }),
+    [heroTemplate, liveCoachVcard, liveKingWizeVcard]
   );
 
   const activeTemplateObj = LUXURY_TEMPLATES.find((t) => t.id === heroTemplate) || LUXURY_TEMPLATES[0];
@@ -698,17 +755,21 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             </button>
           </div>
 
-          {/* Card 2: Monarch Crimson Preview */}
+          {/* Card 2: King Wize Live Card (auto-synced with King Wize's Admin Studio edits!) */}
           <div className="rounded-[28px] bg-[#f7f6f3] p-6 border border-black/[0.08] flex flex-col justify-between">
             <div>
               <LuxuryVCard
-                vcard={{ ...SHOWCASE_VCARD, template_id: 'crimson-monarch', display_name: 'KING WIZE', company: 'KING WIZE MUSIC GROUP', portrait_url: '/assets/kingwize-portrait.jpg' }}
-                flippable={false}
+                vcard={liveKingWizeVcard}
+                profileUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}${import.meta.env.BASE_URL.replace(/\/+$/, '')}/u/kingwize`}
+                referralCode="24K-KINGWIZE"
+                flippable={true}
                 interactiveTilt={false}
               />
               <div className="flex items-baseline justify-between mt-6">
                 <h3 className="text-2xl font-semibold text-[#11100e]">Conversion & AI</h3>
-                <span className="font-mono-lux text-xs text-stone-500">Included</span>
+                <Link to="/u/kingwize" className="font-mono-lux text-xs text-[#b68928] hover:underline">
+                  View King Wize Live →
+                </Link>
               </div>
               <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
                 {[
@@ -793,10 +854,10 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             },
             {
               quote:
-                '“Having my YouTube visual, Spotify catalog, and 2-Way Walkie-Talkie live on one glassmorphic profile changed how artists and brands reach my desk.”',
-              initials: 'KW',
-              name: 'King Wize',
-              role: 'Executive Producer, King Wize Music Group',
+                '“Having WebBuilder Copilot, ColdReachIQ, Implemento AI, and my 2-Way Walkie-Talkie live on one glassmorphic profile turns every tap into a build conversation.”',
+              initials: 'DB',
+              name: 'Darien Baker (King Wize)',
+              role: 'Web Designer, AI Agent & Data Engineer · Atlanta, GA',
             },
             {
               quote:

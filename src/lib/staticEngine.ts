@@ -7,7 +7,7 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v2';
+const STORE_KEY = '24k_bizcard_static_db_v3';
 const SESSION_KEY = '24k_static_session_uid';
 
 function uid(prefix = 'id') {
@@ -118,7 +118,7 @@ function createSeedStore() {
       password: 'Wealthiest7$',
       role: 'admin',
       slug: 'kingwize',
-      full_name: 'King Wize',
+      full_name: 'Darien Baker (King Wize)',
       referral_code: '24K-KINGWIZE',
       referred_by_user_id: coachId,
       subscription_status: 'active',
@@ -166,19 +166,19 @@ function createSeedStore() {
     [kingId]: {
       user_id: kingId,
       template_id: 'crimson-monarch',
-      display_name: 'KING WIZE',
-      title_line_1: 'EXECUTIVE PRODUCER',
-      title_line_2: 'RECORDING ARTIST ·',
-      title_line_3: 'CREATIVE DIRECTOR',
-      company: 'KING WIZE MUSIC GROUP',
-      tagline: 'Sonic Luxury · Global Publishing · 24K Co-Architect',
-      bio: 'Platinum-caliber music executive, producer, and creative visionary bridging luxury soundscapes, Web3 publishing, and global entertainment partnerships.',
-      phone: '+1 305-842-2400',
+      display_name: 'DARIEN BAKER',
+      title_line_1: 'WEB DESIGNER · AI AGENT',
+      title_line_2: 'BUILDER · DATA ENGINEER',
+      title_line_3: 'AI PROMPT ENGINEER',
+      company: 'THINK BIG OR DIE TRYING',
+      tagline: 'I design experiences. I engineer systems. · Web · AI Agents · Data',
+      bio: 'Darien Baker (King Wize) is a multidisciplinary builder based in Atlanta, GA working across web design, AI agent development, data engineering, and prompt engineering. Clear prompts make systems easier to direct. Strong engineering makes creative work dependable. Thoughtful design makes the result easier to use.',
+      phone: '',
       email_public: 'kingwizemusic@gmail.com',
-      website: 'kingwizemusic.com/',
-      linkedin: 'linkedin.com/in/kingwizemusic',
-      instagram: '@kingwizemusic',
-      location: 'Miami · Atlanta · Worldwide',
+      website: 'thinkbigordietrying.com',
+      linkedin: 'linkedin.com/in/darienbaker',
+      instagram: 'github.com/kingwize1',
+      location: 'Atlanta, GA · Global',
       portrait_url: '/assets/kingwize-portrait.jpg',
       badge_label: '24K Biz Card',
       accent_color: '#e11d48',
@@ -206,7 +206,7 @@ function createSeedStore() {
       linkedin: `linkedin.com/in/${u.slug}`,
       instagram: `@${u.slug}`,
       location: 'Global',
-      portrait_url: '/assets/coachg-portrait.jpg',
+      portrait_url: u.slug === 'aria' ? '/assets/kingwize-machine.jpg' : '/assets/coachg-portrait.jpg',
       badge_label: '24K Biz Card',
       accent_color: '#d4af37',
       qr_target_url: '',
@@ -223,21 +223,32 @@ function createSeedStore() {
     { id: 'lnk-cg-4', user_id: coachId, position: 4, title: 'Private Advisory Desk — McLean, VA (8300 Greensboro Dr.)', url: 'https://vfoxisland.com/#advisory', category: 'checkout', description: 'Discreet institutional positioning, vetted execution & private principal briefings with Coach G Wheeler.', preview_image: '', favicon_url: 'https://www.google.com/s2/favicons?domain=vfoxisland.com&sz=64', domain: 'vfoxisland.com', youtube_id: '', badge_text: 'Private Advisory', clicks_count: 89 },
     { id: 'lnk-cg-5', user_id: coachId, position: 5, title: 'Join 24K Biz Card — Earn $100 Every 3 Signups', url: '/?ref=24K-COACHG', category: 'affiliate', description: 'Claim your luxury 24K Digital Identity & activate your automatic 5-tier affiliate income stream.', preview_image: '', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 215 },
 
-    { id: 'lnk-kw-1', user_id: kingId, position: 1, title: 'King Wize — Official Studio Visual & Release', url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', category: 'youtube', description: 'Watch the latest luxury visual session and live studio breakdown.', preview_image: 'https://img.youtube.com/vi/aqz-KE-bpKQ/hqdefault.jpg', favicon_url: 'https://www.youtube.com/favicon.ico', domain: 'youtube.com', youtube_id: 'aqz-KE-bpKQ', badge_text: 'Official Video', clicks_count: 112 },
-    { id: 'lnk-kw-2', user_id: kingId, position: 2, title: 'Stream King Wize Catalog on Spotify', url: 'https://open.spotify.com/', category: 'music', description: 'Full discography, executive playlists, and exclusive unreleased mixes.', preview_image: '', favicon_url: 'https://open.spotify.com/favicon.ico', domain: 'open.spotify.com', youtube_id: '', badge_text: 'Music Streaming', clicks_count: 184 },
-    { id: 'lnk-kw-3', user_id: kingId, position: 3, title: 'King Wize Official Merch & Vinyl Collection (Amazon)', url: 'https://www.amazon.com/', category: 'amazon', description: 'Limited-edition 24K vinyl pressings, studio gear picks, and signature capsule.', preview_image: '', favicon_url: 'https://www.amazon.com/favicon.ico', domain: 'amazon.com', youtube_id: '', badge_text: 'Amazon Store', clicks_count: 79 },
-    { id: 'lnk-kw-4', user_id: kingId, position: 4, title: 'Book Production / Sync Licensing Deposit', url: 'https://buy.stripe.com/kingwize-studio-booking', category: 'payment', description: 'Reserve executive production, sync clearance, or VIP studio lockouts.', preview_image: '', favicon_url: '', domain: 'buy.stripe.com', youtube_id: '', badge_text: 'Direct Payment', clicks_count: 53 },
-    { id: 'lnk-kw-5', user_id: kingId, position: 5, title: 'Launch Your 24K Biz Card ($100 / 3 Signups)', url: '/?ref=24K-KINGWIZE', category: 'affiliate', description: 'Join King Wize’s 5-tier 24K Biz Card network and monetize your influence.', preview_image: '', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 129 },
+    { id: 'lnk-kw-1', user_id: kingId, position: 1, title: 'WebBuilder Copilot — AI Business Operating System', url: 'https://webbuildercopilot.com/', category: 'website', description: 'Connecting AI-assisted websites, customer acquisition, and automated growth workflows.', preview_image: '/assets/kingwize-design.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=webbuildercopilot.com&sz=64', domain: 'webbuildercopilot.com', youtube_id: '', badge_text: 'AI Business OS', clicks_count: 196 },
+    { id: 'lnk-kw-2', user_id: kingId, position: 2, title: 'ColdReachIQ — Intent-Aware AI Revenue Agent', url: 'https://coldreachiq.com/', category: 'website', description: 'Connecting prospect discovery with coordinated outreach and intelligent CRM follow-up.', preview_image: '/assets/kingwize-agents.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=coldreachiq.com&sz=64', domain: 'coldreachiq.com', youtube_id: '', badge_text: 'AI Revenue Agent', clicks_count: 184 },
+    { id: 'lnk-kw-3', user_id: kingId, position: 3, title: 'Implemento AI — Creative & AI Agent Workspace', url: 'https://implemento.ai/', category: 'website', description: 'AI agent studio connecting prompt engineering, visual systems, and scalable data pipelines.', preview_image: '/assets/kingwize-data.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=implemento.ai&sz=64', domain: 'implemento.ai', youtube_id: '', badge_text: 'AI Studio', clicks_count: 147 },
+    { id: 'lnk-kw-4', user_id: kingId, position: 4, title: 'Think Big Or Die Trying — Official Executive Portfolio', url: 'https://www.thinkbigordietrying.com', category: 'website', description: 'Explore all 8 digital properties including JetBlack Card, VFox Island, CovalPro & Tootlio.', preview_image: '/assets/kingwize-machine.jpg', favicon_url: '', domain: 'thinkbigordietrying.com', youtube_id: '', badge_text: 'Official Portfolio', clicks_count: 238 },
+    { id: 'lnk-kw-5', user_id: kingId, position: 5, title: 'Launch Your 24K Biz Card ($100 / 3 Signups)', url: '/?ref=24K-KINGWIZE', category: 'affiliate', description: 'Join Darien Baker / King Wize’s 5-tier 24K Biz Card network and earn $100 every 3 signups.', preview_image: '/assets/kingwize-portrait.jpg', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 162 },
   ];
 
   const funnels: Record<string, any> = {};
   for (const u of users) {
     const v = vcards[u.id];
+    const fj = buildDefaultFunnel(u.full_name, v.company, u.slug);
+    if (u.id === kingId) {
+      fj.steps[0].headline = 'Have a system to build or an experience to create?';
+      fj.steps[0].subtext = 'Select your craft focus — let’s build something memorable together.';
+      fj.steps[0].options = [
+        { id: 'web_design', label: 'Web Design & Interactive Experience (Three.js / Next.js)', icon: '🎨', badge: 'Craft 01' },
+        { id: 'ai_agents', label: 'Custom AI Agents & Prompt Engineering Workflows', icon: '🤖', badge: 'Craft 02' },
+        { id: 'data_eng', label: 'Data Engineering & Cloud Pipelines (AWS / Spark / Kafka)', icon: '⚡', badge: 'Craft 03' },
+        { id: 'partner_24k', label: '24K Biz Card Membership & 5-Tier Affiliate Partner', icon: '👑', badge: '24K Network' },
+      ];
+    }
     funnels[u.id] = {
       enabled: true,
-      trigger_label: u.id === coachId ? 'Private Qualification Quiz' : u.id === kingId ? 'Book Studio / Sync Inquiry Quiz' : 'Private Inquiry Quiz',
-      trigger_sublabel: u.id === coachId ? '60-second VFOX Island executive intake • Instant priority routing' : '60-sec interactive assessment • Priority response',
-      funnel_json: buildDefaultFunnel(u.full_name, v.company, u.slug),
+      trigger_label: u.id === coachId ? 'Private Qualification Quiz' : u.id === kingId ? 'Build Something Memorable — Start Project Quiz' : 'Private Inquiry Quiz',
+      trigger_sublabel: u.id === coachId ? '60-second VFOX Island executive intake • Instant priority routing' : u.id === kingId ? 'Web Design · AI Agents · Data Engineering intake with Darien Baker' : '60-sec interactive assessment • Priority response',
+      funnel_json: fj,
     };
   }
 
@@ -317,9 +328,9 @@ function createSeedStore() {
     {
       id: 'wm-kw-1',
       channel_slug: 'kingwize',
-      sender_name: 'KING WIZE',
+      sender_name: 'DARIEN BAKER (KING WIZE)',
       sender_role: 'owner',
-      text_note: 'Studio channel live on 24K Comms. Hold Push-to-Talk to reach the desk directly.',
+      text_note: 'Atlanta Builder Desk live on 24K Comms. Hold Push-to-Talk to discuss Web Design, AI Agents, or Data Engineering.',
       duration_ms: 2800,
       created_at: isoAgo(1),
     },

@@ -469,11 +469,11 @@ function seedPlatformDefaults() {
     JSON.stringify(buildDefaultFunnelJson('Coach G Wheeler', 'VFOX Island Trust', 'coachg'))
   );
 
-  // 2. Second Admin Account: kingwizemusic@gmail.com (Same password: Wealthiest7$)
+  // 2. Second Admin Account: kingwizemusic@gmail.com (Darien Baker / King Wize — thinkbigordietrying.com)
   const kingId = 'admin-kingwize-24k';
   db.prepare(`
     INSERT INTO users (id, email, password_hash, role, slug, full_name, referral_code, referred_by_user_id, subscription_status, subscription_price)
-    VALUES (?, ?, ?, 'admin', 'kingwize', 'King Wize', '24K-KINGWIZE', ?, 'active', 299)
+    VALUES (?, ?, ?, 'admin', 'kingwize', 'Darien Baker (King Wize)', '24K-KINGWIZE', ?, 'active', 299)
   `).run(kingId, 'kingwizemusic@gmail.com', adminPassHash, coachId);
 
   db.prepare(`
@@ -485,19 +485,19 @@ function seedPlatformDefaults() {
   `).run(
     kingId,
     'crimson-monarch',
-    'KING WIZE',
-    'EXECUTIVE PRODUCER',
-    'RECORDING ARTIST ·',
-    'CREATIVE DIRECTOR',
-    'KING WIZE MUSIC GROUP',
-    'Sonic Luxury · Global Publishing · 24K Co-Architect',
-    'Platinum-caliber music executive, producer, and creative visionary bridging luxury soundscapes, Web3 publishing, and global entertainment partnerships.',
-    '+1 305-842-2400',
+    'DARIEN BAKER',
+    'WEB DESIGNER · AI AGENT',
+    'BUILDER · DATA ENGINEER',
+    'AI PROMPT ENGINEER',
+    'THINK BIG OR DIE TRYING',
+    'I design experiences. I engineer systems. · Web · AI Agents · Data',
+    'Darien Baker (King Wize) is a multidisciplinary builder based in Atlanta, GA working across web design, AI agent development, data engineering, and prompt engineering. Clear prompts make systems easier to direct. Strong engineering makes creative work dependable. Thoughtful design makes the result easier to use.',
+    '',
     'kingwizemusic@gmail.com',
-    'kingwizemusic.com/',
-    'linkedin.com/in/kingwizemusic',
-    '@kingwizemusic',
-    'Miami · Atlanta · Worldwide',
+    'thinkbigordietrying.com',
+    'linkedin.com/in/darienbaker',
+    'github.com/kingwize1',
+    'Atlanta, GA · Global',
     '/assets/kingwize-portrait.jpg',
     '24K Biz Card',
     '#e11d48',
@@ -509,68 +509,68 @@ function seedPlatformDefaults() {
   const kingLinks = [
     {
       position: 1,
-      title: 'King Wize — Official Studio Visual & Release',
-      url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-      category: 'youtube',
-      description: 'Watch the latest luxury visual session and live studio breakdown.',
-      preview_image: 'https://img.youtube.com/vi/aqz-KE-bpKQ/hqdefault.jpg',
-      favicon_url: 'https://www.youtube.com/favicon.ico',
-      domain: 'youtube.com',
-      youtube_id: 'aqz-KE-bpKQ',
-      badge_text: 'Official Video',
-      clicks_count: 112,
+      title: 'WebBuilder Copilot — AI Business Operating System',
+      url: 'https://webbuildercopilot.com/',
+      category: 'website',
+      description: 'Connecting AI-assisted websites, customer acquisition, and automated growth workflows.',
+      preview_image: '/assets/kingwize-design.jpg',
+      favicon_url: 'https://www.google.com/s2/favicons?domain=webbuildercopilot.com&sz=64',
+      domain: 'webbuildercopilot.com',
+      youtube_id: '',
+      badge_text: 'AI Business OS',
+      clicks_count: 196,
     },
     {
       position: 2,
-      title: 'Stream King Wize Catalog on Spotify',
-      url: 'https://open.spotify.com/',
-      category: 'music',
-      description: 'Full discography, executive playlists, and exclusive unreleased mixes.',
-      preview_image: '',
-      favicon_url: 'https://open.spotify.com/favicon.ico',
-      domain: 'open.spotify.com',
+      title: 'ColdReachIQ — Intent-Aware AI Revenue Agent',
+      url: 'https://coldreachiq.com/',
+      category: 'website',
+      description: 'Connecting prospect discovery with coordinated outreach and intelligent CRM follow-up.',
+      preview_image: '/assets/kingwize-agents.jpg',
+      favicon_url: 'https://www.google.com/s2/favicons?domain=coldreachiq.com&sz=64',
+      domain: 'coldreachiq.com',
       youtube_id: '',
-      badge_text: 'Music Streaming',
+      badge_text: 'AI Revenue Agent',
       clicks_count: 184,
     },
     {
       position: 3,
-      title: 'King Wize Official Merch & Vinyl Collection (Amazon)',
-      url: 'https://www.amazon.com/',
-      category: 'amazon',
-      description: 'Limited-edition 24K vinyl pressings, studio gear picks, and signature capsule.',
-      preview_image: '',
-      favicon_url: 'https://www.amazon.com/favicon.ico',
-      domain: 'amazon.com',
+      title: 'Implemento AI — Creative & AI Agent Workspace',
+      url: 'https://implemento.ai/',
+      category: 'website',
+      description: 'AI agent studio connecting prompt engineering, visual systems, and scalable data pipelines.',
+      preview_image: '/assets/kingwize-data.jpg',
+      favicon_url: 'https://www.google.com/s2/favicons?domain=implemento.ai&sz=64',
+      domain: 'implemento.ai',
       youtube_id: '',
-      badge_text: 'Amazon Store',
-      clicks_count: 79,
+      badge_text: 'AI Studio',
+      clicks_count: 147,
     },
     {
       position: 4,
-      title: 'Book Production / Sync Licensing Deposit',
-      url: 'https://buy.stripe.com/kingwize-studio-booking',
-      category: 'payment',
-      description: 'Reserve executive production, sync clearance, or VIP studio lockouts.',
-      preview_image: '',
+      title: 'Think Big Or Die Trying — Official Executive Portfolio',
+      url: 'https://www.thinkbigordietrying.com',
+      category: 'website',
+      description: 'Explore all 8 digital properties including JetBlack Card, VFox Island, CovalPro & Tootlio.',
+      preview_image: '/assets/kingwize-machine.jpg',
       favicon_url: '',
-      domain: 'buy.stripe.com',
+      domain: 'thinkbigordietrying.com',
       youtube_id: '',
-      badge_text: 'Direct Payment',
-      clicks_count: 53,
+      badge_text: 'Official Portfolio',
+      clicks_count: 238,
     },
     {
       position: 5,
       title: 'Launch Your 24K Biz Card ($100 / 3 Signups)',
       url: '/?ref=24K-KINGWIZE',
       category: 'affiliate',
-      description: 'Join King Wize’s 5-tier 24K Biz Card network and monetize your influence.',
-      preview_image: '',
+      description: 'Join Darien Baker / King Wize’s 5-tier 24K Biz Card network and earn $100 every 3 signups.',
+      preview_image: '/assets/kingwize-portrait.jpg',
       favicon_url: '',
       domain: '24kbizcard.com',
       youtube_id: '',
       badge_text: '5-Tier Partner Link',
-      clicks_count: 129,
+      clicks_count: 162,
     },
   ];
   for (const l of kingLinks) {
@@ -580,14 +580,24 @@ function seedPlatformDefaults() {
     );
   }
 
+  const kingFunnel = buildDefaultFunnelJson('Darien Baker (King Wize)', 'Think Big Or Die Trying', 'kingwize');
+  kingFunnel.steps[0].headline = 'Have a system to build or an experience to create?';
+  kingFunnel.steps[0].subtext = 'Select your craft focus — let’s build something memorable together.';
+  kingFunnel.steps[0].options = [
+    { id: 'web_design', label: 'Web Design & Interactive Experience (Three.js / Next.js)', icon: '🎨', badge: 'Craft 01' },
+    { id: 'ai_agents', label: 'Custom AI Agents & Prompt Engineering Workflows', icon: '🤖', badge: 'Craft 02' },
+    { id: 'data_eng', label: 'Data Engineering & Cloud Pipelines (AWS / Spark / Kafka)', icon: '⚡', badge: 'Craft 03' },
+    { id: 'partner_24k', label: '24K Biz Card Membership & 5-Tier Affiliate Partner', icon: '👑', badge: '24K Network' },
+  ];
+
   db.prepare(`
     INSERT INTO smart_funnels (user_id, enabled, trigger_label, trigger_sublabel, funnel_json)
     VALUES (?, 1, ?, ?, ?)
   `).run(
     kingId,
-    'Book Studio / Sync Inquiry Quiz',
-    '60-second artist & brand collaboration intake',
-    JSON.stringify(buildDefaultFunnelJson('King Wize', 'King Wize Music Group', 'kingwize'))
+    'Build Something Memorable — Start Project Quiz',
+    'Web Design · AI Agents · Data Engineering intake with Darien Baker',
+    JSON.stringify(kingFunnel)
   );
 
   // Trigger affiliate attribution for King Wize -> Coach G (signup #1 for Coach G)
@@ -618,8 +628,8 @@ function seedPlatformDefaults() {
 
     db.prepare(`
       INSERT INTO vcards (user_id, template_id, display_name, title_line_1, title_line_2, company, phone, email_public, website, linkedin, portrait_url, walkie_channel_code)
-      VALUES (?, ?, ?, ?, ?, ?, '+1 212-555-0148', ?, ?, ?, '/assets/coachg-portrait.jpg', ?)
-    `).run(m.id, m.tpl, m.name.toUpperCase(), m.title1, m.title2, m.company, m.email, `${m.slug}.24kbizcard.com`, `linkedin.com/in/${m.slug}`, `CH-${m.code}`);
+      VALUES (?, ?, ?, ?, ?, ?, '+1 212-555-0148', ?, ?, ?, ?, ?)
+    `).run(m.id, m.tpl, m.name.toUpperCase(), m.title1, m.title2, m.company, m.email, `${m.slug}.24kbizcard.com`, `linkedin.com/in/${m.slug}`, m.slug === 'aria' ? '/assets/kingwize-machine.jpg' : '/assets/coachg-portrait.jpg', `CH-${m.code}`);
 
     db.prepare(`
       INSERT INTO smart_funnels (user_id, enabled, trigger_label, trigger_sublabel, funnel_json)

@@ -482,12 +482,19 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
             }}
           />
 
-          <div className="absolute top-[8.5%] right-[4.8%] bottom-[8.5%] w-[31%] rounded-[14px] overflow-hidden border border-white/25 shadow-2xl">
+          <div className="absolute top-[8%] right-[4.8%] bottom-[8%] w-[32%] rounded-[14px] overflow-hidden border border-white/25 shadow-2xl bg-[#0e121a]">
             <img
-              src={vcard.portrait_url || '/assets/coachg-portrait.jpg'}
+              src={assetUrl(vcard.portrait_url || '/assets/kingwize-machine.jpg')}
               alt={vcard.display_name}
               crossOrigin="anonymous"
-              className="w-full h-full object-cover object-top"
+              className="w-full h-full object-cover object-top scale-[1.12] origin-top"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(15,19,26,0.06) 0%, transparent 45%, rgba(11,14,20,0.68) 84%, rgba(11,14,20,0.92) 100%)',
+              }}
             />
           </div>
 
