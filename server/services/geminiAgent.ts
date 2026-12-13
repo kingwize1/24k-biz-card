@@ -38,6 +38,9 @@ const AGENT_TOOLS = [
         linkedin: { type: 'string' },
         instagram: { type: 'string' },
         location: { type: 'string' },
+        portrait_url: { type: 'string', description: 'Image URL for the right-side VCard portrait' },
+        avatar_url: { type: 'string', description: 'Image URL for the top circular profile icon on the public profile page' },
+        avatar_position: { type: 'string', description: 'CSS object-position for the top circular avatar crop, e.g. "50% 18%"' },
         badge_label: { type: 'string' },
         accent_color: { type: 'string' },
         walkie_enabled: { type: 'boolean' },
@@ -151,7 +154,7 @@ async function executeAgentTool(userId: string, toolName: string, args: Record<s
     const allowed = [
       'template_id', 'display_name', 'title_line_1', 'title_line_2', 'title_line_3',
       'company', 'tagline', 'bio', 'phone', 'email_public', 'website', 'linkedin',
-      'instagram', 'location', 'badge_label', 'accent_color', 'walkie_status',
+      'instagram', 'location', 'portrait_url', 'avatar_url', 'avatar_position', 'badge_label', 'accent_color', 'walkie_status',
     ];
     const sets: string[] = [];
     const values: any[] = [];

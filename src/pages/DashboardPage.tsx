@@ -73,6 +73,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
   // Local editor UI states
   const [savingVcard, setSavingVcard] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [previewFunnelOpen, setPreviewFunnelOpen] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
   const [leadSearch, setLeadSearch] = useState('');
@@ -89,6 +90,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const flashToast = (msg: string) => {
     setToast(msg);
@@ -184,6 +186,31 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
     } finally {
       setUploadingImg(false);
     }
+  };
+
+  const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const form = new FormData();
+      form.append('avatar', file);
+      const res = await apiFetch<{ avatar_url: string }>('/api/me/avatar', {
+        method: 'POST',
+        body: form,
+      });
+      setVcard((prev) => (prev ? { ...prev, avatar_url: res.avatar_url } : prev));
+      flashToast('Top public profile avatar updated!');
+    } catch (err: any) {
+      flashToast(`Upload failed: ${err.message}`);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const parseAvatarPosY = (pos?: string) => {
+    const m = String(pos || '50% 18%').match(/(\d+)%\s+(\d+)%/);
+    return m ? Math.min(100, Math.max(0, Number(m[2]))) : 18;
   };
 
   const handleAutoFetchPreview = async () => {
@@ -539,8 +566,86 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                   </div>
                 </div>
 
-                {/* Right-Side Portrait Uploader + Core Fields */}
+                {/* Top Public Avatar + Right-Side Portrait Uploaders + Core Fields */}
                 <div className="xl:col-span-5 rounded-2xl bg-white/[0.03] border border-white/10 p-5 space-y-4">
+                  {/* Top Public Profile Circular Avatar Editor */}
+                  <div className="pb-4 border-b border-white/10 space-y-3">
+                    <div className="flex items-center gap-4">
+                      <div
+                        className="w-16 h-16 rounded-full overflow-hidden shrink-0"
+                        style={{
+                          border: '2px solid #d4af37',
+                          boxShadow: '0 0 0 3px rgba(212,175,55,0.2)',
+                        }}
+                      >
+                        <img
+                          src={assetUrl(vcard.avatar_url || vcard.portrait_url || '/assets/coachg-portrait.jpg')}
+                          alt="Top Profile Icon"
+                          className="w-full h-full object-cover"
+                          style={{ objectPosition: vcard.avatar_position || '50% 18%' }}
+                        />
+                      </div>
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <div className="text-xs font-semibold text-white">Top Public Profile Image</div>
+                        <p className="text-[11px] text-stone-400">
+                          Circular gold-halo icon at the top of your public profile page. Adjust crop so your head stays centered.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            ref={avatarFileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadAvatar}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            disabled={uploadingAvatar}
+                            onClick={() => avatarFileInputRef.current?.click()}
+                            className="px-3 py-1.5 rounded-lg bg-[#d4af37]/20 hover:bg-[#d4af37]/30 border border-[#d4af37]/40 text-[11px] font-semibold text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploadingAvatar ? 'Uploading...' : 'Upload Top Photo'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="text-[10px] font-mono-lux uppercase text-stone-400">Top Profile Image URL</label>
+                        <input
+                          type="text"
+                          value={vcard.avatar_url || ''}
+                          placeholder="/assets/coachg-avatar.jpg"
+                          onChange={(e) => setVcard({ ...vcard, avatar_url: e.target.value })}
+                          className="mt-1 w-full rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-between text-[10px] font-mono-lux uppercase text-stone-400">
+                          <span>Head Crop Framing</span>
+                          <span className="text-[#d4af37]">{parseAvatarPosY(vcard.avatar_position)}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={parseAvatarPosY(vcard.avatar_position)}
+                          onChange={(e) =>
+                            setVcard({ ...vcard, avatar_position: `50% ${e.target.value}%` })
+                          }
+                          className="mt-2.5 w-full accent-[#d4af37] cursor-pointer"
+                        />
+                        <div className="flex justify-between text-[9px] text-stone-500">
+                          <span>Top / Head</span>
+                          <span>Center</span>
+                          <span>Lower</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Right-Side Image Editor */}
                   <div className="flex items-center gap-4 pb-4 border-b border-white/10">
                     <img

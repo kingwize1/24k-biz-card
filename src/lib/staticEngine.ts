@@ -7,7 +7,7 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v4';
+const STORE_KEY = '24k_bizcard_static_db_v5';
 const SESSION_KEY = '24k_static_session_uid';
 
 function uid(prefix = 'id') {
@@ -156,6 +156,8 @@ function createSeedStore() {
       instagram: '@coachgwheeler',
       location: '8300 Greensboro Dr., McLean, VA · Global',
       portrait_url: '/assets/coachg-portrait.jpg',
+      avatar_url: '/assets/coachg-avatar.jpg',
+      avatar_position: '50% 18%',
       badge_label: '24K Biz Card',
       accent_color: '#d4af37',
       qr_target_url: '',
@@ -180,6 +182,8 @@ function createSeedStore() {
       instagram: 'github.com/kingwize1',
       location: 'Atlanta, GA · Global',
       portrait_url: '/assets/kingwize-portrait.jpg',
+      avatar_url: '/assets/kingwize-portrait.jpg',
+      avatar_position: '50% 15%',
       badge_label: '24K Biz Card',
       accent_color: '#e11d48',
       qr_target_url: '',
@@ -207,6 +211,8 @@ function createSeedStore() {
       instagram: `@${u.slug}`,
       location: 'Global',
       portrait_url: u.slug === 'aria' ? '/assets/kingwize-machine.jpg' : '/assets/coachg-portrait.jpg',
+      avatar_url: u.slug === 'aria' ? '/assets/kingwize-machine.jpg' : '/assets/coachg-portrait.jpg',
+      avatar_position: '50% 18%',
       badge_label: '24K Biz Card',
       accent_color: '#d4af37',
       qr_target_url: '',
@@ -557,6 +563,8 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       instagram: `@${slug}`,
       location: 'Global',
       portrait_url: '/assets/coachg-portrait.jpg',
+      avatar_url: '/assets/coachg-portrait.jpg',
+      avatar_position: '50% 18%',
       badge_label: '24K Biz Card',
       accent_color: '#d4af37',
       qr_target_url: '',
@@ -774,6 +782,23 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
     store.vcards[user.id].portrait_url = dataUrl;
     saveStore(store);
     return { portrait_url: dataUrl };
+  }
+
+  if (cleanPath === '/api/me/avatar' && method === 'POST') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    const form = options.body as FormData;
+    const file = form?.get('avatar') as File | null;
+    if (!file) throw new Error('No image selected');
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Read failed'));
+      reader.readAsDataURL(file);
+    });
+    store.vcards[user.id].avatar_url = dataUrl;
+    saveStore(store);
+    return { avatar_url: dataUrl };
   }
 
   if (cleanPath === '/api/preview' && method === 'POST') {

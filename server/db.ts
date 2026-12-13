@@ -51,6 +51,8 @@ export function initDatabase() {
       instagram TEXT NOT NULL DEFAULT '',
       location TEXT NOT NULL DEFAULT '',
       portrait_url TEXT NOT NULL DEFAULT '/assets/coachg-portrait.jpg',
+      avatar_url TEXT NOT NULL DEFAULT '',
+      avatar_position TEXT NOT NULL DEFAULT '50% 18%',
       badge_label TEXT NOT NULL DEFAULT '24K Biz Card',
       accent_color TEXT NOT NULL DEFAULT '#d4af37',
       qr_target_url TEXT NOT NULL DEFAULT '',
@@ -192,7 +194,24 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_walkie_chan ON walkie_messages(channel_slug, created_at);
   `);
 
+  // Safe schema migration for existing SQLite databases (adds editable top profile avatar & crop position)
+  const vcardCols = (db.prepare('PRAGMA table_info(vcards)').all() as Array<{ name: string }>).map((c) => c.name);
+  if (!vcardCols.includes('avatar_url')) {
+    db.exec("ALTER TABLE vcards ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''");
+  }
+  if (!vcardCols.includes('avatar_position')) {
+    db.exec("ALTER TABLE vcards ADD COLUMN avatar_position TEXT NOT NULL DEFAULT '50% 18%'");
+  }
+
   seedPlatformDefaults();
+
+  // Ensure Coach G uses his newly cropped head-and-shoulders portrait for the top circular avatar if unset
+  db.prepare(
+    "UPDATE vcards SET avatar_url = '/assets/coachg-avatar.jpg', avatar_position = '50% 18%' WHERE user_id = 'admin-coachg-24k' AND (avatar_url = '' OR avatar_url IS NULL)"
+  ).run();
+  db.prepare(
+    "UPDATE vcards SET avatar_url = portrait_url, avatar_position = '50% 15%' WHERE user_id = 'admin-kingwize-24k' AND (avatar_url = '' OR avatar_url IS NULL)"
+  ).run();
 }
 
 export function buildDefaultFunnelJson(ownerName: string, company: string, slug: string) {
@@ -372,8 +391,8 @@ function seedPlatformDefaults() {
     INSERT INTO vcards (
       user_id, template_id, display_name, title_line_1, title_line_2, title_line_3, company,
       tagline, bio, phone, email_public, website, linkedin, instagram, location, portrait_url,
-      badge_label, accent_color, walkie_enabled, walkie_channel_code, walkie_status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      avatar_url, avatar_position, badge_label, accent_color, walkie_enabled, walkie_channel_code, walkie_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     coachId,
     'obsidian-24k',
@@ -391,6 +410,8 @@ function seedPlatformDefaults() {
     '@coachgwheeler',
     '8300 Greensboro Dr., McLean, VA · Global',
     '/assets/coachg-portrait.jpg',
+    '/assets/coachg-avatar.jpg',
+    '50% 18%',
     '24K Biz Card',
     '#d4af37',
     1,
@@ -551,8 +572,8 @@ function seedPlatformDefaults() {
     INSERT INTO vcards (
       user_id, template_id, display_name, title_line_1, title_line_2, title_line_3, company,
       tagline, bio, phone, email_public, website, linkedin, instagram, location, portrait_url,
-      badge_label, accent_color, walkie_enabled, walkie_channel_code, walkie_status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      avatar_url, avatar_position, badge_label, accent_color, walkie_enabled, walkie_channel_code, walkie_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     kingId,
     'crimson-monarch',
@@ -570,6 +591,8 @@ function seedPlatformDefaults() {
     'github.com/kingwize1',
     'Atlanta, GA · Global',
     '/assets/kingwize-portrait.jpg',
+    '/assets/kingwize-portrait.jpg',
+    '50% 15%',
     '24K Biz Card',
     '#e11d48',
     1,

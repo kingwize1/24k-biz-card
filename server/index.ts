@@ -367,7 +367,7 @@ app.put('/api/me/vcard', requireAuth, (req, res) => {
   const allowed = [
     'template_id', 'display_name', 'title_line_1', 'title_line_2', 'title_line_3',
     'company', 'tagline', 'bio', 'phone', 'email_public', 'website', 'linkedin',
-    'instagram', 'location', 'portrait_url', 'badge_label', 'accent_color',
+    'instagram', 'location', 'portrait_url', 'avatar_url', 'avatar_position', 'badge_label', 'accent_color',
     'qr_target_url', 'walkie_channel_code', 'walkie_status',
   ];
   const sets: string[] = [];
@@ -402,6 +402,19 @@ app.post('/api/me/portrait', requireAuth, upload.single('portrait'), (req, res) 
     req.user!.id
   );
   res.json({ portrait_url: portraitUrl });
+});
+
+app.post('/api/me/avatar', requireAuth, upload.single('avatar'), (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: 'No top profile avatar image file uploaded.' });
+    return;
+  }
+  const avatarUrl = `/uploads/${req.file.filename}`;
+  db.prepare("UPDATE vcards SET avatar_url = ?, updated_at = datetime('now') WHERE user_id = ?").run(
+    avatarUrl,
+    req.user!.id
+  );
+  res.json({ avatar_url: avatarUrl });
 });
 
 app.post('/api/preview', requireAuth, async (req, res) => {

@@ -136,6 +136,8 @@ export interface VCardData {
   instagram: string;
   location: string;
   portrait_url: string;
+  avatar_url?: string;
+  avatar_position?: string;
   badge_label: string;
   accent_color: string;
   qr_target_url: string;

@@ -99,11 +99,12 @@ export function PublicProfilePage({ currentUser }: { currentUser: AuthUser | nul
   const isLight = Boolean(tpl.isLight);
   const publicUrl = typeof window !== 'undefined' ? window.location.href : `https://24kbizcard.com/u/${user.slug}`;
 
-  // Use Coach G's circular avatar from the uploaded HTML when viewing Coach G (unless he uploaded a custom portrait)
-  const avatarSrc =
-    user.slug === 'coachg' && (!vcard.portrait_url || vcard.portrait_url === '/assets/coachg-portrait.jpg')
-      ? assetUrl('/assets/coachg-avatar.jpg')
-      : assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg');
+  // Independently editable top circular profile avatar (falls back to portrait if unset)
+  const avatarSrc = assetUrl(
+    vcard.avatar_url ||
+      (user.slug === 'coachg' ? '/assets/coachg-avatar.jpg' : vcard.portrait_url || '/assets/coachg-portrait.jpg')
+  );
+  const avatarPos = vcard.avatar_position || '50% 18%';
 
   // Split links cleanly into Primary Platforms + Connect & Follow (matching the uploaded mobile Linktree HTML!)
   const isSocialLink = (l: ProfileLink) =>
@@ -275,7 +276,8 @@ export function PublicProfilePage({ currentUser }: { currentUser: AuthUser | nul
             <img
               src={avatarSrc}
               alt={vcard.display_name}
-              className="w-full h-full object-cover object-top"
+              className="w-full h-full object-cover"
+              style={{ objectPosition: avatarPos }}
             />
           </div>
 
