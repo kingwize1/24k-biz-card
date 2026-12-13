@@ -1064,7 +1064,7 @@ app.use((req, res, next) => {
   ) {
     const indexPath = path.join(DIST_DIR, 'index.html');
     if (fs.existsSync(indexPath)) {
-      res.sendFile(indexPath);
+      res.sendFile('index.html', { root: DIST_DIR });
       return;
     }
   }

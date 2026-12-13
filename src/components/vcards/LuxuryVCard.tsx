@@ -146,8 +146,8 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
                 </div>
                 <div className="text-right min-w-0 flex-1 pr-[1cqw]">
                   <div
-                    className="font-display-lux font-bold tracking-[0.06em] text-white uppercase leading-tight truncate"
-                    style={{ fontSize: '3.6cqw', textShadow: '0 2px 10px rgba(0,0,0,0.75)' }}
+                    className="font-display-lux font-bold tracking-[0.05em] text-white uppercase leading-tight whitespace-nowrap"
+                    style={{ fontSize: '3.2cqw', textShadow: '0 2px 10px rgba(0,0,0,0.75)' }}
                   >
                     {vcard.display_name}
                   </div>

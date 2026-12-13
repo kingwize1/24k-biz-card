@@ -505,7 +505,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                     <div className="text-[11px] font-mono-lux uppercase tracking-wider text-stone-400">
                       Select Luxury VCard & Matching Public Profile Template (5 Editions)
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-5 gap-2.5">
                       {LUXURY_TEMPLATES.map((t) => {
                         const selected = vcard.template_id === t.id;
                         return (
@@ -1385,7 +1385,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
               </div>
 
               {/* Platform KPIs */}
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3">
                 {[
                   { label: 'Active Members', value: adminData.kpis.activeSubscribers },
                   { label: 'Monthly MRR ($299)', value: `$${adminData.kpis.mrr.toLocaleString()}` },
