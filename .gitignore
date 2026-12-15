@@ -9,3 +9,8 @@ data/*.db
 public/uploads/*
 !public/uploads/.gitkeep
 .DS_Store
+
+video-production/work/
+video-production/renders/*.mp4
+public/commercial/*.mp4
+

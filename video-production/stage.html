@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>24K Biz Card by CoachG&amp;Co. — Unforgettable Signature Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050403;
+      color: #f8f3e6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #050403;
+    }
+    body.vertical #stage {
+      width: 1080px;
+      height: 1920px;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .plate-wrap {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      will-change: transform, filter;
+    }
+    .plate-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Warm 3400K Luxury Obsidian-Gold Cinema Color Grade + Vignette */
+    .cinema-grade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 206, 110, 0.06) 0%, rgba(12, 9, 6, 0.35) 65%, rgba(4, 3, 2, 0.82) 100%);
+      z-index: 25;
+    }
+
+    /* Subtle Anamorphic Letterbox (16:9 only) */
+    .letterbox-top, .letterbox-bot {
+      position: absolute;
+      left: 0; right: 0;
+      height: 36px;
+      background: #030302;
+      z-index: 45;
+      border-color: rgba(212, 175, 55, 0.14);
+    }
+    .letterbox-top { top: 0; border-bottom: 1px solid rgba(212, 175, 55, 0.14); }
+    .letterbox-bot { bottom: 0; border-top: 1px solid rgba(212, 175, 55, 0.14); }
+    body.vertical .letterbox-top, body.vertical .letterbox-bot { display: none; }
+
+    /* Top-left subtle cinema brand watermark (Shots 1-5) */
+    #topBrandBug {
+      position: absolute;
+      top: 56px;
+      left: 68px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+    }
+    body.vertical #topBrandBug {
+      top: 76px;
+      left: 56px;
+    }
+    #topBrandBug img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.55));
+    }
+    .bug-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bug-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #f3dc93;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+    }
+    .bug-sub {
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(243, 220, 147, 0.72);
+    }
+
+    /* Gold Foil Text Utility */
+    .gold-foil {
+      background: linear-gradient(135deg, #fff4cc 0%, #e8c766 28%, #b98924 55%, #f7e3a1 80%, #a57718 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.85));
+    }
+
+    /* ============================================================ */
+    /* SHOT 1: ATELIER POUR — MOLTEN CREST OVERLAY                  */
+    /* ============================================================ */
+    #s1-crest {
+      position: absolute;
+      left: 50%;
+      top: 63%;
+      transform: translate(-50%, -50%) perspective(900px) rotateX(56deg) rotateZ(-14deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 0 16px rgba(255, 194, 71, 0.7));
+    }
+    #s1-crest img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      opacity: 0.88;
+    }
+    #s1-crest .s1-engrave {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #ffe7a3;
+    }
+    #s1-kicker {
+      position: absolute;
+      left: 68px;
+      bottom: 132px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+    }
+    body.vertical #s1-kicker {
+      left: 56px;
+      bottom: 430px;
+    }
+    .gold-bar {
+      width: 44px;
+      height: 2px;
+      background: linear-gradient(90deg, #d4af37, #fff1ba);
+    }
+    .kicker-txt {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #f3dc93;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.9);
+    }
+
+    /* ============================================================ */
+    /* SHOT 2: BOARDROOM — COACH G VERIFIED 24K GLASS IDENTITY PILL */
+    /* ============================================================ */
+    #s2-hud {
+      position: absolute;
+      right: 76px;
+      bottom: 138px;
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 24px 16px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 13, 9, 0.90), rgba(8, 7, 5, 0.86));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(212, 175, 55, 0.14);
+      opacity: 0;
+    }
+    body.vertical #s2-hud {
+      right: auto;
+      left: 50%;
+      bottom: 470px;
+      transform: translateX(-50%);
+      width: 88%;
+    }
+    .s2-avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18);
+      flex-shrink: 0;
+    }
+    .s2-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+    }
+    .s2-info { display: flex; flex-direction: column; gap: 3px; }
+    .s2-name {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #f9f2df;
+    }
+    .s2-role {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #d4af37;
+      font-weight: 600;
+    }
+    .s2-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9ae6b4;
+      margin-top: 2px;
+    }
+    .s2-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    /* ============================================================ */
+    /* SHOT 3: LEATHER DRAW — ETCHED 24K CREST + SPECULAR GLINT     */
+    /* ============================================================ */
+    #s3-engrave-plane {
+      position: absolute;
+      left: 59.5%;
+      top: 47.5%;
+      width: 390px;
+      height: 210px;
+      transform: translate(-50%, -50%) perspective(950px) rotateZ(20.5deg) rotateY(-12deg) rotateX(10deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0.82;
+      mix-blend-mode: multiply;
+    }
+    body.vertical #s3-engrave-plane {
+      left: 57%;
+      top: 47%;
+      width: 310px;
+    }
+    #s3-engrave-plane img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: contrast(1.4) brightness(0.45) sepia(1) saturate(1.8);
+    }
+    .s3-etch-title {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #4b3409;
+      text-shadow: 0 1px 1px rgba(255, 240, 185, 0.7);
+    }
+    .s3-etch-sub {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: #5c400c;
+    }
+
+    #s3-glint {
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 360px;
+      height: 150%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 240, 185, 0.0) 30%, rgba(255, 244, 200, 0.42) 50%, rgba(255, 240, 185, 0.0) 70%, transparent 100%);
+      transform: skewX(-22deg);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    #s3-mini-card {
+      position: absolute;
+      left: 72px;
+      bottom: 145px;
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 20px 12px 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(16, 13, 9, 0.90), rgba(8, 7, 5, 0.86));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+    }
+    body.vertical #s3-mini-card {
+      left: 50%;
+      bottom: 465px;
+      transform: translateX(-50%);
+      width: 86%;
+    }
+    #s3-mini-card img {
+      width: 142px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ============================================================ */
+    /* SHOT 4: THE EXCHANGE — GLASS VCARD ECHO + "ONE TIME" DRAMA   */
+    /* ============================================================ */
+    #s4-dark-veil {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 62%, rgba(212, 175, 55, 0.08) 0%, rgba(5, 4, 3, 0.68) 72%);
+      opacity: 0;
+      z-index: 20;
+    }
+    #s4-float-card {
+      position: absolute;
+      left: 390px;
+      top: 76px;
+      width: 310px;
+      z-index: 32;
+      border-radius: 18px;
+      padding: 9px;
+      background: linear-gradient(135deg, rgba(15, 13, 10, 0.88), rgba(8, 7, 6, 0.84));
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(212, 175, 55, 0.22);
+      opacity: 0;
+    }
+    body.vertical #s4-float-card {
+      left: 50%;
+      top: 195px;
+      transform: translateX(-50%);
+      width: 440px;
+    }
+    #s4-float-card img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+    #s4-float-label {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f3dc93;
+      padding: 0 4px;
+    }
+
+    #s4-phrase {
+      position: absolute;
+      left: 50%;
+      bottom: 148px;
+      transform: translateX(-50%);
+      z-index: 35;
+      text-align: center;
+      width: 90%;
+      opacity: 0;
+    }
+    body.vertical #s4-phrase {
+      bottom: 470px;
+    }
+    .s4-phrase-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #fbf5e6;
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.95);
+    }
+    body.vertical .s4-phrase-text { font-size: 54px; line-height: 1.15; }
+    .s4-phrase-text em {
+      font-style: normal;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      color: #f5d87e;
+    }
+
+    /* ============================================================ */
+    /* SHOT 5: MACRO BULLION — ENGRAVED PLATE + "UNFORGETTABLE!"    */
+    /* ============================================================ */
+    #s5-engrave {
+      position: absolute;
+      left: 44%;
+      top: 38%;
+      transform: translate(-50%, -50%) perspective(1100px) rotateX(34deg) rotateY(10deg) rotateZ(-22deg);
+      z-index: 22;
+      text-align: center;
+      opacity: 0;
+      mix-blend-mode: multiply;
+    }
+    body.vertical #s5-engrave {
+      left: 50%;
+      top: 39%;
+      transform: translate(-50%, -50%) perspective(950px) rotateX(28deg) rotateZ(-14deg);
+    }
+    .s5-etch-main {
+      font-family: 'Cinzel', serif;
+      font-size: 74px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #3d2805;
+      text-shadow: 0 2px 1px rgba(255, 240, 185, 0.72);
+      white-space: nowrap;
+    }
+    body.vertical .s5-etch-main { font-size: 52px; }
+    .s5-etch-by {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.30em;
+      color: #4f3509;
+      margin-top: 6px;
+      text-shadow: 0 1px 1px rgba(255, 240, 185, 0.65);
+    }
+    body.vertical .s5-etch-by { font-size: 20px; }
+    .s5-etch-hallmark {
+      font-size: 14px;
+      letter-spacing: 0.36em;
+      color: #5a3d0c;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+
+    #s5-hero-slogan {
+      position: absolute;
+      inset: 0;
+      z-index: 34;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 138px;
+      background: linear-gradient(to top, rgba(5, 4, 3, 0.88) 0%, rgba(5, 4, 3, 0.38) 38%, rgba(5, 4, 3, 0.0) 68%);
+      opacity: 0;
+    }
+    body.vertical #s5-hero-slogan {
+      justify-content: center;
+      padding-bottom: 0;
+      padding-top: 220px;
+      background: radial-gradient(ellipse at 50% 56%, rgba(5, 4, 3, 0.78) 0%, rgba(5, 4, 3, 0.35) 58%, rgba(5, 4, 3, 0.85) 100%);
+    }
+    .s5-unforgettable-word {
+      font-family: 'Cinzel', serif;
+      font-size: 98px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.04;
+      text-align: center;
+    }
+    body.vertical .s5-unforgettable-word {
+      font-size: 74px;
+      letter-spacing: 0.09em;
+    }
+    .s5-full-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #f8efd8;
+      margin-top: 10px;
+      text-align: center;
+      padding: 0 48px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+    }
+    body.vertical .s5-full-quote {
+      font-size: 40px;
+      margin-top: 18px;
+      line-height: 1.25;
+    }
+
+    /* ============================================================ */
+    /* SHOT 6: STUDIO BLACK VELVET BOX HERO REVEAL                  */
+    /* ============================================================ */
+    #s6-box-card {
+      position: absolute;
+      left: 65.2%;
+      top: 63.4%;
+      width: 392px;
+      height: 240px;
+      transform: translate(-50%, -50%) perspective(1200px) rotateX(34deg) rotateY(-19deg) rotateZ(-9deg);
+      z-index: 26;
+      border-radius: 16px;
+      padding: 4px;
+      background: linear-gradient(135deg, #fff2be 0%, #d4af37 32%, #7a5712 64%, #f5df96 100%);
+      box-shadow:
+        0 28px 48px rgba(0, 0, 0, 0.92),
+        0 8px 20px rgba(0, 0, 0, 0.85),
+        0 0 42px rgba(212, 175, 55, 0.34);
+      overflow: hidden;
+      opacity: 0;
+    }
+    body.vertical #p2 .plate-img {
+      object-position: 26% 50%;
+    }
+    body.vertical #p6 .plate-img {
+      object-position: 67% 48%;
+    }
+    body.vertical #s6-box-card {
+      left: 50%;
+      top: 71.5%;
+      width: 580px;
+      height: 355px;
+      transform: translate(-50%, -50%) perspective(1200px) rotateX(22deg) rotateY(-12deg) rotateZ(-5deg);
+    }
+    #s6-box-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+    #s6-card-sheen {
+      position: absolute;
+      top: -20%;
+      left: -60%;
+      width: 150px;
+      height: 160%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 245, 200, 0.48) 50%, transparent 100%);
+      transform: skewX(-24deg);
+      pointer-events: none;
+    }
+
+    #s6-lockup {
+      position: absolute;
+      left: 96px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 820px;
+      z-index: 34;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      opacity: 0;
+    }
+    body.vertical #s6-lockup {
+      left: 50%;
+      top: 130px;
+      transform: translateX(-50%);
+      width: 920px;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+    }
+    .s6-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .s6-logo-row img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 22px rgba(212, 175, 55, 0.65));
+    }
+    .s6-series {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #d4af37;
+    }
+    .s6-title {
+      font-family: 'Cinzel', serif;
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: 0.08em;
+    }
+    body.vertical .s6-title { font-size: 82px; }
+    .s6-by {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #e6dcc6;
+      margin-top: -6px;
+    }
+    .s6-divider {
+      width: 140px;
+      height: 2px;
+      background: linear-gradient(90deg, #d4af37, #fff1bd, transparent);
+      margin: 4px 0;
+    }
+    body.vertical .s6-divider {
+      background: linear-gradient(90deg, transparent, #d4af37, #fff1bd, #d4af37, transparent);
+      width: 240px;
+    }
+    .s6-slogan {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: #fbf4e4;
+      max-width: 760px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.9);
+    }
+    body.vertical .s6-slogan { font-size: 42px; max-width: 860px; }
+    .s6-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    body.vertical .s6-pills { justify-content: center; }
+    .s6-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.11);
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f3dc93;
+    }
+    .s6-url-box {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(20, 16, 10, 0.88));
+      border: 1.5px solid rgba(235, 198, 92, 0.72);
+      box-shadow: 0 12px 40px rgba(212, 175, 55, 0.22);
+    }
+    .s6-url-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fff3cb;
+    }
+
+    /* ============================================================ */
+    /* WORD-SYNCED BROADCAST CAPTIONS (16:9 SUBTLE / 9:16 KINETIC)  */
+    /* ============================================================ */
+    #captionBar {
+      position: absolute;
+      left: 50%;
+      bottom: 58px;
+      transform: translateX(-50%);
+      z-index: 42;
+      max-width: 1480px;
+      text-align: center;
+      opacity: 0;
+    }
+    .caption-pill {
+      display: inline-block;
+      padding: 11px 28px;
+      border-radius: 999px;
+      background: rgba(6, 5, 4, 0.84);
+      border: 1px solid rgba(212, 175, 55, 0.30);
+      font-family: 'Inter', sans-serif;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(255, 250, 238, 0.78);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      line-height: 1.3;
+    }
+    .caption-word {
+      display: inline-block;
+      margin: 0 4px;
+      transition: none;
+    }
+    .caption-word.spoken { color: #ffffff; }
+    .caption-word.active {
+      color: #f8de8b;
+      font-weight: 700;
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.75);
+    }
+
+    /* 9:16 Vertical Social Burned-In Gold & White Kinetic Captions */
+    body.vertical #captionBar {
+      bottom: 240px;
+      max-width: 940px;
+      width: 92%;
+    }
+    body.vertical .caption-pill {
+      padding: 20px 34px;
+      border-radius: 26px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.24;
+      background: rgba(6, 5, 4, 0.82);
+      border: 1.5px solid rgba(212, 175, 55, 0.48);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.8);
+    }
+    body.vertical .caption-word { margin: 0 7px; }
+    body.vertical .caption-word.active {
+      color: #ffd970;
+      transform: scale(1.06);
+    }
+
+    /* Deterministic Particle / Specular FX Canvas */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      pointer-events: none;
+    }
+
+    /* Smooth gold flash dissolve between key cuts */
+    #goldFlash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 224, 130, 0.45), rgba(18, 12, 4, 0.92));
+      opacity: 0;
+      z-index: 38;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- SHOT 1: CRAFTING ATELIER — MOLTEN 24K POUR -->
+    <div id="scene1" class="scene">
+      <div id="p1" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot1-atelier-pour.jpg" alt="" />
+      </div>
+      <div id="s1-crest">
+        <img src="/assets/logo-24k.png" alt="" />
+        <div class="s1-engrave">COACHG&amp;CO. · 24K</div>
+      </div>
+      <div id="s1-kicker">
+        <div class="gold-bar"></div>
+        <div class="kicker-txt">UNFORGETTABLE SIGNATURE SERIES</div>
+      </div>
+    </div>
+
+    <!-- SHOT 2: HIGH-STAKES EXECUTIVE BOARDROOM -->
+    <div id="scene2" class="scene">
+      <div id="p2" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot2-boardroom-wide.jpg" alt="" />
+      </div>
+      <div id="s2-hud">
+        <div class="s2-avatar">
+          <img src="/assets/coachg-avatar.jpg" alt="Coach G Wheeler" />
+        </div>
+        <div class="s2-info">
+          <div class="s2-name">COACH G WHEELER</div>
+          <div class="s2-role">FOUNDER · VFOX ISLAND TRUST</div>
+          <div class="s2-status"><span class="s2-dot"></span>24K VERIFIED IDENTITY · NFC LIVE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOT 3: THE MOMENT — DRAWING 24K CARD FROM LEATHER -->
+    <div id="scene3" class="scene">
+      <div id="p3" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot3-leather-draw.jpg" alt="" />
+        <div id="s3-engrave-plane">
+          <img src="/assets/logo-24k.png" alt="" />
+          <div class="s3-etch-title">COACHG&amp;CO.</div>
+          <div class="s3-etch-sub">24K SOLID GOLD · NFC</div>
+        </div>
+      </div>
+      <div id="s3-glint"></div>
+      <div id="s3-mini-card">
+        <img src="/assets/coachg-vcard-original.jpg" alt="24K Biz Card" />
+        <div class="s2-info">
+          <div class="s2-role" style="font-size:11px;">CONTACTLESS NFC + QR</div>
+          <div class="s2-name" style="font-size:18px;">24K BIZ CARD</div>
+          <div style="font-size:12px;color:#cbbba0;">Instant .VCF + Luxury Profile Hub</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOT 4: THE EXCHANGE — TWO-HANDED BOARDROOM HANDOFF -->
+    <div id="scene4" class="scene">
+      <div id="p4" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot4-executive-exchange.jpg" alt="" />
+      </div>
+      <div id="s4-dark-veil"></div>
+      <div id="s4-float-card">
+        <img src="/assets/coachg-vcard-original.jpg" alt="Coach G 24K Biz Card" />
+        <div id="s4-float-label">
+          <span>24K OBSIDIAN EDITION</span>
+          <span style="color:#6ee7b7;">● TAP CONNECTED</span>
+        </div>
+      </div>
+      <div id="s4-phrase">
+        <div class="s4-phrase-text">“Sometimes, You only get <em>One Time</em>...”</div>
+      </div>
+    </div>
+
+    <!-- SHOT 5: MACRO DETAIL — 120FPS SOLID 24K BULLION & HERO SLOGAN -->
+    <div id="scene5" class="scene">
+      <div id="p5" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot5-macro-bullion.jpg" alt="" />
+        <div id="s5-engrave">
+          <div class="s5-etch-main">24K BIZ CARD</div>
+          <div class="s5-etch-by">BY CoachG&amp;Co.</div>
+          <div class="s5-etch-hallmark">999.9 FINE AESTHETIC · EMBEDDED NFC</div>
+        </div>
+      </div>
+      <div id="s5-hero-slogan">
+        <div class="s5-unforgettable-word gold-foil">UNFORGETTABLE!</div>
+        <div class="s5-full-quote">“Sometimes, You only get One Time, to be Unforgettable!”</div>
+      </div>
+    </div>
+
+    <!-- SHOT 6: HERO TITLE CARD & VELVET BOX REVEAL -->
+    <div id="scene6" class="scene">
+      <div id="p6" class="plate-wrap">
+        <img class="plate-img" src="/assets/shot6-velvet-box.jpg" alt="" />
+      </div>
+      <div id="s6-box-card">
+        <img src="/assets/coachg-vcard-original.jpg" alt="24K Biz Card by CoachG&Co." />
+        <div id="s6-card-sheen"></div>
+      </div>
+      <div id="s6-lockup">
+        <div class="s6-logo-row">
+          <img src="/assets/logo-24k.png" alt="24K Logo" />
+          <div class="s6-series">VFOX ISLAND TRUST · SIGNATURE SERIES</div>
+        </div>
+        <div class="s6-title gold-foil">24K BIZ CARD</div>
+        <div class="s6-by">BY CoachG&amp;Co.</div>
+        <div class="s6-divider"></div>
+        <div class="s6-slogan">“Sometimes, You only get One Time, to be Unforgettable!”</div>
+        <div class="s6-pills">
+          <span class="s6-pill">5 Luxury Editions</span>
+          <span class="s6-pill">Embedded NFC + .VCF</span>
+          <span class="s6-pill">Smart Quiz &amp; 2-Way PTT</span>
+        </div>
+        <div class="s6-url-box">
+          <span class="s6-url-text">vfoxisland.com/coach-g-24k-biz-card</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL CINEMA LAYERS -->
+    <div class="cinema-grade"></div>
+    <canvas id="fxCanvas" width="1920" height="1080"></canvas>
+    <div id="goldFlash"></div>
+
+    <div id="topBrandBug">
+      <img src="/assets/logo-24k.png" alt="24K" />
+      <div class="bug-text">
+        <div class="bug-title">24K BIZ CARD</div>
+        <div class="bug-sub">BY COACHG&amp;CO.</div>
+      </div>
+    </div>
+
+    <div id="captionBar">
+      <div id="captionPill" class="caption-pill"></div>
+    </div>
+
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bot"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const IS_VERTICAL = params.get('mode') === '9x16';
+    if (IS_VERTICAL) {
+      document.body.classList.add('vertical');
+    }
+
+    const W = IS_VERTICAL ? 1080 : 1920;
+    const H = IS_VERTICAL ? 1920 : 1080;
+    const canvas = document.getElementById('fxCanvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Deterministic seeded PRNG (Mulberry32) so every frame seek is 100% reproducible
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const rng = mulberry32(24242026);
+    const SPARKS = Array.from({ length: 72 }, () => ({
+      x: 0.25 + rng() * 0.55,
+      y: 0.45 + rng() * 0.45,
+      vx: (rng() - 0.5) * 0.14,
+      vy: -(0.12 + rng() * 0.26),
+      size: 1.5 + rng() * 3.8,
+      phase: rng() * 6.28,
+      life: 0.7 + rng() * 1.4,
+    }));
+
+    const MOTES = Array.from({ length: 58 }, () => ({
+      x: rng(),
+      y: rng(),
+      vx: (rng() - 0.5) * 0.02,
+      vy: -(0.008 + rng() * 0.022),
+      size: 1.2 + rng() * 3.2,
+      phase: rng() * 6.28,
+      alpha: 0.22 + rng() * 0.55,
+    }));
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * clamp(t);
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOut = (t) => {
+      t = clamp(t);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    let TIMELINE = null;
+
+    async function loadTimeline() {
+      const res = await fetch('/work/timeline.json');
+      TIMELINE = await res.json();
+      window.__READY = true;
+    }
+    loadTimeline();
+
+    function drawParticles(tSec, activeIdx, sLocal) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+
+      if (activeIdx === 1) {
+        // Shot 1: Glowing molten 24K gold sparks rising off the crucible & bullion mold
+        for (const sp of SPARKS) {
+          const age = (sLocal + sp.phase) % sp.life;
+          const p = age / sp.life;
+          const x = (sp.x + sp.vx * age + Math.sin(age * 4 + sp.phase) * 0.015) * W;
+          const y = (sp.y + sp.vy * age) * H;
+          const a = Math.sin(p * Math.PI) * 0.92;
+          const r = sp.size * (1.2 - p * 0.6);
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+          grad.addColorStop(0, `rgba(255, 248, 210, ${a})`);
+          grad.addColorStop(0.35, `rgba(245, 190, 62, ${a * 0.75})`);
+          grad.addColorStop(1, 'rgba(212, 130, 15, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Shots 2-6: Subtle luxury drifting golden dust motes in warm spotlight
+        const boost = activeIdx === 5 || activeIdx === 6 ? 1.25 : 0.65;
+        for (const m of MOTES) {
+          const x = ((m.x + m.vx * tSec + 10) % 1) * W;
+          const y = ((m.y + m.vy * tSec + 10) % 1) * H;
+          const pulse = 0.55 + 0.45 * Math.sin(tSec * 2.1 + m.phase);
+          const a = m.alpha * pulse * boost;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, m.size * 3.2);
+          grad.addColorStop(0, `rgba(255, 238, 175, ${a})`);
+          grad.addColorStop(0.5, `rgba(212, 175, 55, ${a * 0.45})`);
+          grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, m.size * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Shot 5: Subtle glowing NFC energy wave ripple expanding across bullion inlay
+      if (activeIdx === 5) {
+        const hitCue = TIMELINE?.cues?.unforgettable || 20.3;
+        const dt = tSec - hitCue;
+        if (dt >= 0 && dt < 2.2) {
+          const p = dt / 2.2;
+          const cx = W * 0.52;
+          const cy = H * 0.44;
+          const maxR = Math.max(W, H) * 0.46;
+          for (let ring = 0; ring < 2; ring++) {
+            const rp = clamp(p - ring * 0.14);
+            if (rp <= 0) continue;
+            ctx.strokeStyle = `rgba(255, 224, 130, ${(1 - rp) * 0.55})`;
+            ctx.lineWidth = 3.5 * (1 - rp) + 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rp * maxR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function renderCaptions(tSec, activeShot) {
+      const bar = document.getElementById('captionBar');
+      const pill = document.getElementById('captionPill');
+      if (!activeShot || activeShot.index === 6) {
+        // Keep Shot 6 hero title card 100% clean (full brand lockup + slogan + URL)
+        bar.style.opacity = '0';
+        return;
+      }
+      // On 16:9, hide bottom subtitle during Shots 4 & 5 hero editorial phrase reveals to avoid duplication
+      if (!IS_VERTICAL && (activeShot.index === 4 || activeShot.index === 5)) {
+        bar.style.opacity = '0';
+        return;
+      }
+
+      const words = activeShot.words || [];
+      if (!words.length) {
+        bar.style.opacity = '0';
+        return;
+      }
+
+      const firstW = words[0].start - 0.12;
+      const lastW = words[words.length - 1].end + 0.35;
+      if (tSec < firstW || tSec > lastW) {
+        bar.style.opacity = '0';
+        return;
+      }
+
+      const fadeIn = easeOut((tSec - firstW) / 0.18);
+      const fadeOut = 1 - clamp((tSec - (lastW - 0.22)) / 0.22);
+      bar.style.opacity = String(clamp(Math.min(fadeIn, fadeOut)));
+
+      pill.innerHTML = words
+        .map((w) => {
+          const isActive = tSec >= w.start - 0.04 && tSec <= w.end + 0.08;
+          const isSpoken = tSec > w.end + 0.08;
+          const cls = isActive ? 'caption-word active' : isSpoken ? 'caption-word spoken' : 'caption-word';
+          return `<span class="${cls}">${w.word}</span>`;
+        })
+        .join(' ');
+    }
+
+    window.__seek = function (tSec) {
+      if (!TIMELINE) return;
+      const shots = TIMELINE.shots;
+      const fadeDur = 0.38;
+
+      // Determine active shot
+      let activeShot = shots[shots.length - 1];
+      for (const s of shots) {
+        if (tSec >= s.start && tSec < s.end) {
+          activeShot = s;
+          break;
+        }
+      }
+
+      // Compute opacity for each of the 6 scenes with smooth cross-dissolves
+      shots.forEach((s, idx) => {
+        const el = document.getElementById(`scene${idx + 1}`);
+        let op = 0;
+        if (tSec >= s.start - fadeDur && tSec <= s.end + fadeDur) {
+          const fin = idx === 0 ? easeOut(tSec / 0.35) : easeInOut((tSec - (s.start - fadeDur * 0.5)) / fadeDur);
+          const fout = idx === shots.length - 1 ? 1 : 1 - easeInOut((tSec - (s.end - fadeDur * 0.5)) / fadeDur);
+          op = clamp(Math.min(fin, fout));
+        }
+        el.style.opacity = op.toFixed(4);
+      });
+
+      // Top-left cinema bug visible Shots 1-5, cleanly hides on Shot 6
+      const s6Start = shots[5].start;
+      const bugOp = clamp(Math.min(easeOut((tSec - 0.25) / 0.5), 1 - easeInOut((tSec - (s6Start - 0.4)) / 0.45)));
+      document.getElementById('topBrandBug').style.opacity = bugOp.toFixed(4);
+
+      // Gold impact flash on Shot 5 "Unforgettable!" hit
+      const unforgetCue = TIMELINE.cues.unforgettable;
+      const flashDt = tSec - unforgetCue;
+      const flashOp = flashDt >= -0.05 && flashDt < 0.55 ? Math.sin(clamp((flashDt + 0.05) / 0.6) * Math.PI) * 0.55 : 0;
+      document.getElementById('goldFlash').style.opacity = flashOp.toFixed(4);
+
+      // ---------------- SHOT 1: ATELIER POUR ----------------
+      {
+        const s = shots[0];
+        const p = clamp((tSec - s.start) / (s.end - s.start));
+        const sc = lerp(1.12, 1.24, p);
+        const tx = lerp(-2.2, 2.4, easeInOut(p));
+        const ty = lerp(1.2, -1.2, p);
+        document.getElementById('p1').style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+        document.getElementById('s1-crest').style.opacity = (easeOut((p - 0.25) / 0.55) * 0.68).toFixed(4);
+        const kOp = easeOut((p - 0.12) / 0.35);
+        const kEl = document.getElementById('s1-kicker');
+        kEl.style.opacity = kOp.toFixed(4);
+        kEl.style.transform = `translateY(${lerp(18, 0, kOp).toFixed(1)}px)`;
+      }
+
+      // ---------------- SHOT 2: BOARDROOM WIDE PAN ----------------
+      {
+        const s = shots[1];
+        const p = clamp((tSec - s.start) / (s.end - s.start));
+        const sc = lerp(1.18, 1.07, easeInOut(p));
+        const tx = lerp(IS_VERTICAL ? 2.5 : -2.6, IS_VERTICAL ? -3.5 : 2.2, easeInOut(p));
+        const ty = lerp(-3.2, 0.8, easeOut(p));
+        document.getElementById('p2').style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+
+        const hudOp = clamp(Math.min(easeOut((p - 0.16) / 0.28), 1 - easeInOut((p - 0.85) / 0.15)));
+        const hud = document.getElementById('s2-hud');
+        hud.style.opacity = hudOp.toFixed(4);
+        if (IS_VERTICAL) {
+          hud.style.transform = `translate(-50%, ${lerp(24, 0, hudOp).toFixed(1)}px)`;
+        } else {
+          hud.style.transform = `translateY(${lerp(24, 0, hudOp).toFixed(1)}px)`;
+        }
+      }
+
+      // ---------------- SHOT 3: LEATHER CARD DRAW ----------------
+      {
+        const s = shots[2];
+        const p = clamp((tSec - s.start) / (s.end - s.start));
+        const sc = lerp(1.04, 1.17, easeInOut(p));
+        const tx = lerp(IS_VERTICAL ? -6.0 : -1.5, IS_VERTICAL ? 3.0 : 1.6, p);
+        const rot = lerp(0.6, -0.5, p);
+        document.getElementById('p3').style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, 0%) rotate(${rot.toFixed(3)}deg)`;
+
+        // Sweeping specular gold glint synced right with metallic 'shing' SFX!
+        const glintP = clamp((tSec - (s.start + 0.15)) / 1.45);
+        document.getElementById('s3-glint').style.left = `${lerp(-35, 130, easeInOut(glintP)).toFixed(2)}%`;
+
+        const mcOp = clamp(Math.min(easeOut((p - 0.22) / 0.25), 1 - easeInOut((p - 0.85) / 0.15)));
+        const mc = document.getElementById('s3-mini-card');
+        mc.style.opacity = mcOp.toFixed(4);
+        if (IS_VERTICAL) {
+          mc.style.transform = `translate(-50%, ${lerp(26, 0, mcOp).toFixed(1)}px)`;
+        } else {
+          mc.style.transform = `translateY(${lerp(26, 0, mcOp).toFixed(1)}px)`;
+        }
+      }
+
+      // ---------------- SHOT 4: THE EXCHANGE ("ONE TIME...") ----------------
+      {
+        const s = shots[3];
+        const p = clamp((tSec - s.start) / (s.end - s.start));
+        const sc = lerp(1.04, 1.16, easeInOut(p));
+        const tx = lerp(IS_VERTICAL ? -4.0 : 1.2, IS_VERTICAL ? 4.0 : -1.2, p);
+        document.getElementById('p4').style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, 0%)`;
+
+        // Dramatic darken & halo right when music drops out on "One Time"
+        const otCue = TIMELINE.cues.one_time;
+        const otP = easeOut((tSec - (otCue - 0.25)) / 0.7);
+        document.getElementById('s4-dark-veil').style.opacity = (otP * 0.85).toFixed(4);
+
+        const fcOp = clamp(Math.min(easeOut((p - 0.14) / 0.25), 1 - easeInOut((p - 0.86) / 0.14)));
+        const fc = document.getElementById('s4-float-card');
+        fc.style.opacity = fcOp.toFixed(4);
+        if (IS_VERTICAL) {
+          fc.style.transform = `translate(-50%, ${lerp(-18, 0, fcOp).toFixed(1)}px)`;
+        } else {
+          fc.style.transform = `translateY(${lerp(-18, 0, fcOp).toFixed(1)}px)`;
+        }
+
+        const phrOp = easeOut((tSec - (otCue - 0.45)) / 0.65);
+        const phrEl = document.getElementById('s4-phrase');
+        phrEl.style.opacity = (IS_VERTICAL ? 0 : phrOp).toFixed(4);
+        phrEl.style.transform = `translate(-50%, ${lerp(18, 0, phrOp).toFixed(1)}px)`;
+      }
+
+      // ---------------- SHOT 5: MACRO BULLION ("UNFORGETTABLE!") ----------------
+      {
+        const s = shots[4];
+        const dur = s.end - s.start;
+        const localT = tSec - s.start;
+        // On 9:16 social cutdown, freeze camera cleanly for final 1.5s on "UNFORGETTABLE!" per Section 3!
+        const effectiveLocal = IS_VERTICAL ? Math.min(localT, Math.max(0.5, dur - 1.5)) : localT;
+        const p = clamp(effectiveLocal / dur);
+        const sc = lerp(1.04, 1.21, easeOut(p));
+        const tx = lerp(1.8, -2.0, p);
+        const ty = lerp(1.0, -1.2, p);
+        document.getElementById('p5').style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+        document.getElementById('s5-engrave').style.opacity = (0.82 * easeOut((localT + 0.1) / 0.55)).toFixed(4);
+
+        const hitP = easeOut((tSec - (unforgetCue - 0.08)) / 0.55);
+        const hero = document.getElementById('s5-hero-slogan');
+        hero.style.opacity = hitP.toFixed(4);
+        hero.style.transform = `scale(${lerp(1.08, 1.0, hitP).toFixed(4)})`;
+      }
+
+      // ---------------- SHOT 6: STUDIO BLACK VELVET BOX HERO ----------------
+      {
+        const s = shots[5];
+        const p = clamp((tSec - s.start) / (s.end - s.start));
+        const sc = lerp(1.08, 1.01, easeOut(p));
+        document.getElementById('p6').style.transform = `scale(${sc.toFixed(4)})`;
+
+        const cardOp = easeOut((p - 0.04) / 0.28);
+        const boxCard = document.getElementById('s6-box-card');
+        boxCard.style.opacity = cardOp.toFixed(4);
+        const sheenP = clamp((p - 0.22) / 0.62);
+        document.getElementById('s6-card-sheen').style.left = `${lerp(-60, 150, easeInOut(sheenP)).toFixed(1)}%`;
+
+        const lockOp = easeOut((p - 0.08) / 0.32);
+        const lock = document.getElementById('s6-lockup');
+        lock.style.opacity = lockOp.toFixed(4);
+        if (IS_VERTICAL) {
+          lock.style.transform = `translate(-50%, ${lerp(22, 0, lockOp).toFixed(1)}px)`;
+        } else {
+          lock.style.transform = `translateY(calc(-50% + ${lerp(22, 0, lockOp).toFixed(1)}px))`;
+        }
+      }
+
+      // Deterministic particles & captions
+      drawParticles(tSec, activeShot.index, Math.max(0, tSec - activeShot.start));
+      renderCaptions(tSec, activeShot);
+    };
+  </script>
+</body>
+</html>
