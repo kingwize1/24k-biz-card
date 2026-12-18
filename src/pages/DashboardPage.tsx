@@ -70,6 +70,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
   const [affiliateData, setAffiliateData] = useState<any>(null);
   const [adminData, setAdminData] = useState<any>(null);
   const [walkieChannels, setWalkieChannels] = useState<any[]>([]);
+  const [walkieNotifs, setWalkieNotifs] = useState<{ smtp_configured: boolean; account_email: string; notifications: any[] } | null>(null);
   const [activeWalkieChannel, setActiveWalkieChannel] = useState<string>('');
 
   // Local editor UI states
@@ -80,6 +81,11 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
   const [copiedRef, setCopiedRef] = useState(false);
   const [leadSearch, setLeadSearch] = useState('');
   const [discordWebhook, setDiscordWebhook] = useState('');
+  const [smtpHost, setSmtpHost] = useState('');
+  const [smtpPort, setSmtpPort] = useState('587');
+  const [smtpUser, setSmtpUser] = useState('');
+  const [smtpPass, setSmtpPass] = useState('');
+  const [smtpFrom, setSmtpFrom] = useState('');
 
   // Link composer state
   const [linkSlot, setLinkSlot] = useState(1);
@@ -116,14 +122,16 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
       setLeads(ws.leads || []);
       setActiveWalkieChannel((prev) => prev || ws.user.slug);
 
-      const [tr, aff, ch] = await Promise.all([
+      const [tr, aff, ch, wn] = await Promise.all([
         apiFetch('/api/me/trackify').catch(() => null),
         apiFetch('/api/me/affiliate').catch(() => null),
         apiFetch<{ channels: any[] }>('/api/walkie/channels').catch(() => ({ channels: [] })),
+        apiFetch<{ smtp_configured: boolean; account_email: string; notifications: any[] }>('/api/me/walkie-notifications').catch(() => null),
       ]);
       setTrackifyData(tr);
       setAffiliateData(aff);
       setWalkieChannels(ch.channels || []);
+      setWalkieNotifs(wn);
 
       if (ws.user.role === 'admin') {
         const adm = await apiFetch('/api/admin/overview').catch(() => null);
@@ -131,6 +139,10 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
         if (adm?.settings?.trackify_discord_webhook !== undefined) {
           setDiscordWebhook(adm.settings.trackify_discord_webhook);
         }
+        if (adm?.settings?.smtp_host !== undefined) setSmtpHost(adm.settings.smtp_host);
+        if (adm?.settings?.smtp_port !== undefined) setSmtpPort(String(adm.settings.smtp_port || 587));
+        if (adm?.settings?.smtp_user !== undefined) setSmtpUser(adm.settings.smtp_user);
+        if (adm?.settings?.smtp_from !== undefined) setSmtpFrom(adm.settings.smtp_from);
       }
     } catch {
       setStoredToken(null);
@@ -1372,6 +1384,68 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                   />
                 </div>
               </div>
+
+              {/* Automatic Email Alert Log (Voice Notes & Dispatches Emailed to Account Owner) */}
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-white">
+                      Walkie-Talkie Email Notifications → <span className="text-[#d4af37]">{walkieNotifs?.account_email || user.email}</span>
+                    </div>
+                    <div className="text-[11px] text-stone-400">
+                      Every public voice note or radio dispatch automatically emails your account with the audio clip attached.
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono-lux uppercase ${
+                      walkieNotifs?.smtp_configured
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+                        : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'
+                    }`}
+                  >
+                    {walkieNotifs?.smtp_configured ? 'SMTP Email Active' : 'Alerts Logged • Connect SMTP in Admin'}
+                  </span>
+                </div>
+                <div className="divide-y divide-white/[0.06] max-h-60 overflow-y-auto">
+                  {!walkieNotifs?.notifications?.length ? (
+                    <div className="px-5 py-6 text-center text-xs text-stone-500">
+                      No incoming public Walkie-Talkie email notifications yet. Visitors on /u/{user.slug} can talk without logging in.
+                    </div>
+                  ) : (
+                    walkieNotifs.notifications.map((n: any) => (
+                      <div key={n.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold text-white truncate">{n.subject}</div>
+                          <div className="text-[11px] text-stone-400 mt-0.5">
+                            To: {n.recipient_email} • {new Date(n.created_at).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {n.audio_url && (
+                            <a
+                              href={assetUrl(n.audio_url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/35 text-[10px] font-semibold text-amber-200 hover:bg-[#d4af37]/25"
+                            >
+                              ▶ Voice Note
+                            </a>
+                          )}
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono-lux uppercase ${
+                              n.delivery_status === 'sent'
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'bg-white/10 text-stone-300'
+                            }`}
+                          >
+                            {n.delivery_status === 'sent' ? 'Emailed' : 'Logged'}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -1599,6 +1673,106 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                 >
                   Save Webhook
                 </button>
+              </div>
+
+              {/* Walkie-Talkie Owner Email Notification SMTP Configuration */}
+              <div className="rounded-2xl bg-white/[0.03] border border-[#d4af37]/25 p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-white">
+                      Walkie-Talkie Email Notifications (SMTP — Voice Notes Attached Automatically)
+                    </div>
+                    <div className="text-[11px] text-stone-400">
+                      Connect Gmail, Outlook, Resend, or Brevo SMTP so profile owners receive an instant email + attached voice note on every incoming public Walkie-Talkie message.
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono-lux uppercase ${
+                      adminData?.settings?.smtp_configured
+                        ? 'bg-emerald-500/15 text-emerald-300'
+                        : 'bg-amber-500/15 text-amber-200'
+                    }`}
+                  >
+                    {adminData?.settings?.smtp_configured ? 'SMTP Connected' : 'Setup Needed for Live Inbox'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  <input
+                    type="text"
+                    value={smtpHost}
+                    onChange={(e) => setSmtpHost(e.target.value)}
+                    placeholder="smtp.gmail.com"
+                    className="rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                  />
+                  <input
+                    type="text"
+                    value={smtpPort}
+                    onChange={(e) => setSmtpPort(e.target.value)}
+                    placeholder="587"
+                    className="rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                  />
+                  <input
+                    type="text"
+                    value={smtpUser}
+                    onChange={(e) => setSmtpUser(e.target.value)}
+                    placeholder="SMTP Email / User"
+                    className="rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                  />
+                  <input
+                    type="password"
+                    value={smtpPass}
+                    onChange={(e) => setSmtpPass(e.target.value)}
+                    placeholder="App Password / API Key"
+                    className="rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                  />
+                  <input
+                    type="text"
+                    value={smtpFrom}
+                    onChange={(e) => setSmtpFrom(e.target.value)}
+                    placeholder="From Email (optional)"
+                    className="rounded-xl bg-white/[0.05] border border-white/15 px-3 py-2 text-xs text-white outline-none focus:border-[#d4af37]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await apiFetch('/api/admin/settings', {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                          smtp_host: smtpHost,
+                          smtp_port: smtpPort,
+                          smtp_user: smtpUser,
+                          smtp_pass: smtpPass,
+                          smtp_from: smtpFrom,
+                        }),
+                      });
+                      setSmtpPass('');
+                      flashToast('SMTP email notification settings saved!');
+                      loadWorkspace();
+                    }}
+                    className="px-4 py-2 rounded-xl bg-gold-gradient text-[#0a0908] text-xs font-bold cursor-pointer"
+                  >
+                    Save SMTP Settings
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await apiFetch('/api/admin/test-email', {
+                          method: 'POST',
+                          body: JSON.stringify({ to_email: user.email }),
+                        });
+                        flashToast(`Test email sent to ${user.email}!`);
+                      } catch (err: any) {
+                        flashToast(`SMTP Error: ${err.message}`);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/12 border border-white/15 text-xs font-semibold text-amber-200 cursor-pointer"
+                  >
+                    Send Test Email to {user.email}
+                  </button>
+                </div>
               </div>
 
               {/* All Users & 5-Tier Affiliate Performance Table */}

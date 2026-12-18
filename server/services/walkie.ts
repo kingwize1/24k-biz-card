@@ -74,30 +74,42 @@ export function broadcastChannelEvent(channelSlug: string, eventName: string, pa
 }
 
 export function saveAndBroadcastWalkieTransmission(params: {
+  id?: string;
   channelSlug: string;
   ownerUserId: string | null;
   senderName: string;
+  senderEmail?: string;
   senderRole: 'owner' | 'member' | 'public';
   senderUserId?: string | null;
+  replyToId?: string;
+  replyToName?: string;
+  replyToEmail?: string;
   audioData?: string;
+  audioUrl?: string;
   textNote?: string;
   durationMs?: number;
 }) {
-  const id = uuidv4();
+  const id = params.id || uuidv4();
   const created_at = new Date().toISOString();
 
   db.prepare(`
     INSERT INTO walkie_messages (
-      id, channel_slug, owner_user_id, sender_name, sender_role, sender_user_id, audio_data, text_note, duration_ms, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      id, channel_slug, owner_user_id, sender_name, sender_email, sender_role, sender_user_id,
+      reply_to_id, reply_to_name, reply_to_email, audio_data, audio_url, text_note, duration_ms, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     params.channelSlug,
     params.ownerUserId,
     params.senderName,
+    params.senderEmail || '',
     params.senderRole,
     params.senderUserId || null,
+    params.replyToId || '',
+    params.replyToName || '',
+    params.replyToEmail || '',
     params.audioData || '',
+    params.audioUrl || '',
     params.textNote || '',
     params.durationMs || 0,
     created_at
@@ -108,9 +120,14 @@ export function saveAndBroadcastWalkieTransmission(params: {
     channel_slug: params.channelSlug,
     owner_user_id: params.ownerUserId,
     sender_name: params.senderName,
+    sender_email: params.senderEmail || '',
     sender_role: params.senderRole,
     sender_user_id: params.senderUserId || null,
+    reply_to_id: params.replyToId || '',
+    reply_to_name: params.replyToName || '',
+    reply_to_email: params.replyToEmail || '',
     audio_data: params.audioData || '',
+    audio_url: params.audioUrl || '',
     text_note: params.textNote || '',
     duration_ms: params.durationMs || 0,
     created_at,
@@ -124,7 +141,8 @@ export function saveAndBroadcastWalkieTransmission(params: {
 export function getWalkieHistory(channelSlug: string, limit = 30) {
   return db
     .prepare(`
-      SELECT id, channel_slug, owner_user_id, sender_name, sender_role, sender_user_id, audio_data, text_note, duration_ms, created_at
+      SELECT id, channel_slug, owner_user_id, sender_name, sender_email, sender_role, sender_user_id,
+             reply_to_id, reply_to_name, reply_to_email, audio_data, audio_url, text_note, duration_ms, created_at
       FROM walkie_messages
       WHERE channel_slug = ?
       ORDER BY created_at DESC

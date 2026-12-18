@@ -7,7 +7,7 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v7';
+const STORE_KEY = '24k_bizcard_static_db_v9';
 const SESSION_KEY = '24k_static_session_uid';
 const STATIC_TIER_PAYOUTS: Record<number, number> = { 1: 100, 2: 50, 3: 25, 4: 15, 5: 10 };
 const STATIC_TIER_LABELS: Record<number, string> = {
@@ -147,7 +147,7 @@ function createSeedStore() {
     { id: 'mem-nova', email: 'nova@solarismedia.co', password: '24KMember2026!', role: 'member', slug: 'nova', full_name: 'Nova Sinclair', referral_code: '24K-NOVA', referred_by_user_id: 'mem-dante', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(70) },
     { id: 'mem-roman', email: 'roman@vanguardhq.io', password: '24KMember2026!', role: 'member', slug: 'roman', full_name: 'Roman Kael', referral_code: '24K-ROMAN', referred_by_user_id: 'mem-nova', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(50) },
     { id: 'mem-zara', email: 'zara@meridianfund.com', password: '24KMember2026!', role: 'member', slug: 'zara', full_name: 'Zara Chen', referral_code: '24K-ZARA', referred_by_user_id: 'mem-roman', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(30) },
-    { id: chintanaId, email: 'chintanavann@live.com', password: 'Wealthiest7$', role: 'member', slug: 'chintana', full_name: 'Chintana Ketsongkhram', referral_code: '24K-CHINTANA', referred_by_user_id: coachId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(12) },
+    { id: chintanaId, email: 'chintanavann@live.com', password: 'Amazinglife888$$$', role: 'member', slug: 'chintana', full_name: 'Chintana Ketsongkhram', referral_code: '24K-CHINTANA', referred_by_user_id: coachId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(12) },
   ];
 
   const vcards: Record<string, any> = {
@@ -411,6 +411,7 @@ function createSeedStore() {
     affiliate_payouts,
     trackify_events,
     walkie_messages,
+    walkie_email_notifications: [],
     concierge_requests: [],
     settings: { trackify_discord_webhook: '', platform_fee_one_time: 299, monthly_alt_price: 29, tier_payouts: STATIC_TIER_PAYOUTS },
   };
@@ -1000,24 +1001,106 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
   if (walkieTxMatch && method === 'POST') {
     const ch = decodeURIComponent(walkieTxMatch[1]).toLowerCase();
     const curUser = getCurrentUser(store);
+    const owner = store.users.find((u: any) => u.slug.toLowerCase() === ch);
+    const role = curUser && (curUser.slug === ch || curUser.role === 'admin') ? 'owner' : 'public';
+    const cleanEmail = String(body.sender_email || curUser?.email || '').trim().toLowerCase();
+    if (role === 'public' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Please enter a valid email address so you receive reply notifications.');
+    }
+
+    let replyToId = String(body.reply_to_id || '').trim();
+    let replyToName = String(body.reply_to_name || '').trim();
+    let replyToEmail = String(body.reply_to_email || '').trim().toLowerCase();
+    if (role === 'owner' && !replyToEmail) {
+      const latestGuest = [...store.walkie_messages]
+        .reverse()
+        .find((m: any) => m.channel_slug === ch && m.sender_role !== 'owner' && m.sender_email);
+      if (latestGuest) {
+        replyToId = latestGuest.id;
+        replyToName = latestGuest.sender_name;
+        replyToEmail = latestGuest.sender_email;
+      }
+    }
+
     const msg = {
       id: uid('wm'),
       channel_slug: ch,
       sender_name: body.sender_name || curUser?.full_name || 'VIP Visitor',
-      sender_role: curUser && (curUser.slug === ch || curUser.role === 'admin') ? 'owner' : 'public',
+      sender_email: cleanEmail,
+      sender_role: role,
+      reply_to_id: replyToId,
+      reply_to_name: replyToName,
+      reply_to_email: replyToEmail,
       audio_data: body.audio_data || '',
+      audio_url: '',
       text_note: body.text_note || '',
       duration_ms: Number(body.duration_ms) || 0,
       created_at: new Date().toISOString(),
     };
     store.walkie_messages.push(msg);
+
+    let emailNotified: any = null;
+    if (!Array.isArray(store.walkie_email_notifications)) store.walkie_email_notifications = [];
+    const isVoice = Boolean(msg.audio_data);
+    if (owner && role !== 'owner') {
+      const notif = {
+        id: uid('wn'),
+        owner_user_id: owner.id,
+        walkie_message_id: msg.id,
+        recipient_email: owner.email,
+        sender_name: msg.sender_name,
+        subject: isVoice
+          ? `🔊 New 24K Walkie-Talkie Voice Note from ${msg.sender_name}`
+          : `📡 New 24K Walkie-Talkie Dispatch from ${msg.sender_name}`,
+        has_voice_attachment: isVoice ? 1 : 0,
+        audio_url: msg.audio_data || '',
+        delivery_status: 'queued_smtp_setup',
+        delivery_detail: 'Logged in static mode. Live Node server sends SMTP email with voice attachment.',
+        created_at: msg.created_at,
+      };
+      store.walkie_email_notifications.unshift(notif);
+      emailNotified = { recipient: owner.email, status: notif.delivery_status, hasVoiceAttachment: isVoice };
+    } else if (owner && role === 'owner' && replyToEmail) {
+      const notif = {
+        id: uid('wn'),
+        owner_user_id: owner.id,
+        walkie_message_id: msg.id,
+        recipient_email: replyToEmail,
+        sender_name: msg.sender_name,
+        subject: isVoice
+          ? `🔊 ${owner.full_name} replied with a Voice Note`
+          : `📡 ${owner.full_name} replied to your Walkie-Talkie message`,
+        has_voice_attachment: isVoice ? 1 : 0,
+        audio_url: msg.audio_data || '',
+        delivery_status: 'queued_smtp_setup',
+        delivery_detail: 'Logged in static mode. Live Node server sends SMTP reply email with voice attachment.',
+        created_at: msg.created_at,
+      };
+      store.walkie_email_notifications.unshift(notif);
+      emailNotified = { recipient: replyToEmail, status: notif.delivery_status, hasVoiceAttachment: isVoice };
+    }
+
     saveStore(store);
     try {
       const bc = new BroadcastChannel(`24k-walkie-${ch}`);
       bc.postMessage({ type: 'transmission', payload: msg });
       bc.close();
     } catch {}
-    return { message: msg };
+    return { message: msg, email_notified: emailNotified };
+  }
+
+  if (cleanPath === '/api/me/walkie-notifications') {
+    const user = getCurrentUser(store);
+    if (!user) throw new Error('Authentication required');
+    return {
+      smtp_configured: Boolean(store.settings?.smtp_host && store.settings?.smtp_user),
+      account_email: user.email,
+      notifications: (store.walkie_email_notifications || []).filter((n: any) => n.owner_user_id === user.id),
+    };
+  }
+
+  if (cleanPath === '/api/admin/test-email' && method === 'POST') {
+    return { ok: true, messageId: 'static-preview-ok' };
   }
 
   // CONCIERGE ($3,997/MO DONE-FOR-YOU)

@@ -163,11 +163,30 @@ export function initDatabase() {
       channel_slug TEXT NOT NULL,
       owner_user_id TEXT,
       sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL DEFAULT '',
       sender_role TEXT NOT NULL DEFAULT 'public',
       sender_user_id TEXT,
+      reply_to_id TEXT NOT NULL DEFAULT '',
+      reply_to_name TEXT NOT NULL DEFAULT '',
+      reply_to_email TEXT NOT NULL DEFAULT '',
       audio_data TEXT NOT NULL DEFAULT '',
+      audio_url TEXT NOT NULL DEFAULT '',
       text_note TEXT NOT NULL DEFAULT '',
       duration_ms INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS walkie_email_notifications (
+      id TEXT PRIMARY KEY,
+      owner_user_id TEXT NOT NULL,
+      walkie_message_id TEXT NOT NULL,
+      recipient_email TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      has_voice_attachment INTEGER NOT NULL DEFAULT 0,
+      audio_url TEXT NOT NULL DEFAULT '',
+      delivery_status TEXT NOT NULL DEFAULT 'queued_smtp_setup',
+      delivery_detail TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -215,6 +234,22 @@ export function initDatabase() {
   if (!vcardCols.includes('avatar_position')) {
     db.exec("ALTER TABLE vcards ADD COLUMN avatar_position TEXT NOT NULL DEFAULT '50% 18%'");
   }
+  const walkieCols = (db.prepare('PRAGMA table_info(walkie_messages)').all() as Array<{ name: string }>).map((c) => c.name);
+  if (!walkieCols.includes('audio_url')) {
+    db.exec("ALTER TABLE walkie_messages ADD COLUMN audio_url TEXT NOT NULL DEFAULT ''");
+  }
+  if (!walkieCols.includes('sender_email')) {
+    db.exec("ALTER TABLE walkie_messages ADD COLUMN sender_email TEXT NOT NULL DEFAULT ''");
+  }
+  if (!walkieCols.includes('reply_to_id')) {
+    db.exec("ALTER TABLE walkie_messages ADD COLUMN reply_to_id TEXT NOT NULL DEFAULT ''");
+  }
+  if (!walkieCols.includes('reply_to_name')) {
+    db.exec("ALTER TABLE walkie_messages ADD COLUMN reply_to_name TEXT NOT NULL DEFAULT ''");
+  }
+  if (!walkieCols.includes('reply_to_email')) {
+    db.exec("ALTER TABLE walkie_messages ADD COLUMN reply_to_email TEXT NOT NULL DEFAULT ''");
+  }
 
   seedPlatformDefaults();
 
@@ -254,12 +289,19 @@ export function initDatabase() {
 }
 
 function ensureChintanaProfile() {
+  const passHash = bcrypt.hashSync('Amazinglife888$$$', 10);
   const existing = db.prepare("SELECT id FROM users WHERE lower(slug) = 'chintana' OR lower(email) = 'chintanavann@live.com'").get() as { id: string } | undefined;
-  if (existing) return;
+  if (existing) {
+    db.prepare('UPDATE users SET email = ?, password_hash = ? WHERE id = ?').run(
+      'chintanavann@live.com',
+      passHash,
+      existing.id
+    );
+    return;
+  }
 
   const chintanaId = 'mem-chintana-24k';
   const coachId = 'admin-coachg-24k';
-  const passHash = bcrypt.hashSync('Wealthiest7$', 10);
 
   db.prepare(`
     INSERT INTO users (id, email, password_hash, role, slug, full_name, referral_code, referred_by_user_id, billing_plan, subscription_status, subscription_price)

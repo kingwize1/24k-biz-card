@@ -36,6 +36,14 @@ import {
   getWalkieHistory,
 } from './services/walkie.js';
 import { runAntigravityAgentChat } from './services/geminiAgent.js';
+import {
+  saveUniversalWalkieAudio,
+  notifyOwnerOfWalkieMessage,
+  notifyVisitorOfOwnerReply,
+  getSmtpConfig,
+  isSmtpConfigured,
+  sendTestWalkieEmail,
+} from './services/emailNotify.js';
 
 initDatabase();
 
@@ -44,7 +52,7 @@ const PORT = Number(process.env.PORT || 4024);
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(cookieParser());
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '25mb' }));
 app.use(attachOptionalUser);
 
 // Static files (uploaded portraits + assets)
@@ -943,38 +951,162 @@ app.post('/api/walkie/:channel/speaking', (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/walkie/:channel/transmit', (req, res) => {
+app.post('/api/walkie/:channel/transmit', async (req, res) => {
   const channel = String(req.params.channel).toLowerCase();
-  const { sender_name, audio_data, text_note, duration_ms } = req.body || {};
+  const {
+    sender_name,
+    sender_email,
+    reply_to_id,
+    reply_to_name,
+    reply_to_email,
+    audio_data,
+    text_note,
+    duration_ms,
+  } = req.body || {};
 
-  const owner = db.prepare('SELECT id, referral_code FROM users WHERE lower(slug) = ?').get(channel) as any;
+  const owner = db
+    .prepare(`
+      SELECT u.id, u.email, u.full_name, u.referral_code, v.email_public, v.display_name
+      FROM users u
+      LEFT JOIN vcards v ON v.user_id = u.id
+      WHERE lower(u.slug) = ?
+    `)
+    .get(channel) as any;
+
   const role: 'owner' | 'member' | 'public' = req.user
-    ? (req.user.slug === channel || req.user.role === 'admin' && channel === 'global-24k' ? 'owner' : 'member')
+    ? (req.user.slug === channel || (req.user.role === 'admin' && channel === 'global-24k') ? 'owner' : 'member')
     : 'public';
 
+  const cleanSenderEmail = String(sender_email || req.user?.email || '').trim().toLowerCase().slice(0, 120);
+  if (role === 'public' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanSenderEmail)) {
+    res.status(400).json({ error: 'Please enter a valid email address so you receive reply notifications.' });
+    return;
+  }
+
+  // Resolve explicit Reply-To target (or auto-target latest visitor with email when owner replies)
+  let resolvedReplyId = String(reply_to_id || '').trim();
+  let resolvedReplyName = String(reply_to_name || '').trim().slice(0, 48);
+  let resolvedReplyEmail = String(reply_to_email || '').trim().toLowerCase().slice(0, 120);
+
+  if (resolvedReplyId && !resolvedReplyEmail) {
+    const targetMsg = db
+      .prepare('SELECT sender_name, sender_email FROM walkie_messages WHERE id = ?')
+      .get(resolvedReplyId) as { sender_name?: string; sender_email?: string } | undefined;
+    if (targetMsg) {
+      if (!resolvedReplyName) resolvedReplyName = targetMsg.sender_name || '';
+      if (targetMsg.sender_email) resolvedReplyEmail = targetMsg.sender_email;
+    }
+  } else if (role === 'owner' && !resolvedReplyEmail) {
+    const latestGuest = db
+      .prepare("SELECT id, sender_name, sender_email FROM walkie_messages WHERE channel_slug = ? AND sender_role != 'owner' AND sender_email != '' ORDER BY created_at DESC LIMIT 1")
+      .get(channel) as { id?: string; sender_name?: string; sender_email?: string } | undefined;
+    if (latestGuest?.sender_email) {
+      resolvedReplyId = latestGuest.id || '';
+      resolvedReplyName = latestGuest.sender_name || '';
+      resolvedReplyEmail = latestGuest.sender_email;
+    }
+  }
+
+  const msgId = uuidv4();
+  const safeSender = String(sender_name || req.user?.full_name || 'VIP Visitor').slice(0, 48);
+  const safeText = typeof text_note === 'string' ? text_note.slice(0, 500) : '';
+  const safeDuration = Number(duration_ms) || 0;
+
+  // Save & transcode incoming browser audio into universal all-browser MP3/WAV asset
+  const audioAsset =
+    typeof audio_data === 'string' && audio_data.startsWith('data:audio/')
+      ? saveUniversalWalkieAudio(msgId, audio_data)
+      : null;
+
   const msg = saveAndBroadcastWalkieTransmission({
+    id: msgId,
     channelSlug: channel,
     ownerUserId: owner?.id || null,
-    senderName: String(sender_name || req.user?.full_name || 'VIP Visitor').slice(0, 48),
+    senderName: safeSender,
+    senderEmail: cleanSenderEmail,
     senderRole: role,
     senderUserId: req.user?.id || null,
-    audioData: typeof audio_data === 'string' ? audio_data : '',
-    textNote: typeof text_note === 'string' ? text_note.slice(0, 500) : '',
-    durationMs: Number(duration_ms) || 0,
+    replyToId: resolvedReplyId,
+    replyToName: resolvedReplyName,
+    replyToEmail: resolvedReplyEmail,
+    audioData: audioAsset?.universalDataUrl || (typeof audio_data === 'string' ? audio_data : ''),
+    audioUrl: audioAsset?.publicUrl || '',
+    textNote: safeText,
+    durationMs: safeDuration,
   });
+
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers['x-forwarded-host'] || req.get('host') || `localhost:${PORT}`;
+  const baseUrl = `${proto}://${host}`;
+
+  // Bidirectional Email Notifications:
+  // 1) Public/Member -> Owner: email profile owner with voice note attached
+  // 2) Owner -> Public Visitor (Reply): email visitor with owner's voice/text reply attached!
+  let emailNotification: any = null;
+  if (owner && role !== 'owner') {
+    const recipientEmail = owner.email || owner.email_public;
+    if (recipientEmail) {
+      try {
+        emailNotification = await notifyOwnerOfWalkieMessage({
+          messageId: msgId,
+          ownerUserId: owner.id,
+          ownerEmail: recipientEmail,
+          ownerName: owner.full_name || owner.display_name || channel,
+          channelSlug: channel,
+          senderName: safeSender,
+          senderEmail: cleanSenderEmail,
+          textNote: safeText,
+          durationMs: safeDuration,
+          audioAsset,
+          baseUrl,
+        });
+      } catch {
+        // Non-blocking notification failure
+      }
+    }
+  } else if (owner && role === 'owner' && resolvedReplyEmail && resolvedReplyEmail !== owner.email?.toLowerCase()) {
+    try {
+      emailNotification = await notifyVisitorOfOwnerReply({
+        messageId: msgId,
+        ownerUserId: owner.id,
+        ownerName: owner.full_name || owner.display_name || safeSender,
+        ownerEmail: owner.email || owner.email_public,
+        channelSlug: channel,
+        visitorName: resolvedReplyName || 'Guest',
+        visitorEmail: resolvedReplyEmail,
+        textNote: safeText,
+        durationMs: safeDuration,
+        audioAsset,
+        baseUrl,
+      });
+    } catch {
+      // Non-blocking notification failure
+    }
+  }
 
   recordTrackifyEvent({
     owner_user_id: owner?.id || req.user?.id || null,
     affiliate_code: owner?.referral_code || '',
     event_type: 'walkie_ptt',
-    target_label: `PTT ${audio_data ? 'Voice' : 'Text'} on ${channel}`,
+    target_label: `PTT ${audioAsset ? 'Voice' : 'Text'} on ${channel}`,
     target_url: `/u/${channel}`,
     referrer_url: req.get('referer') || '',
     ip_address: getClientIp(req),
     user_agent: req.get('user-agent') || '',
   });
 
-  res.status(201).json({ message: msg });
+  res.status(201).json({ message: msg, email_notified: emailNotification });
+});
+
+app.get('/api/me/walkie-notifications', requireAuth, (req, res) => {
+  const notifications = db
+    .prepare('SELECT * FROM walkie_email_notifications WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 30')
+    .all(req.user!.id);
+  res.json({
+    smtp_configured: isSmtpConfigured(),
+    account_email: req.user!.email,
+    notifications,
+  });
 });
 
 // =========================================================================
@@ -1143,6 +1275,11 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     trackify,
     settings: {
       trackify_discord_webhook: webhookSetting?.value || '',
+      smtp_host: getSmtpConfig().host,
+      smtp_port: getSmtpConfig().port,
+      smtp_user: getSmtpConfig().user,
+      smtp_from: getSmtpConfig().from,
+      smtp_configured: isSmtpConfigured(),
       platform_fee_one_time: 299,
       monthly_alt_price: 29,
       tier_payouts: AFFILIATE_TIER_PAYOUTS,
@@ -1151,13 +1288,36 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
 });
 
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
-  const { trackify_discord_webhook } = req.body || {};
-  if (trackify_discord_webhook !== undefined) {
-    db.prepare(
-      "INSERT OR REPLACE INTO platform_settings (key, value, updated_at) VALUES ('trackify_discord_webhook', ?, datetime('now'))"
-    ).run(String(trackify_discord_webhook).trim());
+  const {
+    trackify_discord_webhook,
+    smtp_host,
+    smtp_port,
+    smtp_user,
+    smtp_pass,
+    smtp_from,
+  } = req.body || {};
+  const upsert = db.prepare(
+    "INSERT OR REPLACE INTO platform_settings (key, value, updated_at) VALUES (?, ?, datetime('now'))"
+  );
+  if (trackify_discord_webhook !== undefined) upsert.run('trackify_discord_webhook', String(trackify_discord_webhook).trim());
+  if (smtp_host !== undefined) upsert.run('smtp_host', String(smtp_host).trim());
+  if (smtp_port !== undefined) upsert.run('smtp_port', String(smtp_port).trim());
+  if (smtp_user !== undefined) upsert.run('smtp_user', String(smtp_user).trim());
+  if (smtp_pass !== undefined && String(smtp_pass).trim()) upsert.run('smtp_pass', String(smtp_pass).trim());
+  if (smtp_from !== undefined) upsert.run('smtp_from', String(smtp_from).trim());
+  res.json({ ok: true, smtp_configured: isSmtpConfigured() });
+});
+
+app.post('/api/admin/test-email', requireAdmin, async (req, res) => {
+  const toEmail = String(req.body?.to_email || req.user!.email).trim();
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers['x-forwarded-host'] || req.get('host') || `localhost:${PORT}`;
+  try {
+    const result = await sendTestWalkieEmail(toEmail, `${proto}://${host}`);
+    res.json(result);
+  } catch (err: any) {
+    res.status(400).json({ error: err?.message || 'Test email failed.' });
   }
-  res.json({ ok: true });
 });
 
 // Serve built SPA in production (handles all deep links like /u/coachg, /u/kingwize, /dashboard)

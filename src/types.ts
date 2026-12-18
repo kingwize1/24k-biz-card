@@ -292,8 +292,13 @@ export interface WalkieMessage {
   id: string;
   channel_slug: string;
   sender_name: string;
+  sender_email?: string;
   sender_role: 'owner' | 'member' | 'public';
+  reply_to_id?: string;
+  reply_to_name?: string;
+  reply_to_email?: string;
   audio_data?: string;
+  audio_url?: string;
   text_note?: string;
   duration_ms?: number;
   created_at: string;
