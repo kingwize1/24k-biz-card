@@ -465,97 +465,519 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
       // ================================================================
       // TEMPLATE 5: PLATINUM FROSTED PRISM (Liquid Brushed Titanium Glass)
       // ================================================================
-      return (
-        <div
-          className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-slate-100 [container-type:inline-size]"
-          style={{
-            background: 'linear-gradient(135deg, #27303f 0%, #151a23 48%, #0b0e14 100%)',
-            border: '1.5px solid rgba(226, 232, 240, 0.34)',
-            boxShadow: '0 28px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.32)',
-          }}
-        >
+      if (tpl === 'titanium-glass') {
+        return (
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-slate-100 [container-type:inline-size]"
             style={{
-              background:
-                'linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 34%, transparent 52%, rgba(212,175,55,0.08) 100%)',
+              background: 'linear-gradient(135deg, #27303f 0%, #151a23 48%, #0b0e14 100%)',
+              border: '1.5px solid rgba(226, 232, 240, 0.34)',
+              boxShadow: '0 28px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.32)',
             }}
-          />
-
-          <div className="absolute top-[8%] right-[4.8%] bottom-[8%] w-[32%] rounded-[14px] overflow-hidden border border-white/25 shadow-2xl bg-[#0e121a]">
-            <img
-              src={assetUrl(vcard.portrait_url || '/assets/kingwize-machine.jpg')}
-              alt={vcard.display_name}
-              crossOrigin="anonymous"
-              className="w-full h-full object-cover object-top scale-[1.12] origin-top"
-            />
+          >
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(15,19,26,0.06) 0%, transparent 45%, rgba(11,14,20,0.68) 84%, rgba(11,14,20,0.92) 100%)',
+                  'linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 34%, transparent 52%, rgba(212,175,55,0.08) 100%)',
               }}
             />
+
+            <div className="absolute top-[8%] right-[4.8%] bottom-[8%] w-[32%] rounded-[14px] overflow-hidden border border-white/25 shadow-2xl bg-[#0e121a]">
+              <img
+                src={assetUrl(vcard.portrait_url || '/assets/kingwize-machine.jpg')}
+                alt={vcard.display_name}
+                crossOrigin="anonymous"
+                className="w-full h-full object-cover object-top scale-[1.12] origin-top"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(15,19,26,0.06) 0%, transparent 45%, rgba(11,14,20,0.68) 84%, rgba(11,14,20,0.92) 100%)',
+                }}
+              />
+            </div>
+
+            <div className="relative z-10 h-full w-[62%] p-[5.5%] flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-[1.5cqw]">
+                <Emblem24K compact />
+                <span
+                  className="px-[1.8cqw] py-[0.4cqw] rounded-full bg-white/10 border border-white/20 font-mono-lux tracking-[0.18em] uppercase text-slate-200"
+                  style={{ fontSize: '1.55cqw' }}
+                >
+                  TITANIUM · 24K
+                </span>
+              </div>
+
+              <div className="my-auto py-[1.2cqw]">
+                <div
+                  className="font-display-lux font-bold tracking-[0.07em] uppercase text-white leading-tight truncate"
+                  style={{ fontSize: '3.6cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div
+                  className="tracking-[0.12em] uppercase text-slate-300 mt-[0.6cqw] line-clamp-2 leading-[1.3]"
+                  style={{ fontSize: '1.75cqw' }}
+                >
+                  {joinedTitles}
+                </div>
+                <div
+                  className="font-mono-lux tracking-[0.15em] text-[#e5c158] mt-[0.8cqw] uppercase truncate"
+                  style={{ fontSize: '1.75cqw' }}
+                >
+                  {vcard.company}
+                </div>
+              </div>
+
+              <div className="flex items-end justify-between gap-[1.5cqw]">
+                <div className="flex flex-col gap-[0.75cqw] text-slate-200 min-w-0 flex-1" style={{ fontSize: '2.05cqw' }}>
+                  {vcard.phone && (
+                    <div className="flex items-center gap-[1.2cqw]">
+                      <Phone className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                      <span className="truncate">{vcard.phone}</span>
+                    </div>
+                  )}
+                  {vcard.website && (
+                    <div className="flex items-center gap-[1.2cqw]">
+                      <Globe className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                      <span className="truncate">{vcard.website}</span>
+                    </div>
+                  )}
+                  {vcard.linkedin && (
+                    <div className="flex items-center gap-[1.2cqw]">
+                      <Linkedin className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                      <span className="truncate">{vcard.linkedin}</span>
+                    </div>
+                  )}
+                </div>
+                <div
+                  className="bg-white rounded-[8px] p-[0.9cqw] shadow-lg shrink-0"
+                  style={{ width: '13cqw', height: '13cqw' }}
+                >
+                  <QRCodeSVG value={qrValue} size={96} className="w-full h-full" bgColor="#ffffff" fgColor="#0f172a" />
+                </div>
+              </div>
+            </div>
           </div>
+        );
+      }
 
-          <div className="relative z-10 h-full w-[62%] p-[5.5%] flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-[1.5cqw]">
-              <Emblem24K compact />
-              <span
-                className="px-[1.8cqw] py-[0.4cqw] rounded-full bg-white/10 border border-white/20 font-mono-lux tracking-[0.18em] uppercase text-slate-200"
-                style={{ fontSize: '1.55cqw' }}
-              >
-                TITANIUM · 24K
-              </span>
+      // ================================================================
+      // TEMPLATE 6: MIDNIGHT SAPPHIRE SOVEREIGN (Royal Cobalt & 24K Gold)
+      // ================================================================
+      if (tpl === 'sapphire-sovereign') {
+        return (
+          <div
+            className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-blue-50 [container-type:inline-size]"
+            style={{
+              background: 'radial-gradient(ellipse at 18% 15%, #163b7a 0%, #08193b 52%, #040b1d 100%)',
+              border: '1.5px solid rgba(212, 175, 55, 0.52)',
+              boxShadow: '0 28px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(147,197,253,0.24)',
+            }}
+          >
+            <div className="absolute top-0 right-0 bottom-0 w-[39%] overflow-hidden">
+              <img
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
+                alt={vcard.display_name}
+                crossOrigin="anonymous"
+                className="w-full h-full object-cover object-top"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(90deg, #061430 0%, rgba(6,20,48,0.8) 18%, rgba(6,20,48,0.18) 44%, rgba(0,0,0,0.12) 100%)',
+                }}
+              />
             </div>
 
-            <div className="my-auto py-[1.2cqw]">
-              <div
-                className="font-display-lux font-bold tracking-[0.07em] uppercase text-white leading-tight truncate"
-                style={{ fontSize: '3.6cqw' }}
-              >
-                {vcard.display_name}
+            <div className="relative z-10 h-full w-[63%] p-[5.5%] flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-[1.5cqw]">
+                <Emblem24K compact />
+                <span
+                  className="px-[1.8cqw] py-[0.4cqw] rounded-full bg-blue-400/15 border border-blue-300/35 font-mono-lux tracking-[0.18em] uppercase text-blue-200"
+                  style={{ fontSize: '1.55cqw' }}
+                >
+                  SAPPHIRE · 24K
+                </span>
               </div>
-              <div
-                className="tracking-[0.12em] uppercase text-slate-300 mt-[0.6cqw] line-clamp-2 leading-[1.3]"
-                style={{ fontSize: '1.75cqw' }}
-              >
-                {joinedTitles}
+
+              <div className="my-auto py-[1.2cqw]">
+                <div className="font-mono-lux uppercase tracking-[0.2em] text-[#e5c158] truncate" style={{ fontSize: '1.65cqw' }}>
+                  {vcard.company || 'SOVEREIGN EDITION'}
+                </div>
+                <div
+                  className="font-display-lux font-bold tracking-[0.06em] uppercase text-white leading-tight truncate mt-[0.4cqw]"
+                  style={{ fontSize: '3.6cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div
+                  className="tracking-[0.12em] uppercase text-blue-200/85 mt-[0.6cqw] line-clamp-2 leading-[1.3]"
+                  style={{ fontSize: '1.75cqw' }}
+                >
+                  {joinedTitles}
+                </div>
               </div>
-              <div
-                className="font-mono-lux tracking-[0.15em] text-[#e5c158] mt-[0.8cqw] uppercase truncate"
-                style={{ fontSize: '1.75cqw' }}
-              >
-                {vcard.company}
+
+              <div className="flex flex-col gap-[0.8cqw] text-blue-100/95" style={{ fontSize: '2.15cqw' }}>
+                {vcard.phone && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Phone className="w-[2.2cqw] h-[2.2cqw] text-[#e5c158] shrink-0" />
+                    <span className="truncate">{vcard.phone}</span>
+                  </div>
+                )}
+                {vcard.website && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Globe className="w-[2.2cqw] h-[2.2cqw] text-[#e5c158] shrink-0" />
+                    <span className="truncate">{vcard.website}</span>
+                  </div>
+                )}
+                {vcard.linkedin && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Linkedin className="w-[2.2cqw] h-[2.2cqw] text-[#e5c158] shrink-0" />
+                    <span className="truncate">{vcard.linkedin}</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-end justify-between gap-[1.5cqw]">
-              <div className="flex flex-col gap-[0.75cqw] text-slate-200 min-w-0 flex-1" style={{ fontSize: '2.05cqw' }}>
+            <div
+              className="absolute bottom-[6.5%] right-[4.5%] z-20 bg-white rounded-[10px] p-[1.2cqw] shadow-2xl border border-[#e5c158]/60"
+              style={{ width: '16%', aspectRatio: '1 / 1' }}
+            >
+              <QRCodeSVG value={qrValue} size={120} className="w-full h-full" bgColor="#ffffff" fgColor="#08193b" />
+            </div>
+          </div>
+        );
+      }
+
+      // ================================================================
+      // TEMPLATE 7: IMPERIAL AMETHYST VELVET (Regal Plum & Champagne Gold)
+      // ================================================================
+      if (tpl === 'amethyst-royale') {
+        return (
+          <div
+            className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-purple-50 [container-type:inline-size]"
+            style={{
+              background: 'radial-gradient(ellipse at 22% 82%, rgba(147, 51, 234, 0.34) 0%, #1c092e 50%, #0c0416 100%)',
+              border: '1.5px solid rgba(216, 180, 254, 0.38)',
+              boxShadow: '0 28px 60px rgba(0,0,0,0.75), inset 0 1px 0 rgba(243,232,255,0.2)',
+            }}
+          >
+            <div className="absolute top-[6%] right-[4.5%] bottom-[6%] w-[33%] rounded-t-[999px] rounded-b-[14px] overflow-hidden border border-[#f0cf7b]/55 shadow-2xl">
+              <img
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
+                alt={vcard.display_name}
+                crossOrigin="anonymous"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#120520]/80 via-transparent to-transparent" />
+            </div>
+
+            <div className="relative z-10 h-full w-[60%] p-[5.5%] flex flex-col justify-between">
+              <div className="flex items-center gap-[1.8cqw]">
+                <Emblem24K compact />
+                <span className="uppercase tracking-[0.2em] text-purple-200/80 font-mono-lux truncate" style={{ fontSize: '1.55cqw' }}>
+                  AMETHYST ROYALE
+                </span>
+              </div>
+
+              <div className="my-auto py-[1.2cqw]">
+                <div className="font-serif-lux italic text-[#f0cf7b] truncate" style={{ fontSize: '2.4cqw' }}>
+                  {vcard.company || 'IMPERIAL COLLECTIVE'}
+                </div>
+                <div
+                  className="font-display-lux font-extrabold tracking-[0.06em] uppercase text-white leading-tight truncate mt-[0.3cqw]"
+                  style={{ fontSize: '3.7cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div
+                  className="mt-[0.7cqw] tracking-[0.14em] uppercase text-purple-200/85 line-clamp-2 leading-[1.3]"
+                  style={{ fontSize: '1.75cqw' }}
+                >
+                  {joinedTitles}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[0.8cqw] text-purple-100/90" style={{ fontSize: '2.1cqw' }}>
+                {vcard.phone && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Phone className="w-[2.2cqw] h-[2.2cqw] text-[#f0cf7b] shrink-0" />
+                    <span className="truncate">{vcard.phone}</span>
+                  </div>
+                )}
+                {vcard.website && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Globe className="w-[2.2cqw] h-[2.2cqw] text-[#f0cf7b] shrink-0" />
+                    <span className="truncate">{vcard.website}</span>
+                  </div>
+                )}
+                {vcard.linkedin && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Linkedin className="w-[2.2cqw] h-[2.2cqw] text-[#f0cf7b] shrink-0" />
+                    <span className="truncate">{vcard.linkedin}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div
+              className="absolute bottom-[7.5%] right-[6%] z-20 bg-white rounded-[9px] p-[1cqw] shadow-xl border border-[#f0cf7b]/50"
+              style={{ width: '14.5%', aspectRatio: '1 / 1' }}
+            >
+              <QRCodeSVG value={qrValue} size={120} className="w-full h-full" bgColor="#ffffff" fgColor="#1c092e" />
+            </div>
+          </div>
+        );
+      }
+
+      // ================================================================
+      // TEMPLATE 8: ROSE GOLD SILK COUTURE (Blushed Rose Gold Satin)
+      // ================================================================
+      if (tpl === 'rosegold-blush') {
+        return (
+          <div
+            className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-[#281512] [container-type:inline-size]"
+            style={{
+              background: 'linear-gradient(135deg, #fff5f2 0%, #f5dcd3 48%, #e2b4a6 100%)',
+              border: '1.5px solid rgba(181, 103, 86, 0.52)',
+              boxShadow: '0 26px 55px rgba(45, 18, 12, 0.24), inset 0 1px 0 rgba(255,255,255,0.88)',
+            }}
+          >
+            <div className="absolute top-[6%] right-[4.5%] bottom-[6%] w-[33%] rounded-[16px] overflow-hidden border border-[#b56756]/55 shadow-lg">
+              <img
+                src={assetUrl(vcard.portrait_url || '/assets/chintana-portrait.jpg')}
+                alt={vcard.display_name}
+                crossOrigin="anonymous"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+
+            <div className="relative z-10 h-full w-[60%] p-[5.5%] flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-[1.5cqw]">
+                <Emblem24K light compact />
+                <span
+                  className="px-[1.8cqw] py-[0.4cqw] rounded-full bg-[#b56756]/12 border border-[#b56756]/35 font-mono-lux tracking-[0.16em] uppercase text-[#8f493b]"
+                  style={{ fontSize: '1.5cqw' }}
+                >
+                  ROSE GOLD · 24K
+                </span>
+              </div>
+
+              <div className="my-auto py-[1cqw]">
+                <div className="uppercase tracking-[0.2em] text-[#9b5444] font-semibold truncate" style={{ fontSize: '1.65cqw' }}>
+                  {vcard.company || 'COUTURE EDITION'}
+                </div>
+                <div
+                  className="font-serif-lux font-semibold leading-[1.06] text-[#23120f] mt-[0.4cqw] truncate"
+                  style={{ fontSize: '4.4cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div className="h-[1px] w-[11cqw] bg-gradient-to-r from-[#b56756] to-transparent my-[1cqw]" />
+                <div
+                  className="uppercase tracking-[0.12em] text-[#6d4238] line-clamp-2 leading-[1.3]"
+                  style={{ fontSize: '1.7cqw' }}
+                >
+                  {joinedTitles}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[0.8cqw] text-[#3a201b]" style={{ fontSize: '2.1cqw' }}>
                 {vcard.phone && (
                   <div className="flex items-center gap-[1.2cqw]">
-                    <Phone className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                    <Phone className="w-[2.2cqw] h-[2.2cqw] text-[#a65747] shrink-0" />
                     <span className="truncate">{vcard.phone}</span>
                   </div>
                 )}
                 {vcard.website && (
                   <div className="flex items-center gap-[1.2cqw]">
-                    <Globe className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                    <Globe className="w-[2.2cqw] h-[2.2cqw] text-[#a65747] shrink-0" />
                     <span className="truncate">{vcard.website}</span>
                   </div>
                 )}
                 {vcard.linkedin && (
                   <div className="flex items-center gap-[1.2cqw]">
-                    <Linkedin className="w-[2.1cqw] h-[2.1cqw] text-slate-300 shrink-0" />
+                    <Linkedin className="w-[2.2cqw] h-[2.2cqw] text-[#a65747] shrink-0" />
                     <span className="truncate">{vcard.linkedin}</span>
                   </div>
                 )}
               </div>
+            </div>
+
+            <div
+              className="absolute bottom-[7.5%] right-[6%] z-20 bg-white rounded-[9px] p-[1cqw] shadow-md border border-[#b56756]/45"
+              style={{ width: '14.5%', aspectRatio: '1 / 1' }}
+            >
+              <QRCodeSVG value={qrValue} size={120} className="w-full h-full" bgColor="#ffffff" fgColor="#281512" />
+            </div>
+          </div>
+        );
+      }
+
+      // ================================================================
+      // TEMPLATE 9: BURNISHED COPPER & OBSIDIAN (Espresso Bronze & Amber)
+      // ================================================================
+      if (tpl === 'bronze-imperial') {
+        return (
+          <div
+            className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-orange-50 [container-type:inline-size]"
+            style={{
+              background: 'radial-gradient(ellipse at 16% 18%, #613017 0%, #241209 50%, #0f0703 100%)',
+              border: '1.5px solid rgba(229, 164, 103, 0.5)',
+              boxShadow: '0 28px 60px rgba(0,0,0,0.74), inset 0 1px 0 rgba(254,215,170,0.22)',
+            }}
+          >
+            <div
+              className="absolute top-0 right-0 bottom-0 w-[41%] overflow-hidden"
+              style={{ clipPath: 'polygon(14% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
+            >
+              <img
+                src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
+                alt={vcard.display_name}
+                crossOrigin="anonymous"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#1c0e07]/90 via-transparent to-black/20" />
+            </div>
+
+            <div className="relative z-10 h-full w-[59%] p-[5.5%] flex flex-col justify-between">
+              <div className="flex items-center gap-[1.8cqw]">
+                <Emblem24K compact />
+                <span className="uppercase tracking-[0.2em] text-[#f0ba84] font-mono-lux truncate" style={{ fontSize: '1.55cqw' }}>
+                  BRONZE IMPERIAL
+                </span>
+              </div>
+
+              <div className="my-auto py-[1.2cqw]">
+                <div
+                  className="font-display-lux font-bold tracking-[0.06em] uppercase text-white leading-tight truncate"
+                  style={{ fontSize: '3.6cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div
+                  className="uppercase tracking-[0.12em] text-[#f0ba84] mt-[0.6cqw] line-clamp-2 leading-[1.3]"
+                  style={{ fontSize: '1.75cqw' }}
+                >
+                  {joinedTitles}
+                </div>
+                {vcard.company && (
+                  <div className="mt-[0.8cqw] font-mono-lux uppercase tracking-[0.16em] text-amber-200/85 truncate" style={{ fontSize: '1.65cqw' }}>
+                    {vcard.company}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-[0.8cqw] text-orange-100/90" style={{ fontSize: '2.1cqw' }}>
+                {vcard.phone && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Phone className="w-[2.2cqw] h-[2.2cqw] text-[#e5a467] shrink-0" />
+                    <span className="truncate">{vcard.phone}</span>
+                  </div>
+                )}
+                {vcard.website && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Globe className="w-[2.2cqw] h-[2.2cqw] text-[#e5a467] shrink-0" />
+                    <span className="truncate">{vcard.website}</span>
+                  </div>
+                )}
+                {vcard.linkedin && (
+                  <div className="flex items-center gap-[1.3cqw]">
+                    <Linkedin className="w-[2.2cqw] h-[2.2cqw] text-[#e5a467] shrink-0" />
+                    <span className="truncate">{vcard.linkedin}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div
+              className="absolute bottom-[6.5%] right-[4.5%] z-20 bg-white rounded-[10px] p-[1.2cqw] shadow-2xl border border-[#e5a467]/60"
+              style={{ width: '16%', aspectRatio: '1 / 1' }}
+            >
+              <QRCodeSVG value={qrValue} size={120} className="w-full h-full" bgColor="#ffffff" fgColor="#241209" />
+            </div>
+          </div>
+        );
+      }
+
+      // ================================================================
+      // TEMPLATE 10: ARCTIC FROST & WHITE GOLD (Glacier Ceramic Pearl)
+      // ================================================================
+      return (
+        <div
+          className="relative w-full h-full rounded-[18px] overflow-hidden select-none text-slate-900 [container-type:inline-size]"
+          style={{
+            background: 'linear-gradient(135deg, #ffffff 0%, #ebf3fb 52%, #d5e4f5 100%)',
+            border: '1.5px solid rgba(100, 116, 139, 0.38)',
+            boxShadow: '0 26px 55px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255,255,255,0.95)',
+          }}
+        >
+          <div className="absolute left-[4.8%] top-[8%] bottom-[8%] w-[30%] rounded-[14px] overflow-hidden border border-slate-300 shadow-lg">
+            <img
+              src={assetUrl(vcard.portrait_url || '/assets/coachg-portrait.jpg')}
+              alt={vcard.display_name}
+              crossOrigin="anonymous"
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+
+          <div className="relative z-10 ml-[38.5%] h-full py-[6.5%] pr-[4.5%] flex flex-col justify-between">
+            <div className="flex items-start justify-between gap-[2cqw]">
+              <div className="min-w-0 flex-1">
+                <div className="uppercase tracking-[0.22em] text-blue-700 font-semibold truncate" style={{ fontSize: '1.7cqw' }}>
+                  {vcard.company || 'ARCTIC WHITE GOLD'}
+                </div>
+                <div
+                  className="font-display-lux font-bold leading-[1.08] text-slate-900 mt-[0.5cqw] truncate"
+                  style={{ fontSize: '4.1cqw' }}
+                >
+                  {vcard.display_name}
+                </div>
+                <div className="h-[1px] w-[10cqw] bg-gradient-to-r from-blue-600 to-transparent my-[1.1cqw]" />
+                <div
+                  className="uppercase tracking-[0.12em] text-slate-600 leading-[1.3] line-clamp-2"
+                  style={{ fontSize: '1.7cqw' }}
+                >
+                  {joinedTitles}
+                </div>
+              </div>
+              <div className="shrink-0">
+                <Emblem24K light compact />
+              </div>
+            </div>
+
+            <div className="flex items-end justify-between gap-[2cqw]">
+              <div className="flex flex-col gap-[0.8cqw] text-slate-700 min-w-0 flex-1" style={{ fontSize: '2.1cqw' }}>
+                {vcard.phone && (
+                  <div className="flex items-center gap-[1.2cqw]">
+                    <Phone className="w-[2.2cqw] h-[2.2cqw] text-blue-600 shrink-0" />
+                    <span className="truncate">{vcard.phone}</span>
+                  </div>
+                )}
+                {vcard.website && (
+                  <div className="flex items-center gap-[1.2cqw]">
+                    <Globe className="w-[2.2cqw] h-[2.2cqw] text-blue-600 shrink-0" />
+                    <span className="truncate">{vcard.website}</span>
+                  </div>
+                )}
+                {vcard.linkedin && (
+                  <div className="flex items-center gap-[1.2cqw]">
+                    <Linkedin className="w-[2.2cqw] h-[2.2cqw] text-blue-600 shrink-0" />
+                    <span className="truncate">{vcard.linkedin}</span>
+                  </div>
+                )}
+              </div>
+
               <div
-                className="bg-white rounded-[8px] p-[0.9cqw] shadow-lg shrink-0"
-                style={{ width: '13cqw', height: '13cqw' }}
+                className="bg-white rounded-[9px] p-[1.1cqw] shadow-md border border-slate-300 shrink-0"
+                style={{ width: '15.5cqw', height: '15.5cqw' }}
               >
-                <QRCodeSVG value={qrValue} size={96} className="w-full h-full" bgColor="#ffffff" fgColor="#0f172a" />
+                <QRCodeSVG value={qrValue} size={120} className="w-full h-full" bgColor="#ffffff" fgColor="#0f172a" />
               </div>
             </div>
           </div>
@@ -564,21 +986,34 @@ export const LuxuryVCard = forwardRef<HTMLDivElement, LuxuryVCardProps>(
     };
 
     // Back face of 3D Flippable Card
+    const isLightBack = tpl === 'champagne-atelier' || tpl === 'rosegold-blush' || tpl === 'arctic-pearl';
+    const backBg =
+      tpl === 'champagne-atelier'
+        ? 'linear-gradient(145deg, #f9f4ea 0%, #e7dac2 100%)'
+        : tpl === 'rosegold-blush'
+        ? 'linear-gradient(145deg, #fff5f2 0%, #e5bbb0 100%)'
+        : tpl === 'arctic-pearl'
+        ? 'linear-gradient(145deg, #ffffff 0%, #d8e6f5 100%)'
+        : tpl === 'sapphire-sovereign'
+        ? 'linear-gradient(145deg, #102b5e 0%, #050f24 100%)'
+        : tpl === 'amethyst-royale'
+        ? 'linear-gradient(145deg, #2b1045 0%, #0e041a 100%)'
+        : tpl === 'bronze-imperial'
+        ? 'linear-gradient(145deg, #3b1d0d 0%, #120804 100%)'
+        : 'linear-gradient(145deg, #171512 0%, #0b0a08 100%)';
+
     const renderBackFace = () => (
       <div
         className="relative w-full h-full rounded-[18px] overflow-hidden select-none flex flex-col justify-between p-[5.5%] [container-type:inline-size]"
         style={{
-          background:
-            tpl === 'champagne-atelier'
-              ? 'linear-gradient(145deg, #f9f4ea 0%, #e7dac2 100%)'
-              : 'linear-gradient(145deg, #171512 0%, #0b0a08 100%)',
+          background: backBg,
           border: '1.5px solid rgba(212, 175, 55, 0.48)',
           boxShadow: '0 28px 60px rgba(0,0,0,0.7)',
-          color: tpl === 'champagne-atelier' ? '#1a1510' : '#f8f5ef',
+          color: isLightBack ? '#1a1510' : '#f8f5ef',
         }}
       >
         <div className="flex items-center justify-between">
-          <Emblem24K compact light={tpl === 'champagne-atelier'} />
+          <Emblem24K compact light={isLightBack} />
           <div className="flex items-center gap-[1cqw] font-mono-lux uppercase tracking-[0.18em] opacity-75" style={{ fontSize: '1.8cqw' }}>
             <Sparkles className="w-[2.2cqw] h-[2.2cqw] text-[#d4af37]" />
             <span>VERIFIED 24K IDENTITY</span>

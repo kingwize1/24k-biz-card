@@ -7,7 +7,7 @@
  */
 import { assetUrl } from './assets';
 
-const STORE_KEY = '24k_bizcard_static_db_v6';
+const STORE_KEY = '24k_bizcard_static_db_v7';
 const SESSION_KEY = '24k_static_session_uid';
 const STATIC_TIER_PAYOUTS: Record<number, number> = { 1: 100, 2: 50, 3: 25, 4: 15, 5: 10 };
 const STATIC_TIER_LABELS: Record<number, string> = {
@@ -103,6 +103,7 @@ function createSeedStore() {
 
   const coachId = 'admin-coachg-24k';
   const kingId = 'admin-kingwize-24k';
+  const chintanaId = 'mem-chintana-24k';
 
   const users: any[] = [
     {
@@ -146,6 +147,7 @@ function createSeedStore() {
     { id: 'mem-nova', email: 'nova@solarismedia.co', password: '24KMember2026!', role: 'member', slug: 'nova', full_name: 'Nova Sinclair', referral_code: '24K-NOVA', referred_by_user_id: 'mem-dante', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(70) },
     { id: 'mem-roman', email: 'roman@vanguardhq.io', password: '24KMember2026!', role: 'member', slug: 'roman', full_name: 'Roman Kael', referral_code: '24K-ROMAN', referred_by_user_id: 'mem-nova', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(50) },
     { id: 'mem-zara', email: 'zara@meridianfund.com', password: '24KMember2026!', role: 'member', slug: 'zara', full_name: 'Zara Chen', referral_code: '24K-ZARA', referred_by_user_id: 'mem-roman', billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(30) },
+    { id: chintanaId, email: 'chintanavann@live.com', password: 'Wealthiest7$', role: 'member', slug: 'chintana', full_name: 'Chintana Ketsongkhram', referral_code: '24K-CHINTANA', referred_by_user_id: coachId, billing_plan: 'one_time', subscription_status: 'active', subscription_price: 299, affiliate_balance: 0, affiliate_total_earned: 0, created_at: isoAgo(12) },
   ];
 
   const vcards: Record<string, any> = {
@@ -201,9 +203,36 @@ function createSeedStore() {
       walkie_channel_code: 'CH-24K-WIZE',
       walkie_status: 'online',
     },
+    [chintanaId]: {
+      user_id: chintanaId,
+      template_id: 'crimson-monarch',
+      display_name: 'CHINTANA KETSONGKHRAM',
+      title_line_1: 'TRADITION · CULTURE · GRACE',
+      title_line_2: 'UNITY · KINDNESS',
+      title_line_3: 'INSPIRATION',
+      company: "THAILAND'S PRIDE · VFOX ISLAND",
+      tagline: 'Honoring Our Past · Celebrating Our Present · Inspiring Our Future',
+      bio: 'Chintana Ketsongkhram — Celebrating tradition, culture, and grace. Honoring our past, celebrating our present, and inspiring our future through unity, kindness, and inspiration.',
+      phone: '+1 (561) 543-3808',
+      email_public: 'chintanavann@live.com',
+      website: 'vfoxisland.com/',
+      linkedin: 'linkedin.com/in/vfoxisland',
+      instagram: '@chintanakindness',
+      location: 'Palm Beach, FL · Thailand · Global',
+      portrait_url: '/assets/chintana-portrait.jpg',
+      avatar_url: '/assets/chintana-avatar.jpg',
+      avatar_position: '50% 15%',
+      badge_label: '24K Biz Card',
+      accent_color: '#e8b4a2',
+      qr_target_url: '',
+      walkie_enabled: 1,
+      walkie_channel_code: 'CH-24K-CHINTANA',
+      walkie_status: 'online',
+    },
   };
 
   for (const u of users.slice(2)) {
+    if (vcards[u.id]) continue;
     vcards[u.id] = {
       user_id: u.id,
       template_id: u.slug === 'elena' ? 'champagne-atelier' : u.slug === 'marcus' ? 'royal-emerald' : u.slug === 'aria' ? 'titanium-glass' : 'obsidian-24k',
@@ -248,6 +277,10 @@ function createSeedStore() {
     { id: 'lnk-kw-3', user_id: kingId, position: 3, title: 'Implemento AI — Creative & AI Agent Workspace', url: 'https://implemento.ai/', category: 'website', description: 'AI agent studio connecting prompt engineering, visual systems, and scalable data pipelines.', preview_image: '/assets/kingwize-data.jpg', favicon_url: 'https://www.google.com/s2/favicons?domain=implemento.ai&sz=64', domain: 'implemento.ai', youtube_id: '', badge_text: 'AI Studio', clicks_count: 147 },
     { id: 'lnk-kw-4', user_id: kingId, position: 4, title: 'Think Big Or Die Trying — Official Executive Portfolio', url: 'https://www.thinkbigordietrying.com', category: 'website', description: 'Explore all 8 digital properties including JetBlack Card, VFox Island, CovalPro & Tootlio.', preview_image: '/assets/kingwize-machine.jpg', favicon_url: '', domain: 'thinkbigordietrying.com', youtube_id: '', badge_text: 'Official Portfolio', clicks_count: 238 },
     { id: 'lnk-kw-5', user_id: kingId, position: 5, title: 'Launch Your 24K Biz Card ($100 / 3 Signups)', url: '/?ref=24K-KINGWIZE', category: 'affiliate', description: 'Join Darien Baker / King Wize’s 5-tier 24K Biz Card network and earn $100 every 3 signups.', preview_image: '/assets/kingwize-portrait.jpg', favicon_url: '', domain: '24kbizcard.com', youtube_id: '', badge_text: '5-Tier Partner Link', clicks_count: 162 },
+
+    { id: 'lnk-ch-1', user_id: chintanaId, position: 1, title: 'Instagram', url: 'https://www.instagram.com/chintanakindness?jplx=MXRzZHQ5ZG51dmYxYg==', category: 'social', description: '@chintanakindness • Unity, Kindness & Inspiration', preview_image: '/assets/chintana-poster.jpg', favicon_url: '', domain: 'instagram.com', youtube_id: '', badge_text: 'Connect', clicks_count: 142 },
+    { id: 'lnk-ch-2', user_id: chintanaId, position: 2, title: 'Facebook', url: 'https://www.facebook.com/share/1D1LP6e5rk/', category: 'social', description: 'Connect with Chintana Ketsongkhram', preview_image: '/assets/chintana-poster.jpg', favicon_url: '', domain: 'facebook.com', youtube_id: '', badge_text: 'Connect', clicks_count: 118 },
+    { id: 'lnk-ch-3', user_id: chintanaId, position: 3, title: 'LinkedIn', url: 'https://www.linkedin.com/in/vfoxisland?utm_source=share_via&utm_content=profile&utm_medium=member_android', category: 'social', description: 'VFOX Island • Professional Profile', preview_image: '', favicon_url: '', domain: 'linkedin.com', youtube_id: '', badge_text: 'Connect', clicks_count: 164 },
   ];
 
   const funnels: Record<string, any> = {};
@@ -355,6 +388,15 @@ function createSeedStore() {
       sender_role: 'owner',
       text_note: 'Atlanta Builder Desk live on 24K Comms. Hold Push-to-Talk to discuss Web Design, AI Agents, or Data Engineering.',
       duration_ms: 2800,
+      created_at: isoAgo(1),
+    },
+    {
+      id: 'wm-ch-1',
+      channel_slug: 'chintana',
+      sender_name: 'CHINTANA KETSONGKHRAM',
+      sender_role: 'owner',
+      text_note: 'Welcome! Hold Push-to-Talk to connect directly with Chintana Ketsongkhram on 24K Direct Comms.',
+      duration_ms: 2600,
       created_at: isoAgo(1),
     },
   ];
@@ -1174,6 +1216,31 @@ export async function handleStaticApi(url: string, options: RequestInit = {}): P
       vcard.template_id = 'crimson-monarch';
       toolActions.push({ name: 'update_vcard', args: { template_id: 'crimson-monarch' }, result: { ok: true } });
       summaries.push('Switched VCard & public profile to **Monarch Noir & Crimson** (`crimson-monarch`).');
+      mutated = true;
+    } else if (msg.includes('sapphire') || msg.includes('cobalt') || msg.includes('blue')) {
+      vcard.template_id = 'sapphire-sovereign';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'sapphire-sovereign' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Midnight Sapphire Sovereign** (`sapphire-sovereign`).');
+      mutated = true;
+    } else if (msg.includes('amethyst') || msg.includes('purple') || msg.includes('violet') || msg.includes('plum')) {
+      vcard.template_id = 'amethyst-royale';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'amethyst-royale' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Imperial Amethyst Velvet** (`amethyst-royale`).');
+      mutated = true;
+    } else if (msg.includes('rose gold') || msg.includes('rosegold') || msg.includes('blush') || msg.includes('couture')) {
+      vcard.template_id = 'rosegold-blush';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'rosegold-blush' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Rose Gold Silk Couture** (`rosegold-blush`).');
+      mutated = true;
+    } else if (msg.includes('bronze') || msg.includes('copper') || msg.includes('espresso')) {
+      vcard.template_id = 'bronze-imperial';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'bronze-imperial' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Burnished Copper & Obsidian** (`bronze-imperial`).');
+      mutated = true;
+    } else if (msg.includes('arctic') || msg.includes('pearl') || msg.includes('white gold') || msg.includes('frost')) {
+      vcard.template_id = 'arctic-pearl';
+      toolActions.push({ name: 'update_vcard', args: { template_id: 'arctic-pearl' }, result: { ok: true } });
+      summaries.push('Switched VCard & public profile to **Arctic Frost & White Gold** (`arctic-pearl`).');
       mutated = true;
     } else if (msg.includes('titanium') || msg.includes('platinum')) {
       vcard.template_id = 'titanium-glass';

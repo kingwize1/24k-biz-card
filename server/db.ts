@@ -249,6 +249,126 @@ export function initDatabase() {
   db.prepare(
     "UPDATE vcards SET avatar_url = portrait_url, avatar_position = '50% 15%' WHERE user_id = 'admin-kingwize-24k' AND (avatar_url = '' OR avatar_url IS NULL)"
   ).run();
+
+  ensureChintanaProfile();
+}
+
+function ensureChintanaProfile() {
+  const existing = db.prepare("SELECT id FROM users WHERE lower(slug) = 'chintana' OR lower(email) = 'chintanavann@live.com'").get() as { id: string } | undefined;
+  if (existing) return;
+
+  const chintanaId = 'mem-chintana-24k';
+  const coachId = 'admin-coachg-24k';
+  const passHash = bcrypt.hashSync('Wealthiest7$', 10);
+
+  db.prepare(`
+    INSERT INTO users (id, email, password_hash, role, slug, full_name, referral_code, referred_by_user_id, billing_plan, subscription_status, subscription_price)
+    VALUES (?, ?, ?, 'member', 'chintana', 'Chintana Ketsongkhram', '24K-CHINTANA', ?, 'one_time', 'active', 299)
+  `).run(chintanaId, 'chintanavann@live.com', passHash, coachId);
+
+  db.prepare(`
+    INSERT INTO vcards (
+      user_id, template_id, display_name, title_line_1, title_line_2, title_line_3, company,
+      tagline, bio, phone, email_public, website, linkedin, instagram, location, portrait_url,
+      avatar_url, avatar_position, badge_label, accent_color, walkie_enabled, walkie_channel_code, walkie_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    chintanaId,
+    'crimson-monarch',
+    'CHINTANA KETSONGKHRAM',
+    'TRADITION · CULTURE · GRACE',
+    'UNITY · KINDNESS',
+    'INSPIRATION',
+    "THAILAND'S PRIDE · VFOX ISLAND",
+    'Honoring Our Past · Celebrating Our Present · Inspiring Our Future',
+    'Chintana Ketsongkhram — Celebrating tradition, culture, and grace. Honoring our past, celebrating our present, and inspiring our future through unity, kindness, and inspiration.',
+    '+1 (561) 543-3808',
+    'chintanavann@live.com',
+    'vfoxisland.com/',
+    'linkedin.com/in/vfoxisland',
+    '@chintanakindness',
+    'Palm Beach, FL · Thailand · Global',
+    '/assets/chintana-portrait.jpg',
+    '/assets/chintana-avatar.jpg',
+    '50% 15%',
+    '24K Biz Card',
+    '#e8b4a2',
+    1,
+    'CH-24K-CHINTANA',
+    'online'
+  );
+
+  const chintanaLinks = [
+    {
+      position: 1,
+      title: 'Instagram',
+      url: 'https://www.instagram.com/chintanakindness?jplx=MXRzZHQ5ZG51dmYxYg==',
+      category: 'social',
+      description: '@chintanakindness • Unity, Kindness & Inspiration',
+      preview_image: '/assets/chintana-poster.jpg',
+      favicon_url: '',
+      domain: 'instagram.com',
+      youtube_id: '',
+      badge_text: 'Connect',
+      clicks_count: 142,
+    },
+    {
+      position: 2,
+      title: 'Facebook',
+      url: 'https://www.facebook.com/share/1D1LP6e5rk/',
+      category: 'social',
+      description: 'Connect with Chintana Ketsongkhram',
+      preview_image: '/assets/chintana-poster.jpg',
+      favicon_url: '',
+      domain: 'facebook.com',
+      youtube_id: '',
+      badge_text: 'Connect',
+      clicks_count: 118,
+    },
+    {
+      position: 3,
+      title: 'LinkedIn',
+      url: 'https://www.linkedin.com/in/vfoxisland?utm_source=share_via&utm_content=profile&utm_medium=member_android',
+      category: 'social',
+      description: 'VFOX Island • Professional Profile',
+      preview_image: '',
+      favicon_url: '',
+      domain: 'linkedin.com',
+      youtube_id: '',
+      badge_text: 'Connect',
+      clicks_count: 164,
+    },
+  ];
+
+  const insertLink = db.prepare(`
+    INSERT INTO profile_links (id, user_id, position, title, url, category, description, preview_image, favicon_url, domain, youtube_id, badge_text, clicks_count)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const l of chintanaLinks) {
+    insertLink.run(
+      uuidv4(), chintanaId, l.position, l.title, l.url, l.category,
+      l.description, l.preview_image, l.favicon_url, l.domain, l.youtube_id, l.badge_text, l.clicks_count
+    );
+  }
+
+  db.prepare(`
+    INSERT INTO smart_funnels (user_id, enabled, trigger_label, trigger_sublabel, funnel_json)
+    VALUES (?, 1, ?, ?, ?)
+  `).run(
+    chintanaId,
+    'Connect With Chintana',
+    '60-second private collaboration & event inquiry • Direct response',
+    JSON.stringify(buildDefaultFunnelJson('Chintana Ketsongkhram', "Thailand's Pride · VFOX Island", 'chintana'))
+  );
+
+  db.prepare(`
+    INSERT INTO walkie_messages (id, channel_slug, owner_user_id, sender_name, sender_role, text_note, duration_ms)
+    VALUES (?, 'chintana', ?, 'CHINTANA KETSONGKHRAM', 'owner', ?, 2800)
+  `).run(
+    uuidv4(),
+    chintanaId,
+    'Welcome! Hold Push-to-Talk to connect directly with Chintana Ketsongkhram on 24K Direct Comms.'
+  );
 }
 
 export function buildDefaultFunnelJson(ownerName: string, company: string, slug: string) {

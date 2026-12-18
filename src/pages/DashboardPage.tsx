@@ -495,7 +495,7 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                 <div>
                   <h1 className="text-2xl font-display-lux font-bold text-white">24K VCard & Profile Studio</h1>
                   <p className="text-xs text-stone-400 mt-0.5">
-                    Choose from 5 luxury templates — your standalone public profile page matches automatically.
+                    Choose from 10 custom luxury color finishes — your standalone public profile page matches automatically.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -531,12 +531,12 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                     />
                   </div>
 
-                  {/* 5 Luxury Template Selector */}
+                  {/* 10 Custom Color Luxury Template Selector */}
                   <div className="space-y-2">
                     <div className="text-[11px] font-mono-lux uppercase tracking-wider text-stone-400">
-                      Select Luxury VCard & Matching Public Profile Template (5 Editions)
+                      Select Luxury VCard & Matching Public Profile Template (10 Custom Color Editions)
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-5 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                       {LUXURY_TEMPLATES.map((t) => {
                         const selected = vcard.template_id === t.id;
                         return (
@@ -547,20 +547,26 @@ export function DashboardPage({ currentUser, onUserChange }: DashboardPageProps)
                               setVcard({ ...vcard, template_id: t.id });
                               handleSaveVCard({ template_id: t.id });
                             }}
-                            className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
+                            title={`${t.name} — ${t.subtitle}`}
+                            className={`p-2.5 rounded-2xl border text-left transition cursor-pointer ${
                               selected
                                 ? 'border-[#d4af37] bg-[#d4af37]/15 shadow-lg'
                                 : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                             }`}
                           >
                             <div
-                              className="w-full h-8 rounded-lg mb-2 border border-white/20"
+                              className="w-full h-7 rounded-lg mb-1.5 border border-white/20 flex items-center justify-end p-1"
                               style={{ background: t.pageBg }}
-                            />
-                            <div className="text-[11px] font-semibold text-white leading-tight truncate">
+                            >
+                              <span
+                                className="w-3 h-3 rounded-full border border-white/40"
+                                style={{ background: t.swatch }}
+                              />
+                            </div>
+                            <div className="text-[10.5px] font-semibold text-white leading-tight truncate">
                               {t.name.split(' ').slice(0, 2).join(' ')}
                             </div>
-                            <div className="text-[9px] text-stone-400 truncate mt-0.5">{t.id}</div>
+                            <div className="text-[8.5px] text-stone-400 truncate mt-0.5">{t.id}</div>
                           </button>
                         );
                       })}

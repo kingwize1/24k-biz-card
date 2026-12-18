@@ -247,7 +247,11 @@ app.post('/api/auth/register', (req, res) => {
     VALUES (?, ?, ?, 'member', ?, ?, ?, ?, ?, 'active', ?)
   `).run(userId, normalizedEmail, passwordHash, baseSlug, String(full_name).trim(), newReferralCode, referrer?.id || null, chosenBillingPlan, chosenPrice);
 
-  const chosenTemplate = ['obsidian-24k', 'champagne-atelier', 'royal-emerald', 'crimson-monarch', 'titanium-glass'].includes(template_id)
+  const validTemplates = [
+    'obsidian-24k', 'champagne-atelier', 'royal-emerald', 'crimson-monarch', 'titanium-glass',
+    'sapphire-sovereign', 'amethyst-royale', 'rosegold-blush', 'bronze-imperial', 'arctic-pearl',
+  ];
+  const chosenTemplate = validTemplates.includes(template_id)
     ? template_id
     : 'obsidian-24k';
 

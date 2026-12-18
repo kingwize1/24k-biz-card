@@ -3,7 +3,12 @@ export type TemplateId =
   | 'champagne-atelier'
   | 'royal-emerald'
   | 'crimson-monarch'
-  | 'titanium-glass';
+  | 'titanium-glass'
+  | 'sapphire-sovereign'
+  | 'amethyst-royale'
+  | 'rosegold-blush'
+  | 'bronze-imperial'
+  | 'arctic-pearl';
 
 export interface LuxuryTemplateMeta {
   id: TemplateId;
@@ -98,6 +103,83 @@ export const LUXURY_TEMPLATES: LuxuryTemplateMeta[] = [
     glassBorder: 'rgba(203, 213, 225, 0.24)',
     textPrimary: '#f8fafc',
     textSecondary: '#94a3b8',
+  },
+  {
+    id: 'sapphire-sovereign',
+    name: 'Midnight Sapphire Sovereign',
+    subtitle: 'Deep Royal Cobalt & 24K Gold Foil',
+    swatch: '#0b224f',
+    swatchRing: '#60a5fa',
+    accent: '#e5c158',
+    pageBg: 'radial-gradient(ellipse at top, #0c2252 0%, #061129 55%, #030814 100%)',
+    orb1: 'rgba(59, 130, 246, 0.24)',
+    orb2: 'rgba(212, 175, 55, 0.18)',
+    glassBg: 'rgba(8, 20, 46, 0.66)',
+    glassBorder: 'rgba(96, 165, 250, 0.28)',
+    textPrimary: '#eff6ff',
+    textSecondary: '#a9c1e3',
+  },
+  {
+    id: 'amethyst-royale',
+    name: 'Imperial Amethyst Velvet',
+    subtitle: 'Regal Plum Obsidian & Champagne Gold',
+    swatch: '#361354',
+    swatchRing: '#c084fc',
+    accent: '#f0cf7b',
+    pageBg: 'radial-gradient(ellipse at top, #2c1046 0%, #140721 55%, #090310 100%)',
+    orb1: 'rgba(168, 85, 247, 0.24)',
+    orb2: 'rgba(240, 207, 123, 0.16)',
+    glassBg: 'rgba(26, 10, 42, 0.66)',
+    glassBorder: 'rgba(192, 132, 252, 0.28)',
+    textPrimary: '#faf5ff',
+    textSecondary: '#cbb3de',
+  },
+  {
+    id: 'rosegold-blush',
+    name: 'Rose Gold Silk Couture',
+    subtitle: 'Luminous Blush Rose Gold & Espresso Ink',
+    swatch: '#d79b8e',
+    swatchRing: '#b86c5c',
+    accent: '#b56756',
+    pageBg: 'radial-gradient(ellipse at top, #fdf4f1 0%, #f4e1da 55%, #e8cdc4 100%)',
+    orb1: 'rgba(215, 155, 142, 0.34)',
+    orb2: 'rgba(212, 175, 55, 0.18)',
+    glassBg: 'rgba(255, 248, 246, 0.76)',
+    glassBorder: 'rgba(181, 103, 86, 0.30)',
+    textPrimary: '#241411',
+    textSecondary: '#6e4d45',
+    isLight: true,
+  },
+  {
+    id: 'bronze-imperial',
+    name: 'Burnished Copper & Obsidian',
+    subtitle: 'Smoked Espresso Bronze & Molten Amber',
+    swatch: '#4d2612',
+    swatchRing: '#e09f67',
+    accent: '#e5a467',
+    pageBg: 'radial-gradient(ellipse at top, #2e170b 0%, #140a05 55%, #090402 100%)',
+    orb1: 'rgba(224, 159, 103, 0.24)',
+    orb2: 'rgba(180, 83, 9, 0.18)',
+    glassBg: 'rgba(28, 14, 7, 0.68)',
+    glassBorder: 'rgba(224, 159, 103, 0.30)',
+    textPrimary: '#fff7ed',
+    textSecondary: '#d4b399',
+  },
+  {
+    id: 'arctic-pearl',
+    name: 'Arctic Frost & White Gold',
+    subtitle: 'Glacier Pearl Ceramic & Brushed Platinum',
+    swatch: '#d6e5f3',
+    swatchRing: '#64748b',
+    accent: '#2563eb',
+    pageBg: 'radial-gradient(ellipse at top, #f8fbff 0%, #e6eff8 55%, #d6e4f2 100%)',
+    orb1: 'rgba(59, 130, 246, 0.18)',
+    orb2: 'rgba(212, 175, 55, 0.16)',
+    glassBg: 'rgba(255, 255, 255, 0.78)',
+    glassBorder: 'rgba(100, 116, 139, 0.28)',
+    textPrimary: '#0f172a',
+    textSecondary: '#475569',
+    isLight: true,
   },
 ];
 

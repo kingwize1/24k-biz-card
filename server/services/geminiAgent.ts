@@ -16,14 +16,17 @@ const AGENT_TOOLS = [
     type: 'function' as const,
     name: 'update_vcard',
     description:
-      'Update any field on the user’s luxury 24K VCard and public profile: template_id (obsidian-24k, champagne-atelier, royal-emerald, crimson-monarch, titanium-glass), display_name, title_line_1, title_line_2, title_line_3, company, tagline, bio, phone, email_public, website, linkedin, instagram, location, badge_label, accent_color, walkie_enabled, walkie_status.',
+      'Update any field on the user’s luxury 24K VCard and public profile: template_id (obsidian-24k, champagne-atelier, royal-emerald, crimson-monarch, titanium-glass, sapphire-sovereign, amethyst-royale, rosegold-blush, bronze-imperial, arctic-pearl), display_name, title_line_1, title_line_2, title_line_3, company, tagline, bio, phone, email_public, website, linkedin, instagram, location, portrait_url, avatar_url, avatar_position, badge_label, accent_color, walkie_enabled, walkie_status.',
     parameters: {
       type: 'object',
       properties: {
         template_id: {
           type: 'string',
-          enum: ['obsidian-24k', 'champagne-atelier', 'royal-emerald', 'crimson-monarch', 'titanium-glass'],
-          description: 'Luxury VCard & matching full-page profile theme.',
+          enum: [
+            'obsidian-24k', 'champagne-atelier', 'royal-emerald', 'crimson-monarch', 'titanium-glass',
+            'sapphire-sovereign', 'amethyst-royale', 'rosegold-blush', 'bronze-imperial', 'arctic-pearl',
+          ],
+          description: 'Luxury VCard & matching full-page profile theme (10 custom color editions).',
         },
         display_name: { type: 'string' },
         title_line_1: { type: 'string' },
@@ -305,12 +308,17 @@ Current Links: ${JSON.stringify(links)}.
 Capabilities & Directives:
 - Whenever the user asks to edit their VCard (name, titles, company, phone, website, bio, tagline, template, walkie-talkie status), manage or bulk-replace their public profile links (up to 10 links — Websites, LinkedIn, X/Twitter, Instagram, TikTok, YouTube videos or channels, Facebook, Amazon, Stripe checkout, PDF docs, affiliate links), or edit/rewrite/toggle their OpenFunnel Smart Quiz Funnel, ALWAYS call the corresponding tool immediately so changes persist live in the database and refresh the live preview!
 - When the user pastes multiple URLs or says "update all of my links to ...", use replace_all_profile_links in one clean call (normalizing x.com/@handle to x.com/handle so every link works!).
-- The 5 available luxury templates are:
+- The 10 available luxury color templates are:
   1. obsidian-24k (24K Obsidian Executive — exact signature matte black & gold card)
   2. champagne-atelier (Champagne Silk Atelier — warm pearl ivory & 24K gold)
   3. royal-emerald (Sovereign Emerald Vault — deep emerald-obsidian & liquid gold)
-  4. crimson-monarch (Monarch Noir & Crimson — onyx & ruby-rose gold)
+  4. crimson-monarch (Monarch Noir & Crimson — velvet onyx, ruby glow & rose gold)
   5. titanium-glass (Platinum Frosted Prism — frosted metallic silver & obsidian glass)
+  6. sapphire-sovereign (Midnight Sapphire Sovereign — deep royal cobalt & 24K gold)
+  7. amethyst-royale (Imperial Amethyst Velvet — regal plum obsidian & champagne gold)
+  8. rosegold-blush (Rose Gold Silk Couture — luminous blush rose gold satin)
+  9. bronze-imperial (Burnished Copper & Obsidian — smoked espresso bronze & amber)
+  10. arctic-pearl (Arctic Frost & White Gold — glacier pearl ceramic & platinum)
 - Keep replies crisp, executive, and actionable. Confirm exact changes made after calling tools.`;
 
   const toolActions: Array<{ name: string; args: Record<string, any>; result: any }> = [];

@@ -168,7 +168,7 @@ export function AuthCheckoutModal({
                       {billingPlan === 'monthly' ? '24K Flexible Monthly Plan' : '24K One-Time Platform Access'}
                     </div>
                     <div className="text-[11px] text-stone-300 mt-0.5">
-                      5 Templates • Up to 10 Links • OpenFunnel Quiz • Walkie-Talkie • Antigravity AI • 5-Tier Affiliate ($100/$50/$25/$15/$10 per 3)
+                      10 Color Editions • Up to 10 Links • OpenFunnel Quiz • Walkie-Talkie • Antigravity AI • 5-Tier Affiliate ($100/$50/$25/$15/$10 per 3)
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -243,17 +243,19 @@ export function AuthCheckoutModal({
                 </div>
               </div>
 
-              {/* Template Picker */}
+              {/* Template Picker (10 Custom Color Finishes) */}
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-stone-400">Choose Starting VCard Finish</label>
-                <div className="grid grid-cols-5 gap-2 mt-1.5">
+                <label className="text-[11px] uppercase tracking-wider text-stone-400">
+                  Choose Starting VCard Finish (10 Custom Colors)
+                </label>
+                <div className="grid grid-cols-5 gap-1.5 mt-1.5">
                   {LUXURY_TEMPLATES.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setTemplateId(t.id)}
-                      title={t.name}
-                      className={`p-2 rounded-xl border text-center transition cursor-pointer ${
+                      title={`${t.name} — ${t.subtitle}`}
+                      className={`p-1.5 rounded-xl border text-center transition cursor-pointer ${
                         templateId === t.id
                           ? 'border-[#d4af37] bg-[#d4af37]/15'
                           : 'border-white/10 bg-white/[0.03] hover:border-white/25'

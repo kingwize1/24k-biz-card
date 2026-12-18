@@ -13,6 +13,8 @@ import {
   Download,
   ExternalLink,
   Crown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { LuxuryVCard } from '../components/vcards/LuxuryVCard';
 import { AuthCheckoutModal } from '../components/auth/AuthCheckoutModal';
@@ -27,7 +29,7 @@ interface LandingPageProps {
 }
 
 const FEATURE_TICKER_ITEMS = [
-  { tag: 'VCARD STUDIO', text: '5 LUXURY TEMPLATES', delta: '+EXACT 24K' },
+  { tag: 'VCARD STUDIO', text: '10 CUSTOM LUXURY COLOR EDITIONS', delta: '+EXACT 24K' },
   { tag: 'AFFILIATE ENGINE', text: '5-TIER PAYOUTS • $100 · $50 · $25 · $15 · $10 PER 3 SIGNUPS', delta: 'AUTO-PAYOUT' },
   { tag: 'GLASSMORPHIC HUB', text: 'UP TO 10 RICH LINK PILLS + YOUTUBE IFRAME EMBEDS', delta: 'LIVE PREVIEW' },
   { tag: 'OPENFUNNEL QUIZ', text: 'NATIVE SMART QUIZ POPUP + LEAD TABLE', delta: 'TOGGLE ON/OFF' },
@@ -85,6 +87,32 @@ const DEFAULT_KINGWIZE_VCARD: VCardData = {
   walkie_status: 'online',
 };
 
+const DEFAULT_CHINTANA_VCARD: VCardData = {
+  template_id: 'crimson-monarch',
+  display_name: 'CHINTANA KETSONGKHRAM',
+  title_line_1: 'TRADITION · CULTURE · GRACE',
+  title_line_2: 'UNITY · KINDNESS',
+  title_line_3: 'INSPIRATION',
+  company: "THAILAND'S PRIDE · VFOX ISLAND",
+  tagline: 'Honoring Our Past · Celebrating Our Present · Inspiring Our Future',
+  bio: '',
+  phone: '+1 (561) 543-3808',
+  email_public: 'chintanavann@live.com',
+  website: 'vfoxisland.com/',
+  linkedin: 'linkedin.com/in/vfoxisland',
+  instagram: '@chintanakindness',
+  location: 'Palm Beach, FL · Thailand · Global',
+  portrait_url: '/assets/chintana-portrait.jpg',
+  avatar_url: '/assets/chintana-avatar.jpg',
+  avatar_position: '50% 15%',
+  badge_label: '24K Biz Card',
+  accent_color: '#e8b4a2',
+  qr_target_url: '',
+  walkie_enabled: 1,
+  walkie_channel_code: 'CH-24K-CHINTANA',
+  walkie_status: 'online',
+};
+
 export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) {
   const [searchParams] = useSearchParams();
   const [activeNav, setActiveNav] = useState<'features' | 'affiliate' | 'pricing'>('features');
@@ -92,6 +120,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
   const [heroFlipped, setHeroFlipped] = useState(false);
   const [liveCoachVcard, setLiveCoachVcard] = useState<VCardData>(SHOWCASE_VCARD);
   const [liveKingWizeVcard, setLiveKingWizeVcard] = useState<VCardData>(DEFAULT_KINGWIZE_VCARD);
+  const [liveChintanaVcard, setLiveChintanaVcard] = useState<VCardData>(DEFAULT_CHINTANA_VCARD);
 
   // Interactive Bento Toggle (like Servo lockscreen switch!)
   const [demoQuizOn, setDemoQuizOn] = useState(true);
@@ -124,6 +153,11 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
         if (res?.vcard) setLiveKingWizeVcard(res.vcard);
       })
       .catch(() => {});
+    apiFetch<{ vcard?: VCardData }>('/api/public/chintana')
+      .then((res) => {
+        if (res?.vcard) setLiveChintanaVcard(res.vcard);
+      })
+      .catch(() => {});
   }, []);
 
   // Track referral code via Trackify on arrival
@@ -154,7 +188,13 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
     () => ({
       ...liveCoachVcard,
       template_id: heroTemplate,
-      // On the 5th Platinum Frosted Prism (titanium-glass) showcase, use King Wize's crisp cybernetic/studio portrait if Coach G's portrait is default
+      ...(heroTemplate === 'crimson-monarch' || heroTemplate === 'rosegold-blush'
+        ? {
+            ...liveChintanaVcard,
+            template_id: heroTemplate,
+          }
+        : {}),
+      // On Platinum Frosted Prism (titanium-glass), showcase King Wize's crisp studio/machine portrait
       ...(heroTemplate === 'titanium-glass'
         ? {
             display_name: liveKingWizeVcard.display_name,
@@ -169,10 +209,18 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
           }
         : {}),
     }),
-    [heroTemplate, liveCoachVcard, liveKingWizeVcard]
+    [heroTemplate, liveCoachVcard, liveKingWizeVcard, liveChintanaVcard]
   );
 
-  const activeTemplateObj = LUXURY_TEMPLATES.find((t) => t.id === heroTemplate) || LUXURY_TEMPLATES[0];
+  const activeTemplateIdx = Math.max(
+    0,
+    LUXURY_TEMPLATES.findIndex((t) => t.id === heroTemplate)
+  );
+  const activeTemplateObj = LUXURY_TEMPLATES[activeTemplateIdx] || LUXURY_TEMPLATES[0];
+  const stepHeroCarousel = (dir: -1 | 1) => {
+    const nextIdx = (activeTemplateIdx + dir + LUXURY_TEMPLATES.length) % LUXURY_TEMPLATES.length;
+    setHeroTemplate(LUXURY_TEMPLATES[nextIdx].id);
+  };
 
   const openSignup = (tpl?: TemplateId, plan: 'one_time' | 'monthly' = 'one_time') => {
     if (tpl) setHeroTemplate(tpl);
@@ -366,29 +414,51 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
                 </div>
               </div>
 
-              {/* Bottom-Right Swatch Selector (matching Servo's color dots + TAP THE CARD TO FLIP) */}
-              <div className="flex flex-col items-center lg:items-end gap-2 -mt-4 relative z-20">
-                <div className="font-mono-lux text-[10px] uppercase tracking-[0.22em] text-stone-500">
-                  {activeTemplateObj.name}
+              {/* Bottom-Right 10-Edition Color Carousel Selector */}
+              <div className="flex flex-col items-center lg:items-end gap-2.5 -mt-4 relative z-20">
+                <div className="flex items-center gap-2 font-mono-lux text-[10px] uppercase tracking-[0.22em] text-stone-500">
+                  <span>
+                    {String(activeTemplateIdx + 1).padStart(2, '0')} / {String(LUXURY_TEMPLATES.length).padStart(2, '0')}
+                  </span>
+                  <span>·</span>
+                  <span className="text-[#11100e] font-semibold">{activeTemplateObj.name}</span>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  {LUXURY_TEMPLATES.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setHeroTemplate(t.id)}
-                      title={t.name}
-                      className={`w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center ${
-                        heroTemplate === t.id
-                          ? 'ring-2 ring-offset-2 ring-offset-[#eceae6] ring-[#11100e] scale-110'
-                          : 'opacity-75 hover:opacity-100 hover:scale-105'
-                      }`}
-                      style={{
-                        background: t.swatch,
-                        border: '1px solid rgba(0,0,0,0.18)',
-                      }}
-                    />
-                  ))}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => stepHeroCarousel(-1)}
+                    aria-label="Previous card finish"
+                    className="w-7 h-7 rounded-full bg-white/80 hover:bg-white border border-black/15 flex items-center justify-center text-[#11100e] shadow-sm transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-2 max-w-[300px] sm:max-w-none">
+                    {LUXURY_TEMPLATES.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setHeroTemplate(t.id)}
+                        title={`${t.name} — ${t.subtitle}`}
+                        className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all cursor-pointer flex items-center justify-center ${
+                          heroTemplate === t.id
+                            ? 'ring-2 ring-offset-2 ring-offset-[#eceae6] ring-[#11100e] scale-110'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                        }`}
+                        style={{
+                          background: t.swatch,
+                          border: '1px solid rgba(0,0,0,0.22)',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => stepHeroCarousel(1)}
+                    aria-label="Next card finish"
+                    className="w-7 h-7 rounded-full bg-white/80 hover:bg-white border border-black/15 flex items-center justify-center text-[#11100e] shadow-sm transition cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -491,11 +561,11 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             <div>
               <div className="flex items-center gap-2 text-xs font-mono-lux uppercase tracking-wider text-stone-500 mb-1">
                 <Layers className="w-3.5 h-3.5 text-[#b68928]" />
-                <span>5 BESPOKE FINISHES</span>
+                <span>10 CUSTOM COLOR FINISHES</span>
               </div>
               <h3 className="text-xl font-semibold text-[#11100e]">VCard + Full Glassmorphic Hub</h3>
               <p className="text-xs sm:text-sm text-stone-600 mt-1.5 leading-relaxed">
-                Edit every detail including the right-side portrait, upload 5 rich link pills (with YouTube embeds),
+                Choose from 10 luxury color finishes, edit your portrait & top avatar, publish up to 10 link pills,
                 and let visitors save both your .vcf contact & HD VCard PNG.
               </p>
             </div>
@@ -718,7 +788,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             </h2>
           </div>
           <p className="max-w-md text-sm text-stone-600 leading-relaxed">
-            Pay once for full platform access — or opt into our subtle $29/mo payment plan. Every member unlocks all 5 luxury VCard & profile templates, up to 10 links, OpenFunnel quiz builder, 2-way walkie-talkie, Trackify telemetry, Antigravity AI Agent, and a 5-tier affiliate link.
+            Pay once for full platform access — or opt into our subtle $29/mo payment plan. Every member unlocks all 10 custom color VCard & profile templates, up to 10 links, OpenFunnel quiz builder, 2-way walkie-talkie, Trackify telemetry, Antigravity AI Agent, and a 5-tier affiliate link.
           </p>
         </div>
 
@@ -737,10 +807,10 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
               </div>
               <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
                 {[
-                  'All 5 Luxury VCard & Glassmorphic Profile Templates',
-                  'Editable right-side portrait & full contact fields',
+                  'All 10 Custom Color VCard & Glassmorphic Profile Editions',
+                  'Editable top avatar, right-side portrait & full contact fields',
                   'One-tap .VCF contact + HD VCard PNG download',
-                  '5 Luxury Link Pills + live YouTube iframe embeds',
+                  'Up to 10 Luxury Link Pills + live YouTube iframe embeds',
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#b68928] shrink-0 mt-0.5" />
@@ -1044,6 +1114,7 @@ export function LandingPage({ currentUser, onAuthenticated }: LandingPageProps) 
             <div className="flex flex-col gap-1.5">
               <Link to="/u/coachg" className="hover:text-[#11100e]">Coach G Wheeler</Link>
               <Link to="/u/kingwize" className="hover:text-[#11100e]">King Wize</Link>
+              <Link to="/u/chintana" className="hover:text-[#11100e]">Chintana Ketsongkhram</Link>
               <Link to="/dashboard" className="hover:text-[#11100e]">Member Studio</Link>
             </div>
           </div>
